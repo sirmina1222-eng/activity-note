@@ -1,0 +1,1047 @@
+/**********************************************************************
+ * 학급 활동소감 · 피드백 시스템 — Apps Script 백엔드 (Code.gs)
+ * -------------------------------------------------------------------
+ * 1) 이 파일 전체를 구글 스프레드시트 [확장 프로그램 > Apps Script]에
+ *    붙여넣고 저장합니다. (기존 코드가 있으면 모두 지우고 붙여넣기)
+ * 2) CONFIG.TEACHER_PIN 을 선생님만 아는 숫자 비밀번호로 바꿉니다.
+ *    (또는 스크립트 편집기에서 setTeacherPin('1234') 를 한 번 실행)
+ * 3) [배포 > 새 배포] → 웹 앱
+ *      - 실행 계정: 나(선생님)
+ *      - 액세스 권한: 모든 사용자
+ *    → 웹 앱 URL(.../exec)을 복사해 웹앱 [선생님 > 명렬·설정]에 붙여넣습니다.
+ *
+ * ※ 이 파일에는 학생 실명·학교명·시트 ID가 들어 있지 않습니다.
+ * ※ 스프레드시트 [활동소감] 메뉴 → '1) 시트·폴더 초기 설정'을 한 번 실행하면
+ *    헤더 서식·드롭다운·사진 폴더가 자동으로 준비됩니다. (실행하지 않아도 동작함)
+ **********************************************************************/
+
+const CONFIG = {
+  // ★ 선생님 전용 비밀번호 (숫자 4자리 이상 권장). 배포 전에 반드시 바꾸세요.
+  TEACHER_PIN: '0000',
+  ROSTER_SHEET: '학생명렬',
+  ACTIVITY_SHEET: '활동목록',
+  SUBMISSION_SHEET: '제출기록',
+  PHOTO_FOLDER_NAME: '학급_활동근거_사진',
+  TOKEN_HOURS: 12,                 // 로그인 유지 시간(시간)
+  MAX_IMAGE_BYTES: 4 * 1024 * 1024, // 첨부 사진 최대 용량(약 4MB)
+  TZ: 'Asia/Seoul'
+};
+
+const ROSTER_HEADERS = ['학번', '이름', 'PIN해시', '등록일시'];
+const ACTIVITY_HEADERS = ['활동ID', '활동일', '영역', '활동제목', '안내문', '질문JSON', '공개여부', '생성일시'];
+const SUBMISSION_HEADERS = ['기록ID', '활동ID', '활동일', '활동제목', '학번', '이름', '답변JSON', '답변요약텍스트',
+  '첨부이미지URL', 'Drive파일ID', '상태', '교사주석', '수정일시', '참여여부', '검토여부', '검토일시'];
+
+const AREAS = ['자율', '진로', '동아리', '행발'];
+const VISIBILITIES = ['공개', '숨김'];
+const STATUSES = ['제출', '보완요청', '재제출', '완료'];
+const PARTICIPATIONS = ['참여', '불참', '참여대상'];
+const REVIEWS = ['미검토', '검토완료'];
+
+/* ============================ 웹 요청 진입점 ============================ */
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  const params = paramsFromQuery_(p);
+  return respond_(route_(p.action || 'ping', params), p.callback);
+}
+
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { body = {}; }
+  const action = body.action || 'ping';
+  const params = body.params || body;
+  return respond_(route_(action, params), body.callback);
+}
+
+function paramsFromQuery_(p) {
+  const out = {};
+  if (p.payload) {
+    try { Object.assign(out, JSON.parse(p.payload)); } catch (err) { /* ignore */ }
+  }
+  Object.keys(p).forEach(function (k) {
+    if (k !== 'action' && k !== 'payload' && k !== 'callback') out[k] = p[k];
+  });
+  return out;
+}
+
+function respond_(res, callback) {
+  const json = JSON.stringify(res);
+  if (callback) {
+    const safe = String(callback).replace(/[^A-Za-z0-9_$]/g, '');
+    return ContentService.createTextOutput(safe + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
+function route_(action, params) {
+  try {
+    switch (action) {
+      case 'ping': return ping_();
+      case 'studentCheck': return studentCheck_(params);
+      case 'studentAuth': return studentAuth_(params);
+      case 'studentGetData': return studentGetData_(params);
+      case 'studentSubmit': return studentSubmit_(params);
+      case 'studentGetImage': return studentGetImage_(params);
+      case 'teacherAuth': return teacherAuth_(params);
+      case 'teacherGetAll': return teacherGetAll_(params);
+      case 'saveActivity': return saveActivity_(params);
+      case 'deleteActivity': return deleteActivity_(params);
+      case 'importRoster': return importRoster_(params);
+      case 'deleteStudent': return deleteStudent_(params);
+      case 'resetPin': return resetPin_(params);
+      case 'saveAnnotation': return saveAnnotation_(params);
+      case 'setReview': return setReview_(params);
+      case 'setParticipation': return setParticipation_(params);
+      case 'getImageData': return getImageData_(params);
+      default: return err_('알 수 없는 요청입니다: ' + action, 'UNKNOWN_ACTION');
+    }
+  } catch (err) {
+    return err_((err && err.message) || '서버 오류가 발생했습니다.', (err && err.appCode) || 'ERROR');
+  }
+}
+
+/* ============================ 공통 유틸 ============================ */
+
+function ok_(extra) { return Object.assign({ ok: true }, extra || {}); }
+function err_(message, code) { return { ok: false, error: message, code: code || 'ERROR' }; }
+function fail_(message, code) { const e = new Error(message); e.appCode = code || 'ERROR'; throw e; }
+
+function nowStr_() { return Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy-MM-dd HH:mm:ss'); }
+function todayStr_() { return Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy-MM-dd'); }
+function cellStr_(v) {
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return Utilities.formatDate(v, CONFIG.TZ, 'yyyy-MM-dd HH:mm:ss');
+  return String(v);
+}
+function dateStr_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, CONFIG.TZ, 'yyyy-MM-dd');
+  return cellStr_(v).trim().slice(0, 10);
+}
+function randId_(prefix, len) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  const arr = Utilities.getUuid().replace(/-/g, '');
+  for (let i = 0; i < (len || 4); i++) {
+    const code = parseInt(arr.substr(i * 2, 2), 16);
+    s += chars.charAt(code % chars.length);
+  }
+  return prefix + s;
+}
+function headerIndex_(headers, name) {
+  for (let i = 0; i < headers.length; i++) if (String(headers[i]).trim() === name) return i;
+  return -1;
+}
+function findCol_(headers, name) {
+  const i = headerIndex_(headers, name);
+  if (i < 0) fail_('시트에 "' + name + '" 열이 없습니다. setupSheets()를 실행해 주세요.', 'SHEET_COLUMN');
+  return i;
+}
+
+function getScriptProps_() { return PropertiesService.getScriptProperties(); }
+
+function getSecret_() {
+  const props = getScriptProps_();
+  let s = props.getProperty('APP_SECRET');
+  if (!s) {
+    s = Utilities.getUuid() + '-' + Utilities.getUuid();
+    props.setProperty('APP_SECRET', s);
+  }
+  return s;
+}
+
+function getTeacherPin_() {
+  const saved = getScriptProps_().getProperty('TEACHER_PIN');
+  return String((saved && saved.trim()) || CONFIG.TEACHER_PIN || '').trim();
+}
+
+/** 교사 PIN 을 스크립트 속성에 안전하게 저장 (선택 실행 함수) */
+function setTeacherPin(pin) {
+  if (!pin) throw new Error('사용법: setTeacherPin(\'원하는 PIN\')');
+  getScriptProps_().setProperty('TEACHER_PIN', String(pin).trim());
+  return '교사 PIN이 저장되었습니다.';
+}
+
+/* ============================ 토큰(로그인 유지) ============================ */
+
+function makeToken_(role, sid) {
+  const now = Date.now();
+  const payload = { r: role, sid: sid || '', iat: now, exp: now + CONFIG.TOKEN_HOURS * 3600 * 1000 };
+  const body = Utilities.base64EncodeWebSafe(JSON.stringify(payload));
+  const sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, getSecret_()));
+  return body + '.' + sig;
+}
+
+function verifyToken_(token, role) {
+  const t = String(token || '');
+  const dot = t.indexOf('.');
+  if (dot < 1) fail_('로그인이 필요합니다.', 'AUTH');
+  const body = t.slice(0, dot);
+  const sig = t.slice(dot + 1);
+  const expect = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, getSecret_()));
+  if (sig !== expect) fail_('로그인 정보가 올바르지 않습니다. 다시 로그인해 주세요.', 'AUTH');
+  let payload;
+  try { payload = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(body)).getDataAsString()); }
+  catch (err) { fail_('로그인 정보를 읽을 수 없습니다.', 'AUTH'); }
+  if (!payload || payload.exp < Date.now()) fail_('로그인이 만료되었습니다. 다시 로그인해 주세요.', 'AUTH_EXPIRED');
+  if (payload.r !== role) fail_('접근 권한이 없습니다.', 'FORBIDDEN');
+  return payload;
+}
+
+function hashPin_(studentId, pin) {
+  const raw = studentId + ':' + pin + ':' + getSecret_();
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+
+/* PIN 연속 실패 제한 */
+function checkPinThrottle_(key) {
+  const cache = CacheService.getScriptCache();
+  const v = parseInt(cache.get(key) || '0', 10);
+  if (v >= 5) fail_('비밀번호를 5회 잘못 입력했습니다. 5분 뒤 다시 시도해 주세요.', 'LOCKED');
+  return { cache: cache, count: v };
+}
+function notePinFail_(state, key) {
+  state.cache.put(key, String(state.count + 1), 300);
+}
+function clearPinFail_(key) { CacheService.getScriptCache().remove(key); }
+
+/* ============================ 시트 읽기/쓰기 ============================ */
+
+function getSS_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+
+function ensureSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  const lastCol = Math.max(sh.getLastColumn(), 1);
+  const firstRow = sh.getRange(1, 1, 1, Math.max(lastCol, headers.length)).getValues()[0].map(cellStr_);
+  let changed = false;
+  for (let i = 0; i < headers.length; i++) {
+    if (firstRow[i] !== headers[i]) { firstRow[i] = headers[i]; changed = true; }
+  }
+  // 기존 헤더 뒤에 다른 내용이 있으면 건드리지 않음(앞쪽 헤더만 보정)
+  if (changed) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers.slice()]);
+  }
+  return sh;
+}
+
+function readTable_(name, headersFallback) {
+  const ss = getSS_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ensureSheet_(ss, name, headersFallback);
+  const values = sh.getDataRange().getValues();
+  const headers = (values[0] || []).map(function (h) { return cellStr_(h).trim(); });
+  const rows = [];
+  for (let i = 1; i < values.length; i++) {
+    const arr = values[i];
+    let empty = true;
+    for (let j = 0; j < arr.length; j++) {
+      if (arr[j] !== '' && arr[j] !== null && arr[j] !== undefined) { empty = false; break; }
+    }
+    if (empty) continue;
+    const obj = {};
+    for (let j = 0; j < headers.length; j++) obj[headers[j]] = arr[j];
+    rows.push({ rowIndex: i + 1, data: obj });
+  }
+  return { sheet: sh, headers: headers, rows: rows };
+}
+
+/** 문자열을 서식 영향 없이(수식 해석 없이) 그대로 저장 */
+function appendRowText_(sheet, arr) {
+  const row = sheet.getLastRow() + 1;
+  const range = sheet.getRange(row, 1, 1, arr.length);
+  range.setNumberFormat('@');
+  range.setValues([arr.map(function (v) { return v === null || v === undefined ? '' : String(v); })]);
+  return row;
+}
+
+function writeRowText_(sheet, rowIndex, arr) {
+  const range = sheet.getRange(rowIndex, 1, 1, arr.length);
+  range.setNumberFormat('@');
+  range.setValues([arr.map(function (v) { return v === null || v === undefined ? '' : String(v); })]);
+}
+
+function rowFromHeaders_(headers, map) {
+  return headers.map(function (h) { return map[h] !== undefined && map[h] !== null ? String(map[h]) : ''; });
+}
+
+/** 휴지통으로 이동(복구 30일 가능) */
+function trashFile_(fileId) {
+  if (!fileId) return;
+  try { DriveApp.getFileById(fileId).setTrashed(true); } catch (err) { /* 이미 없으면 무시 */ }
+}
+
+/* ============================ 사진 폴더 ============================ */
+
+function getPhotoFolder_() {
+  const props = getScriptProps_();
+  const savedId = props.getProperty('PHOTO_FOLDER_ID');
+  if (savedId) {
+    try { return DriveApp.getFolderById(savedId); } catch (err) { /* 아래에서 재생성 */ }
+  }
+  const it = DriveApp.getFoldersByName(CONFIG.PHOTO_FOLDER_NAME);
+  let folder;
+  if (it.hasNext()) folder = it.next();
+  else folder = DriveApp.createFolder(CONFIG.PHOTO_FOLDER_NAME);
+  try { folder.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (err) { /* 기본 비공개 */ }
+  props.setProperty('PHOTO_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+/* ============================ 데이터 변환 ============================ */
+
+function normalizeActivity_(row) {
+  const d = row.data;
+  let questions = [];
+  try {
+    const parsed = JSON.parse(cellStr_(d['질문JSON']) || '[]');
+    if (Array.isArray(parsed)) {
+      questions = parsed.map(function (q) { return typeof q === 'string' ? q : cellStr_(q && q.q); }).filter(function (q) { return q; });
+    }
+  } catch (err) { questions = []; }
+  return {
+    id: cellStr_(d['활동ID']),
+    date: dateStr_(d['활동일']),
+    area: cellStr_(d['영역']) || '자율',
+    title: cellStr_(d['활동제목']),
+    guide: cellStr_(d['안내문']),
+    questions: questions,
+    visibility: cellStr_(d['공개여부']) === '숨김' ? '숨김' : '공개',
+    createdAt: cellStr_(d['생성일시'])
+  };
+}
+
+function normalizeRecord_(row) {
+  const d = row.data;
+  let answers = [];
+  try {
+    const parsed = JSON.parse(cellStr_(d['답변JSON']) || '[]');
+    if (Array.isArray(parsed)) {
+      answers = parsed.map(function (a) {
+        if (typeof a === 'string') return { q: '', a: a };
+        return { q: cellStr_(a && a.q), a: cellStr_(a && a.a) };
+      });
+    }
+  } catch (err) { answers = []; }
+  return {
+    recordId: cellStr_(d['기록ID']),
+    activityId: cellStr_(d['활동ID']),
+    activityDate: dateStr_(d['활동일']),
+    activityTitle: cellStr_(d['활동제목']),
+    studentId: cellStr_(d['학번']).trim(),
+    name: cellStr_(d['이름']).trim(),
+    answers: answers,
+    hasImage: !!cellStr_(d['Drive파일ID']),
+    imageUrl: cellStr_(d['첨부이미지URL']),
+    status: cellStr_(d['상태']),
+    teacherComment: cellStr_(d['교사주석']),
+    updatedAt: cellStr_(d['수정일시']),
+    participation: cellStr_(d['참여여부']),
+    reviewed: cellStr_(d['검토여부']) === '검토완료' ? '검토완료' : '미검토',
+    reviewedAt: cellStr_(d['검토일시'])
+  };
+}
+
+/** 학생에게는 본인 기록에서 필요한 항목만 반환 (이미지 URL·파일ID 비노출) */
+function studentRecord_(rec) {
+  return {
+    recordId: rec.recordId,
+    activityId: rec.activityId,
+    activityDate: rec.activityDate,
+    activityTitle: rec.activityTitle,
+    studentId: rec.studentId,
+    name: rec.name,
+    answers: rec.answers,
+    hasImage: rec.hasImage,
+    status: rec.status,
+    teacherComment: rec.teacherComment,
+    updatedAt: rec.updatedAt,
+    participation: rec.participation,
+    reviewed: rec.reviewed
+  };
+}
+
+function readActivities_() {
+  const t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+  const list = t.rows.map(normalizeActivity_).filter(function (a) { return a.id; });
+  list.sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+    return 0;
+  });
+  return list;
+}
+
+function getActivityById_(id) {
+  const list = readActivities_();
+  for (let i = 0; i < list.length; i++) if (list[i].id === String(id)) return list[i];
+  return null;
+}
+
+function buildSummary_(answers) {
+  return answers.map(function (x, i) {
+    return '[' + (i + 1) + '] ' + (x.q || '질문 ' + (i + 1)) + '\n' + (x.a || '');
+  }).join('\n\n');
+}
+
+function lockOrFail_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) fail_('다른 요청을 처리 중입니다. 잠시 후 다시 시도해 주세요.', 'BUSY');
+  return lock;
+}
+
+/* ============================ 학생 API ============================ */
+
+function ping_() {
+  return ok_({ app: 'activity-note', version: '1.0', time: nowStr_() });
+}
+
+function findRosterRow_(studentId) {
+  const t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+  for (let i = 0; i < t.rows.length; i++) {
+    if (cellStr_(t.rows[i].data['학번']).trim() === String(studentId).trim()) return { table: t, row: t.rows[i] };
+  }
+  return { table: t, row: null };
+}
+
+function studentCheck_(p) {
+  const studentId = String(p.studentId || '').trim();
+  const name = String(p.name || '').trim();
+  if (!studentId || !name) return err_('학번과 이름을 모두 입력해 주세요.', 'INPUT');
+  const found = findRosterRow_(studentId);
+  if (!found.row) return ok_({ found: false });
+  const rosterName = cellStr_(found.row.data['이름']).trim();
+  if (rosterName !== name) return ok_({ found: false });
+  return ok_({ found: true, pinRegistered: !!cellStr_(found.row.data['PIN해시']).trim() });
+}
+
+function studentAuth_(p) {
+  const studentId = String(p.studentId || '').trim();
+  const name = String(p.name || '').trim();
+  const pin = String(p.pin || '').trim();
+  if (!studentId || !name) return err_('학번과 이름을 모두 입력해 주세요.', 'INPUT');
+  if (!/^[0-9]{4}$/.test(pin)) return err_('PIN은 숫자 4자리로 입력해 주세요.', 'INPUT');
+
+  const throttle = checkPinThrottle_('pin:' + studentId);
+  const found = findRosterRow_(studentId);
+  if (!found.row) return err_('명렬에 없는 학번입니다. 선생님께 확인해 주세요.', 'AUTH');
+  const t = found.table;
+  const row = found.row;
+  if (cellStr_(row.data['이름']).trim() !== name) {
+    notePinFail_(throttle, 'pin:' + studentId);
+    return err_('학번과 이름이 명렬과 일치하지 않습니다. 선생님께 확인해 주세요.', 'AUTH');
+  }
+
+  const pinCol = findCol_(t.headers, 'PIN해시');
+  const regCol = findCol_(t.headers, '등록일시');
+  const stored = cellStr_(row.data['PIN해시']).trim();
+  const hash = hashPin_(studentId, pin);
+
+  if (!stored) {
+    // 첫 접속: 입력한 PIN을 이 학생의 PIN으로 등록
+    const lock = lockOrFail_();
+    try {
+      const recheck = findRosterRow_(studentId);
+      const cur = recheck.row ? cellStr_(recheck.row.data['PIN해시']).trim() : '';
+      if (cur) return err_('이미 PIN이 등록되어 있습니다. 본인이 설정한 PIN을 입력해 주세요.', 'AUTH');
+      const rg = t.sheet.getRange(row.rowIndex, pinCol + 1);
+      rg.setNumberFormat('@'); rg.setValue(hash);
+      const rg2 = t.sheet.getRange(row.rowIndex, regCol + 1);
+      rg2.setNumberFormat('@'); rg2.setValue(nowStr_());
+    } finally { lock.releaseLock(); }
+    clearPinFail_('pin:' + studentId);
+    return ok_({ firstTime: true, token: makeToken_('s', studentId), student: { studentId: studentId, name: name } });
+  }
+
+  if (stored !== hash) {
+    notePinFail_(throttle, 'pin:' + studentId);
+    return err_('PIN이 올바르지 않습니다. 다시 입력해 주세요.', 'AUTH');
+  }
+  clearPinFail_('pin:' + studentId);
+  return ok_({ firstTime: false, token: makeToken_('s', studentId), student: { studentId: studentId, name: name } });
+}
+
+function studentGetData_(p) {
+  const sess = verifyToken_(p.token, 's');
+  const sid = String(sess.sid);
+  const activities = readActivities_().filter(function (a) { return a.visibility !== '숨김'; });
+  const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+  // ★ 서버 측 데이터 격리: 토큰의 학번과 일치하는 기록만 반환
+  const mine = t.rows.map(normalizeRecord_)
+    .filter(function (r) { return r.studentId === sid; })
+    .map(studentRecord_);
+  return ok_({
+    student: { studentId: sid },
+    activities: activities.map(function (a) {
+      return { id: a.id, date: a.date, area: a.area, title: a.title, guide: a.guide, questions: a.questions };
+    }),
+    submissions: mine
+  });
+}
+
+function studentSubmit_(p) {
+  const sess = verifyToken_(p.token, 's');
+  const sid = String(sess.sid);
+  const act = getActivityById_(p.activityId);
+  if (!act) return err_('활동을 찾을 수 없습니다.', 'NOT_FOUND');
+  if (act.visibility === '숨김') return err_('현재 제출할 수 없는 활동입니다.', 'CLOSED');
+
+  const inAnswers = Array.isArray(p.answers) ? p.answers : [];
+  const answers = inAnswers.map(function (a, i) {
+    return {
+      q: String((a && a.q) || act.questions[i] || ('질문 ' + (i + 1))),
+      a: String((a && a.a) || '').trim()
+    };
+  }).filter(function (a) { return a.a; });
+  if (!answers.length) return err_('답변을 한 개 이상 작성해 주세요.', 'INPUT');
+
+  // 명렬에서 이름 확인
+  const roster = findRosterRow_(sid);
+  const myName = roster.row ? cellStr_(roster.row.data['이름']).trim() : cellStr_(p.name || '').trim();
+  if (!myName) return err_('명렬에서 학생 정보를 찾을 수 없습니다.', 'AUTH');
+
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    let existing = null;
+    for (let i = 0; i < t.rows.length; i++) {
+      const d = t.rows[i].data;
+      if (cellStr_(d['활동ID']) === act.id && cellStr_(d['학번']).trim() === sid) { existing = t.rows[i]; break; }
+    }
+
+    let driveFileId = existing ? cellStr_(existing.data['Drive파일ID']) : '';
+    let imageUrl = existing ? cellStr_(existing.data['첨부이미지URL']) : '';
+
+    // 이미지 저장 (있을 때만)
+    if (p.imageBase64) {
+      let raw = String(p.imageBase64);
+      if (raw.slice(0, 5) === 'data:') {
+        const comma = raw.indexOf(',');
+        if (comma > 0) raw = raw.slice(comma + 1);
+      }
+      raw = raw.replace(/\s/g, '');
+      let mime = String(p.imageMime || 'image/jpeg').toLowerCase();
+      if (!/^image\/(jpeg|jpg|png|webp)$/.test(mime)) mime = 'image/jpeg';
+      if (mime === 'image/jpg') mime = 'image/jpeg';
+      const bytes = Utilities.base64Decode(raw);
+      if (bytes.length > CONFIG.MAX_IMAGE_BYTES) return err_('사진 용량이 너무 큽니다. 다시 첨부해 주세요.', 'TOO_LARGE');
+      const folder = getPhotoFolder_();
+      const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+      const stamp = Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyyMMdd_HHmmss');
+      const fileName = act.id + '_' + sid + '_' + stamp + '.' + ext;
+      const file = folder.createFile(Utilities.newBlob(bytes, mime, fileName));
+      try { file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (err2) { /* 폴더 기본 비공개 */ }
+      if (driveFileId) trashFile_(driveFileId); // 이전 사진은 휴지통으로(30일 복구 가능)
+      driveFileId = file.getId();
+      imageUrl = file.getUrl();
+    }
+
+    const now = nowStr_();
+    const answersJson = JSON.stringify(answers);
+    const summary = buildSummary_(answers);
+    let status = '제출';
+    if (existing) {
+      const prev = cellStr_(existing.data['상태']);
+      if (prev === '보완요청' || prev === '완료' || prev === '재제출') status = '재제출';
+    }
+
+    let recordId;
+    if (existing) {
+      recordId = cellStr_(existing.data['기록ID']) || randId_('REC-', 6);
+      const next = Object.assign({}, existing.data, {
+        '기록ID': recordId, '활동ID': act.id, '활동일': act.date, '활동제목': act.title,
+        '학번': sid, '이름': myName, '답변JSON': answersJson, '답변요약텍스트': summary,
+        '첨부이미지URL': imageUrl, 'Drive파일ID': driveFileId, '상태': status,
+        '수정일시': now, '참여여부': '참여', '검토여부': '미검토', '검토일시': ''
+      });
+      writeRowText_(t.sheet, existing.rowIndex, rowFromHeaders_(t.headers, next));
+    } else {
+      recordId = randId_('REC-', 6);
+      const row = {
+        '기록ID': recordId, '활동ID': act.id, '활동일': act.date, '활동제목': act.title,
+        '학번': sid, '이름': myName, '답변JSON': answersJson, '답변요약텍스트': summary,
+        '첨부이미지URL': imageUrl, 'Drive파일ID': driveFileId, '상태': status, '교사주석': '',
+        '수정일시': now, '참여여부': '참여', '검토여부': '미검토', '검토일시': ''
+      };
+      appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
+    }
+
+    return ok_({
+      updated: !!existing,
+      record: studentRecord_({
+        recordId: recordId, activityId: act.id, activityDate: act.date, activityTitle: act.title,
+        studentId: sid, name: myName, answers: answers, hasImage: !!driveFileId,
+        status: status, teacherComment: existing ? cellStr_(existing.data['교사주석']) : '',
+        updatedAt: now, participation: '참여', reviewed: '미검토'
+      })
+    });
+  } finally { lock.releaseLock(); }
+}
+
+function imageResponse_(record) {
+  const fileId = record.driveFileId;
+  if (!fileId) return err_('첨부된 사진이 없습니다.', 'NOT_FOUND');
+  let file;
+  try { file = DriveApp.getFileById(fileId); } catch (err) { return err_('사진 파일을 찾을 수 없습니다.', 'NOT_FOUND'); }
+  const blob = file.getBlob();
+  return ok_({ base64: Utilities.base64Encode(blob.getBytes()), mimeType: blob.getContentType() || 'image/jpeg' });
+}
+
+function studentGetImage_(p) {
+  const sess = verifyToken_(p.token, 's');
+  const sid = String(sess.sid);
+  const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+  for (let i = 0; i < t.rows.length; i++) {
+    const d = t.rows[i].data;
+    if (cellStr_(d['기록ID']) === String(p.recordId)) {
+      // ★ 본인 기록의 사진만 허용
+      if (cellStr_(d['학번']).trim() !== sid) return err_('본인 사진만 볼 수 있습니다.', 'FORBIDDEN');
+      return imageResponse_({ driveFileId: cellStr_(d['Drive파일ID']) });
+    }
+  }
+  return err_('기록을 찾을 수 없습니다.', 'NOT_FOUND');
+}
+
+/* ============================ 교사 API ============================ */
+
+function teacherAuth_(p) {
+  const pin = String(p.pin || '').trim();
+  if (!pin) return err_('비밀번호를 입력해 주세요.', 'INPUT');
+  const throttle = checkPinThrottle_('tpinfail');
+  const expected = getTeacherPin_();
+  if (pin !== expected) {
+    notePinFail_(throttle, 'tpinfail');
+    return err_('교사 비밀번호가 올바르지 않습니다.', 'AUTH');
+  }
+  clearPinFail_('tpinfail');
+  return ok_({
+    token: makeToken_('t', ''),
+    defaultPin: !getScriptProps_().getProperty('TEACHER_PIN') && CONFIG.TEACHER_PIN === '0000'
+  });
+}
+
+function teacherGetAll_(p) {
+  verifyToken_(p.token, 't');
+  const rt = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+  const roster = rt.rows.map(function (r) {
+    const d = r.data;
+    return {
+      studentId: cellStr_(d['학번']).trim(),
+      name: cellStr_(d['이름']).trim(),
+      pinRegistered: !!cellStr_(d['PIN해시']).trim(),
+      registeredAt: cellStr_(d['등록일시'])
+    };
+  }).filter(function (s) { return s.studentId; });
+  roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
+
+  const activities = readActivities_();
+  const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+  const submissions = st.rows.map(normalizeRecord_)
+    .filter(function (r) { return r.activityId && r.studentId; })
+    .map(function (r) { const o = Object.assign({}, r); delete o.imageUrl; return o; });
+
+  return ok_({ roster: roster, activities: activities, submissions: submissions });
+}
+
+function cleanQuestions_(list) {
+  let arr = list;
+  if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch (err) { arr = []; } }
+  if (!Array.isArray(arr)) arr = [];
+  return arr.map(function (q) { return String(q || '').trim(); }).filter(function (q) { return q; });
+}
+
+function saveActivity_(p) {
+  verifyToken_(p.token, 't');
+  const a = p.activity || {};
+  const date = String(a.date || '').trim();
+  const title = String(a.title || '').trim();
+  const area = AREAS.indexOf(String(a.area || '')) >= 0 ? String(a.area) : '자율';
+  const visibility = String(a.visibility) === '숨김' ? '숨김' : '공개';
+  const guide = String(a.guide || '').trim();
+  const questions = cleanQuestions_(a.questions);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err_('활동 날짜를 선택해 주세요.', 'INPUT');
+  if (!title) return err_('활동 제목을 입력해 주세요.', 'INPUT');
+  if (!questions.length) return err_('질문을 한 개 이상 입력해 주세요.', 'INPUT');
+
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+    if (a.id) {
+      for (let i = 0; i < t.rows.length; i++) {
+        if (cellStr_(t.rows[i].data['활동ID']) === String(a.id)) {
+          const next = Object.assign({}, t.rows[i].data, {
+            '활동일': date, '영역': area, '활동제목': title, '안내문': guide,
+            '질문JSON': JSON.stringify(questions), '공개여부': visibility
+          });
+          writeRowText_(t.sheet, t.rows[i].rowIndex, rowFromHeaders_(t.headers, next));
+          // 제출기록의 활동일·활동제목 캐시도 함께 갱신
+          const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+          for (let j = 0; j < st.rows.length; j++) {
+            const d = st.rows[j].data;
+            if (cellStr_(d['활동ID']) === String(a.id)) {
+              const upd = Object.assign({}, d, { '활동일': date, '활동제목': title });
+              writeRowText_(st.sheet, st.rows[j].rowIndex, rowFromHeaders_(st.headers, upd));
+            }
+          }
+          return ok_({ activity: normalizeActivity_({ data: next }) });
+        }
+      }
+    }
+    const id = randId_('ACT-' + date.replace(/-/g, '') + '-', 4);
+    const row = {
+      '활동ID': id, '활동일': date, '영역': area, '활동제목': title, '안내문': guide,
+      '질문JSON': JSON.stringify(questions), '공개여부': visibility, '생성일시': nowStr_()
+    };
+    appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
+    return ok_({ activity: normalizeActivity_({ data: row }) });
+  } finally { lock.releaseLock(); }
+}
+
+function deleteActivity_(p) {
+  verifyToken_(p.token, 't');
+  const id = String(p.activityId || p.id || '').trim();
+  if (!id) return err_('삭제할 활동을 지정해 주세요.', 'INPUT');
+  const lock = lockOrFail_();
+  try {
+    const at = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+    let actRowIndex = -1;
+    for (let i = 0; i < at.rows.length; i++) {
+      if (cellStr_(at.rows[i].data['활동ID']) === id) { actRowIndex = at.rows[i].rowIndex; break; }
+    }
+    if (actRowIndex < 0) return err_('활동을 찾을 수 없습니다.', 'NOT_FOUND');
+
+    const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    const del = [];
+    for (let i = 0; i < st.rows.length; i++) {
+      if (cellStr_(st.rows[i].data['활동ID']) === id) {
+        trashFile_(cellStr_(st.rows[i].data['Drive파일ID']));
+        del.push(st.rows[i].rowIndex);
+      }
+    }
+    del.sort(function (a, b) { return b - a; });
+    for (let i = 0; i < del.length; i++) st.sheet.deleteRow(del[i]);
+    at.sheet.deleteRow(actRowIndex);
+    return ok_({ deletedSubmissions: del.length });
+  } finally { lock.releaseLock(); }
+}
+
+function importRoster_(p) {
+  verifyToken_(p.token, 't');
+  const text = String(p.text || '');
+  const lines = text.split(/\r?\n/);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    let parts = line.split(/[\t,]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+    if (parts.length < 2) {
+      const m = line.match(/^(\S+)\s+(.+)$/);
+      if (!m) continue;
+      parts = [m[1].trim(), m[2].trim()];
+    }
+    const studentId = parts[0];
+    const name = parts.slice(1).join(' ').trim();
+    if (!studentId || !name) continue;
+    if (/^(학번|번호|no\.?|#)$/i.test(studentId) || /^(이름|성명|name)$/i.test(name)) continue; // 머리글 무시
+    entries.push({ studentId: studentId, name: name });
+  }
+  if (!entries.length) return err_('등록할 학생이 없습니다. "10101 홍길동" 형식으로 한 줄에 한 명씩 입력해 주세요.', 'INPUT');
+
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+    const idCol = findCol_(t.headers, '학번');
+    const nameCol = findCol_(t.headers, '이름');
+    const map = {};
+    for (let i = 0; i < t.rows.length; i++) map[cellStr_(t.rows[i].data['학번']).trim()] = t.rows[i];
+
+    let added = 0, updated = 0;
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (map[e.studentId]) {
+        const cur = map[e.studentId];
+        if (cellStr_(cur.data['이름']).trim() !== e.name) {
+          const rg = t.sheet.getRange(cur.rowIndex, nameCol + 1);
+          rg.setNumberFormat('@'); rg.setValue(e.name);
+          updated++;
+        }
+      } else {
+        const row = { '학번': e.studentId, '이름': e.name, 'PIN해시': '', '등록일시': '' };
+        const idx = appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
+        map[e.studentId] = { rowIndex: idx, data: row };
+        added++;
+      }
+    }
+    return ok_({ added: added, updated: updated, total: Object.keys(map).length });
+  } finally { lock.releaseLock(); }
+}
+
+function deleteStudent_(p) {
+  verifyToken_(p.token, 't');
+  const sid = String(p.studentId || '').trim();
+  if (!sid) return err_('학생을 지정해 주세요.', 'INPUT');
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+    let rowIndex = -1;
+    for (let i = 0; i < t.rows.length; i++) {
+      if (cellStr_(t.rows[i].data['학번']).trim() === sid) { rowIndex = t.rows[i].rowIndex; break; }
+    }
+    if (rowIndex < 0) return err_('학생을 찾을 수 없습니다.', 'NOT_FOUND');
+    const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    const del = [];
+    for (let i = 0; i < st.rows.length; i++) {
+      if (cellStr_(st.rows[i].data['학번']).trim() === sid) {
+        trashFile_(cellStr_(st.rows[i].data['Drive파일ID']));
+        del.push(st.rows[i].rowIndex);
+      }
+    }
+    del.sort(function (a, b) { return b - a; });
+    for (let i = 0; i < del.length; i++) st.sheet.deleteRow(del[i]);
+    t.sheet.deleteRow(rowIndex);
+    return ok_({ deletedSubmissions: del.length });
+  } finally { lock.releaseLock(); }
+}
+
+function resetPin_(p) {
+  verifyToken_(p.token, 't');
+  const sid = String(p.studentId || '').trim();
+  const found = findRosterRow_(sid);
+  if (!found.row) return err_('학생을 찾을 수 없습니다.', 'NOT_FOUND');
+  const pinCol = findCol_(found.table.headers, 'PIN해시');
+  const regCol = findCol_(found.table.headers, '등록일시');
+  const r1 = found.table.sheet.getRange(found.row.rowIndex, pinCol + 1);
+  r1.setNumberFormat('@'); r1.setValue('');
+  const r2 = found.table.sheet.getRange(found.row.rowIndex, regCol + 1);
+  r2.setNumberFormat('@'); r2.setValue('');
+  clearPinFail_('pin:' + sid);
+  return ok_({ studentId: sid });
+}
+
+function findRecordRow_(t, recordId) {
+  for (let i = 0; i < t.rows.length; i++) {
+    if (cellStr_(t.rows[i].data['기록ID']) === String(recordId)) return t.rows[i];
+  }
+  return null;
+}
+
+function saveAnnotation_(p) {
+  verifyToken_(p.token, 't');
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    const row = findRecordRow_(t, p.recordId);
+    if (!row) return err_('제출 기록을 찾을 수 없습니다.', 'NOT_FOUND');
+    const now = nowStr_();
+    const next = Object.assign({}, row.data);
+    if (p.comment !== undefined) next['교사주석'] = String(p.comment || '').trim();
+    const status = String(p.status || '').trim();
+    if (status && STATUSES.indexOf(status) >= 0) next['상태'] = status;
+    // 보완요청·완료 처리는 '검토완료'로 자동 기록
+    if ((status === '보완요청' || status === '완료') && p.reviewed !== false) {
+      next['검토여부'] = '검토완료';
+      next['검토일시'] = now;
+    }
+    next['수정일시'] = now;
+    writeRowText_(t.sheet, row.rowIndex, rowFromHeaders_(t.headers, next));
+    return ok_({ record: normalizeRecord_({ data: next }) });
+  } finally { lock.releaseLock(); }
+}
+
+function setReview_(p) {
+  verifyToken_(p.token, 't');
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    const row = findRecordRow_(t, p.recordId);
+    if (!row) return err_('제출 기록을 찾을 수 없습니다.', 'NOT_FOUND');
+    const reviewed = !!p.reviewed;
+    const next = Object.assign({}, row.data, {
+      '검토여부': reviewed ? '검토완료' : '미검토',
+      '검토일시': reviewed ? nowStr_() : ''
+    });
+    writeRowText_(t.sheet, row.rowIndex, rowFromHeaders_(t.headers, next));
+    const rec = normalizeRecord_({ data: next });
+    return ok_({ record: Object.assign({}, rec, { imageUrl: undefined }) });
+  } finally { lock.releaseLock(); }
+}
+
+function hasAnswers_(d) {
+  const json = cellStr_(d['답변JSON']).trim();
+  if (json && json !== '[]' && json !== '{}') {
+    try {
+      const a = JSON.parse(json);
+      if (Array.isArray(a) && a.some(function (x) { return String((x && x.a) || '').trim(); })) return true;
+    } catch (err) { return true; }
+  }
+  return !!cellStr_(d['Drive파일ID']).trim();
+}
+
+function setParticipation_(p) {
+  verifyToken_(p.token, 't');
+  const activityId = String(p.activityId || '').trim();
+  const studentId = String(p.studentId || '').trim();
+  let participation = String(p.participation || '').trim();
+  if (PARTICIPATIONS.indexOf(participation) < 0) return err_('참여 상태 값이 올바르지 않습니다.', 'INPUT');
+
+  const lock = lockOrFail_();
+  try {
+    const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+    let existing = null;
+    for (let i = 0; i < t.rows.length; i++) {
+      const d = t.rows[i].data;
+      if (cellStr_(d['활동ID']) === activityId && cellStr_(d['학번']).trim() === studentId) { existing = t.rows[i]; break; }
+    }
+
+    if (existing) {
+      // 참여대상으로 되돌릴 때: 답안·사진이 없는 껍데기 행이면 행 자체를 삭제(미제출 상태로 복귀)
+      if (participation === '참여대상' && !hasAnswers_(existing.data)) {
+        t.sheet.deleteRow(existing.rowIndex);
+        return ok_({ deleted: true, participation: '' });
+      }
+      let value = participation;
+      if (participation === '참여대상' && hasAnswers_(existing.data)) value = '참여';
+      const next = Object.assign({}, existing.data, { '참여여부': value });
+      writeRowText_(t.sheet, existing.rowIndex, rowFromHeaders_(t.headers, next));
+      const rec = normalizeRecord_({ data: next });
+      return ok_({ deleted: false, record: Object.assign({}, rec, { imageUrl: undefined }) });
+    }
+
+    if (participation === '참여대상') return ok_({ deleted: true, participation: '' });
+
+    const act = getActivityById_(activityId);
+    if (!act) return err_('활동을 찾을 수 없습니다.', 'NOT_FOUND');
+    const roster = findRosterRow_(studentId);
+    if (!roster.row) return err_('명렬에서 학생을 찾을 수 없습니다.', 'NOT_FOUND');
+    const name = cellStr_(roster.row.data['이름']).trim();
+    const now = nowStr_();
+    const row = {
+      '기록ID': randId_('REC-', 6), '활동ID': act.id, '활동일': act.date, '활동제목': act.title,
+      '학번': studentId, '이름': name, '답변JSON': '[]', '답변요약텍스트': '',
+      '첨부이미지URL': '', 'Drive파일ID': '', '상태': '', '교사주석': '',
+      '수정일시': now, '참여여부': participation, '검토여부': '미검토', '검토일시': ''
+    };
+    appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
+    const rec = normalizeRecord_({ data: row });
+    return ok_({ deleted: false, record: Object.assign({}, rec, { imageUrl: undefined }) });
+  } finally { lock.releaseLock(); }
+}
+
+function getImageData_(p) {
+  verifyToken_(p.token, 't');
+  const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+  const row = findRecordRow_(t, p.recordId);
+  if (!row) return err_('기록을 찾을 수 없습니다.', 'NOT_FOUND');
+  return imageResponse_({ driveFileId: cellStr_(row.data['Drive파일ID']) });
+}
+
+/* ============================ 시트·폴더 초기 설정 ============================ */
+
+function setupSheets() {
+  const ss = getSS_();
+  getSecret_(); // 앱 비밀키 고정 생성 (PIN 해시·토큰에 사용)
+
+  const roster = ensureSheet_(ss, CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+  const acts = ensureSheet_(ss, CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+  const subs = ensureSheet_(ss, CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+
+  styleSheet_(roster, CONFIG.ROSTER_SHEET, [
+    { header: '학번', width: 100 }, { header: '이름', width: 120 },
+    { header: 'PIN해시', width: 300 }, { header: '등록일시', width: 170 }
+  ], [
+    { header: '학번', values: null }, { header: '이름', values: null },
+    { header: 'PIN해시', values: null, note: '학생이 처음 설정한 PIN의 해시값입니다. 직접 수정하지 마세요. (PIN 초기화: 웹앱 > 명렬·설정)' },
+    { header: '등록일시', values: null }
+  ]);
+
+  styleSheet_(acts, CONFIG.ACTIVITY_SHEET, [
+    { header: '활동ID', width: 170 }, { header: '활동일', width: 110 }, { header: '영역', width: 80 },
+    { header: '활동제목', width: 240 }, { header: '안내문', width: 300 }, { header: '질문JSON', width: 340 },
+    { header: '공개여부', width: 90 }, { header: '생성일시', width: 170 }
+  ], [
+    { header: '영역', values: AREAS }, { header: '공개여부', values: VISIBILITIES },
+    { header: '활동일', values: null, note: 'YYYY-MM-DD 형식' },
+    { header: '질문JSON', values: null, note: '["질문1","질문2", ...] 형태 — 웹앱 [활동 관리]에서 편집하는 것을 권장' }
+  ]);
+
+  styleSheet_(subs, CONFIG.SUBMISSION_SHEET, [
+    { header: '기록ID', width: 150 }, { header: '활동ID', width: 170 }, { header: '활동일', width: 105 },
+    { header: '활동제목', width: 200 }, { header: '학번', width: 85 }, { header: '이름', width: 95 },
+    { header: '답변JSON', width: 320 }, { header: '답변요약텍스트', width: 320 }, { header: '첨부이미지URL', width: 220 },
+    { header: 'Drive파일ID', width: 200 }, { header: '상태', width: 95 }, { header: '교사주석', width: 280 },
+    { header: '수정일시', width: 160 }, { header: '참여여부', width: 90 }, { header: '검토여부', width: 90 },
+    { header: '검토일시', width: 160 }
+  ], [
+    { header: '상태', values: STATUSES, note: '제출 → (교사) 보완요청 / 완료 → (학생 재제출) 재제출' },
+    { header: '참여여부', values: PARTICIPATIONS, note: '제출하면 자동 참여 · 참여하지 않은 학생은 불참 · 되돌리면 참여대상' },
+    { header: '검토여부', values: REVIEWS, note: '선생님이 답안을 읽고 확인했는지 여부' }
+  ]);
+
+  const folder = getPhotoFolder_();
+  return {
+    ok: true,
+    message: '초기 설정 완료',
+    photoFolderId: folder.getId(),
+    photoFolderName: folder.getName()
+  };
+}
+
+function styleSheet_(sh, name, widths, validations) {
+  const lastCol = sh.getLastColumn();
+  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(cellStr_);
+  // 머리글 서식
+  const head = sh.getRange(1, 1, 1, lastCol);
+  head.setBackground('#215C52').setFontColor('#FFFFFF').setFontWeight('bold')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setRowHeight(1, 34);
+  sh.setFrozenRows(1);
+  // 본문 서식(텍스트) + 줄바꿈
+  if (sh.getMaxRows() > 1) {
+    const body = sh.getRange(2, 1, sh.getMaxRows() - 1, lastCol);
+    body.setNumberFormat('@').setVerticalAlignment('top');
+  }
+  widths.forEach(function (w) {
+    const i = headers.indexOf(w.header);
+    if (i >= 0) sh.setColumnWidth(i + 1, w.width);
+  });
+  validations.forEach(function (v) {
+    const i = headers.indexOf(v.header);
+    if (i < 0) return;
+    const cell = sh.getRange(1, i + 1);
+    if (v.note) cell.setNote(v.note);
+    if (v.values && v.values.length) {
+      const rule = SpreadsheetApp.newDataValidation().requireValueInList(v.values, true)
+        .setAllowInvalid(true).build();
+      sh.getRange(2, i + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setDataValidation(rule);
+    }
+  });
+  // 머리글 메모가 남아있는지와 무관하게 자동 필터는 사용하지 않음(학생 데이터와 섞임 방지)
+}
+
+/* ============================ 스프레드시트 메뉴 ============================ */
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('활동소감')
+    .addItem('1) 시트·폴더 초기 설정', 'setupSheets')
+    .addItem('2) 선생님 PIN 설정', 'promptTeacherPin')
+    .addItem('3) 근거 사진 폴더 열기', 'showPhotoFolder')
+    .addToUi();
+}
+
+function promptTeacherPin() {
+  const ui = SpreadsheetApp.getUi();
+  const res = ui.prompt('선생님 PIN 설정', '새로 사용할 교사 비밀번호를 입력하세요 (숫자 4자리 이상 권장):', ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() === ui.Button.OK) {
+    const pin = String(res.getResponseText() || '').trim();
+    if (pin.length < 4) { ui.alert('4자리 이상으로 입력해 주세요.'); return; }
+    setTeacherPin(pin);
+    ui.alert('교사 PIN이 저장되었습니다. (Code.gs의 TEACHER_PIN 상수보다 이 값이 우선 적용됩니다)');
+  }
+}
+
+function showPhotoFolder() {
+  const folder = getPhotoFolder_();
+  SpreadsheetApp.getUi().alert('근거 사진 폴더: ' + folder.getName() + '\n' + folder.getUrl() + '\n\n공유 범위는 비공개(선생님 계정만)로 유지하세요.');
+}
