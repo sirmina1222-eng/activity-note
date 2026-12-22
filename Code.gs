@@ -27,7 +27,8 @@ const CONFIG = {
   TZ: 'Asia/Seoul'
 };
 
-const ROSTER_HEADERS = ['학번', '이름', 'PIN해시', '등록일시'];
+const ROSTER_HEADERS = ['학번', '이름', 'PIN해시', '등록일시', '전달사항', '전달수정일시'];
+const NOTICE_MAX = 300;            // 선생님 전달사항(학생별) 최대 글자 수
 const ACTIVITY_HEADERS = ['활동ID', '활동일', '영역', '활동제목', '안내문', '질문JSON', '공개여부', '생성일시'];
 const SUBMISSION_HEADERS = ['기록ID', '활동ID', '활동일', '활동제목', '학번', '이름', '답변JSON', '답변요약텍스트',
   '첨부이미지URL', 'Drive파일ID', '상태', '교사주석', '수정일시', '참여여부', '검토여부', '검토일시'];
@@ -91,6 +92,7 @@ function route_(action, params) {
       case 'importRoster': return importRoster_(params);
       case 'deleteStudent': return deleteStudent_(params);
       case 'resetPin': return resetPin_(params);
+      case 'saveStudentNotice': return saveStudentNotice_(params);
       case 'saveAnnotation': return saveAnnotation_(params);
       case 'setReview': return setReview_(params);
       case 'setParticipation': return setParticipation_(params);
@@ -363,6 +365,28 @@ function studentRecord_(rec) {
   };
 }
 
+/* 선생님 전달사항(학생별) — 명렬 시트의 '전달사항'·'전달수정일시' 열에서 읽음 */
+function rosterNotice_(d) {
+  return { notice: cellStr_(d['전달사항']).trim(), noticeUpdatedAt: cellStr_(d['전달수정일시']) };
+}
+
+/** 명렬 시트에 '전달사항'·'전달수정일시' 열이 없으면 머리글만 덧붙여 자동 업그레이드(기존 행·열은 그대로) */
+function ensureRosterNoticeCols_(t) {
+  const need = ['전달사항', '전달수정일시'];
+  const missing = need.filter(function (h) { return headerIndex_(t.headers, h) < 0; });
+  if (missing.length) {
+    const col = Math.max(t.headers.length, t.sheet.getLastColumn()) + 1;
+    for (let i = 0; i < missing.length; i++) {
+      const rg = t.sheet.getRange(1, col + i);
+      rg.setNumberFormat('@');
+      rg.setValue(missing[i]);
+    }
+    t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+  }
+  ['학번', '이름', 'PIN해시'].forEach(function (h) { findCol_(t.headers, h); });
+  return t;
+}
+
 function readActivities_() {
   const t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
   const list = t.rows.map(normalizeActivity_).filter(function (a) { return a.id; });
@@ -438,6 +462,7 @@ function studentAuth_(p) {
   const regCol = findCol_(t.headers, '등록일시');
   const stored = cellStr_(row.data['PIN해시']).trim();
   const hash = hashPin_(studentId, pin);
+  const myNotice = rosterNotice_(row.data); // ★ 로그인한 본인의 전달사항만 반환
 
   if (!stored) {
     // 첫 접속: 입력한 PIN을 이 학생의 PIN으로 등록
@@ -452,7 +477,8 @@ function studentAuth_(p) {
       rg2.setNumberFormat('@'); rg2.setValue(nowStr_());
     } finally { lock.releaseLock(); }
     clearPinFail_('pin:' + studentId);
-    return ok_({ firstTime: true, token: makeToken_('s', studentId), student: { studentId: studentId, name: name } });
+    return ok_({ firstTime: true, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
+      notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
   }
 
   if (stored !== hash) {
@@ -460,7 +486,8 @@ function studentAuth_(p) {
     return err_('PIN이 올바르지 않습니다. 다시 입력해 주세요.', 'AUTH');
   }
   clearPinFail_('pin:' + studentId);
-  return ok_({ firstTime: false, token: makeToken_('s', studentId), student: { studentId: studentId, name: name } });
+  return ok_({ firstTime: false, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
+    notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
 }
 
 function studentGetData_(p) {
@@ -472,8 +499,13 @@ function studentGetData_(p) {
   const mine = t.rows.map(normalizeRecord_)
     .filter(function (r) { return r.studentId === sid; })
     .map(studentRecord_);
+  // ★ 서버 측 격리: 토큰의 학번과 일치하는 본인 전달사항만 반환
+  const rosterRow = findRosterRow_(sid).row;
+  const myNotice = rosterRow ? rosterNotice_(rosterRow.data) : { notice: '', noticeUpdatedAt: '' };
   return ok_({
     student: { studentId: sid },
+    notice: myNotice.notice,
+    noticeUpdatedAt: myNotice.noticeUpdatedAt,
     activities: activities.map(function (a) {
       return { id: a.id, date: a.date, area: a.area, title: a.title, guide: a.guide, questions: a.questions };
     }),
@@ -627,11 +659,14 @@ function teacherGetAll_(p) {
   const rt = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
   const roster = rt.rows.map(function (r) {
     const d = r.data;
+    const n = rosterNotice_(d);
     return {
       studentId: cellStr_(d['학번']).trim(),
       name: cellStr_(d['이름']).trim(),
       pinRegistered: !!cellStr_(d['PIN해시']).trim(),
-      registeredAt: cellStr_(d['등록일시'])
+      registeredAt: cellStr_(d['등록일시']),
+      notice: n.notice,
+      noticeUpdatedAt: n.noticeUpdatedAt
     };
   }).filter(function (s) { return s.studentId; });
   roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
@@ -820,6 +855,36 @@ function resetPin_(p) {
   return ok_({ studentId: sid });
 }
 
+/* 선생님 전달사항 저장 (교사 전용 · 학생별 최대 300자 · 빈 문자열이면 비움) */
+function saveStudentNotice_(p) {
+  verifyToken_(p.token, 't');
+  const sid = String(p.studentId || '').trim();
+  if (!sid) return err_('전달사항을 저장할 학생을 지정해 주세요.', 'INPUT');
+  if (p.notice === undefined || p.notice === null) return err_('전달사항 내용을 보내 주세요.', 'INPUT');
+  const notice = String(p.notice).replace(/\r\n?/g, '\n').trim();
+  if (notice.length > NOTICE_MAX) {
+    return err_('선생님 전달사항은 ' + NOTICE_MAX + '자까지 입력할 수 있습니다. (현재 ' + notice.length + '자)', 'NOTICE_TOO_LONG');
+  }
+  const lock = lockOrFail_();
+  try {
+    function findRow_(table) {
+      for (let i = 0; i < table.rows.length; i++) {
+        if (cellStr_(table.rows[i].data['학번']).trim() === sid) return table.rows[i];
+      }
+      return null;
+    }
+    let t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+    if (!findRow_(t)) return err_('명렬에서 학생을 찾을 수 없습니다.', 'NOT_FOUND'); // 명렬에 없는 학생이면 시트를 건드리지 않음
+    t = ensureRosterNoticeCols_(t); // '전달사항'·'전달수정일시' 열이 없으면 머리글만 덧붙임
+    const row = findRow_(t);
+    if (!row) return err_('명렬에서 학생을 찾을 수 없습니다.', 'NOT_FOUND');
+    const updatedAt = notice ? nowStr_() : '';
+    const next = Object.assign({}, row.data, { '전달사항': notice, '전달수정일시': updatedAt });
+    writeRowText_(t.sheet, row.rowIndex, rowFromHeaders_(t.headers, next));
+    return ok_({ studentId: sid, notice: notice, noticeUpdatedAt: updatedAt });
+  } finally { lock.releaseLock(); }
+}
+
 function findRecordRow_(t, recordId) {
   for (let i = 0; i < t.rows.length; i++) {
     if (cellStr_(t.rows[i].data['기록ID']) === String(recordId)) return t.rows[i];
@@ -949,11 +1014,14 @@ function setupSheets() {
 
   styleSheet_(roster, CONFIG.ROSTER_SHEET, [
     { header: '학번', width: 100 }, { header: '이름', width: 120 },
-    { header: 'PIN해시', width: 300 }, { header: '등록일시', width: 170 }
+    { header: 'PIN해시', width: 300 }, { header: '등록일시', width: 170 },
+    { header: '전달사항', width: 300 }, { header: '전달수정일시', width: 170 }
   ], [
     { header: '학번', values: null }, { header: '이름', values: null },
     { header: 'PIN해시', values: null, note: '학생이 처음 설정한 PIN의 해시값입니다. 직접 수정하지 마세요. (PIN 초기화: 웹앱 > 명렬·설정)' },
-    { header: '등록일시', values: null }
+    { header: '등록일시', values: null },
+    { header: '전달사항', values: null, note: '학생별 선생님 전달사항(최대 300자). 학생 화면 맨 위에 표시됩니다. 웹앱 [선생님 > 전달사항]에서 편집하세요.' },
+    { header: '전달수정일시', values: null, note: '전달사항을 마지막으로 저장한 일시 (자동 기록)' }
   ]);
 
   styleSheet_(acts, CONFIG.ACTIVITY_SHEET, [
