@@ -138,6 +138,32 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .q-label{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:14.5px;margin-bottom:9px;line-height:1.45}
 .q-num{flex:none;background:var(--brand);color:#fff;border-radius:8px;font-size:11.5px;padding:2px 7px;margin-top:1px;letter-spacing:.02em}
 .q-card textarea{min-height:104px}
+/* 행동 선택형 문항 (상황 탭 7개 × 행동 5개 · 최대 3개) */
+.bp-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f6faf8;border:1px solid #dcebe4;border-radius:12px;padding:8px 10px;margin-bottom:10px;min-height:38px}
+.bp-count{font-size:12px;font-weight:800;color:var(--brand-ink);margin-right:2px}
+.bp-none{font-size:12.3px;color:var(--muted)}
+.bp-pick{display:inline-flex;align-items:center;gap:4px;background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:4px 4px 4px 10px;font-size:12.5px;font-weight:700;line-height:1.3;max-width:100%}
+.bp-pick>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.bp-x{border:0;background:#fff;color:var(--brand-ink);width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+.bp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.bp-tab:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:520px){.bp-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.bp-tab:last-child:nth-child(odd){grid-column:auto}}
+.bp-tab{display:flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid #cfe0d9;background:#fff;border-radius:12px;padding:11px 6px;font-size:13.2px;font-weight:800;color:var(--brand-ink);line-height:1.2;min-height:44px}
+.bp-tab.open{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(31,111,92,.22)}
+.bp-tab .bp-arrow{font-size:10px;opacity:.7}
+.bp-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#fff;font-size:11px;font-weight:800;line-height:1}
+.bp-tab.open .bp-badge{background:#fff;color:var(--brand)}
+.bp-panel{margin-top:9px;background:#f7faf9;border:1px solid #dcebe4;border-radius:13px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.bp-opt{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1.5px solid #d8e4df;background:#fff;border-radius:11px;padding:10px 11px;font-size:13.8px;font-weight:600;line-height:1.4;color:var(--ink);min-height:44px}
+.bp-opt .bp-check{flex:none;width:21px;height:21px;border-radius:7px;border:1.5px solid #b9cbc3;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:transparent;background:#fff}
+.bp-opt.on{border-color:var(--brand-2);background:#eef9f5;font-weight:700}
+.bp-opt.on .bp-check{background:var(--brand);border-color:var(--brand);color:#fff}
+.bp-opt:disabled,.bp-tab:disabled,.bp-other-btn:disabled{opacity:.6}
+.bp-other{margin-top:9px}
+.bp-other-btn{border:1.5px dashed #c5d8d0;background:#fff;border-radius:11px;padding:9px 12px;width:100%;font-size:13.2px;font-weight:700;color:var(--muted);min-height:42px}
+.bp-other-box{display:flex;gap:6px;margin-top:7px}
+.bp-other-box input{flex:1;min-width:0;padding:9px 11px;font-size:14px}
+.bp-other-box .btn{flex:none}
 .photo-card h4{font-size:14.5px;display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .opt{font-size:11px;font-weight:700;color:var(--muted);background:var(--grey-soft);border-radius:6px;padding:1px 6px}
 .photo-area{margin-top:10px}
@@ -629,7 +655,7 @@ var QRCodeMini = (function () {
     sLoading: false,
     sLogin: { step: 1, studentId: '', name: '', pinRegistered: false, err: '' },
     sCurrentId: null,
-    sDraft: { answers: [], imageBase64: null, imageMime: 'image/jpeg', preview: null },
+    sDraft: { answers: [], bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null },
     sImageCache: {},
     // 교사
     teacherToken: null,
@@ -662,6 +688,62 @@ var QRCodeMini = (function () {
     absent: { label: '불참', studentLabel: '불참', cls: 'b-absent' }
   };
   var SUBMITTED_STATES = { submitted: 1, needsfix: 1, resubmitted: 1, done: 1 };
+
+  /* ============ 행동 선택형 문항(4칭찬&1개선) ============ */
+  // 학생 화면에는 행동 문장만 보이고, 저장(구글 시트)·선생님 화면에는 [역량 태그] 행동 문장으로 남는다.
+  // 질문 문자열 끝의 [[behavior-picker]] 마커가 이 선택형 문항임을 표시한다. (Code.gs 무변경)
+  var BEHAVIOR_MARK = '[[behavior-picker]]';
+  var BEHAVIOR_GROUPS = [
+    { label: '친구·마음', items: [
+      { tag: '배려·공감', text: '실수한 친구를 감싸 주고 다독임' },
+      { tag: '포용·관심', text: '혼자 있거나 소외된 친구를 먼저 챙김' },
+      { tag: '위로·지지', text: '힘들어하는 친구의 마음을 알아주고 위로함' },
+      { tag: '양보·사과', text: '갈등 전에 먼저 사과하거나 기꺼이 양보함' },
+      { tag: '감사·표현', text: '작은 도움에도 고마움을 솔직하게 표현함' }
+    ]},
+    { label: '말·모둠', items: [
+      { tag: '경청·존중', text: '내 말보다 친구 이야기를 끝까지 잘 들어 줌' },
+      { tag: '조율·협업', text: '모둠 의견이 다를 때 중간에서 잘 모아 줌' },
+      { tag: '참여 독려', text: '말 적은 친구도 참여할 수 있게 끌어 줌' },
+      { tag: '부드러운 소통', text: '지적 대신 부드러운 말로 방법을 제안함' },
+      { tag: '갈등 중재', text: '친구들 사이가 어색하거나 다툴 때 잘 풀어 줌' }
+    ]},
+    { label: '일·책임', items: [
+      { tag: '책임·완수', text: '누가 안 봐도 맡은 일을 끝까지 마무리함' },
+      { tag: '선제적 준비', text: '시키기 전에 먼저 나서서 준비물을 챙김' },
+      { tag: '약속·시간', text: '모둠·학급 약속과 마감 시간을 잘 지킴' },
+      { tag: '빈자리 보완', text: '빠진 친구 몫이나 빈자리를 자연스럽게 메움' },
+      { tag: '정돈·세심함', text: '교실 정리나 놓친 물건을 조용히 챙김' }
+    ]},
+    { label: '문제·도전', items: [
+      { tag: '문제해결·유연함', text: '막히거나 꼬이면 다른 방법을 찾아 해결함' },
+      { tag: '끈기·회복탄력성', text: '틀리거나 잘 안 돼도 포기하지 않고 다시 함' },
+      { tag: '용기·도전', text: '떨리거나 부담돼도 먼저 손 들고 시도함' },
+      { tag: '위기 대처·침착함', text: '돌발 상황에서도 당황하지 않고 침착하게 대응함' },
+      { tag: '계획·실행력', text: '어려운 일을 단계별로 쪼개 차근차근 해냄' }
+    ]},
+    { label: '공부·생각', items: [
+      { tag: '자기주도 탐구', text: '모르는 걸 스스로 찾아보며 해결함' },
+      { tag: '설명력·나눔', text: '이해한 내용을 친구에게 쉽게 설명해 줌' },
+      { tag: '창의·관점 전환', text: '남들과 다른 아이디어·시선을 제시함' },
+      { tag: '기록·구조화', text: '메모·정리로 공부나 활동 흐름을 잡음' },
+      { tag: '성찰·개선', text: '틀린 이유를 돌아보고 다음엔 고쳐 나감' }
+    ]},
+    { label: '태도·분위기', items: [
+      { tag: '활력·분위기', text: '처진 분위기나 어색한 순간을 밝게 바꿈' },
+      { tag: '정직·규칙', text: '손해 보거나 불편해도 규칙·양심을 지킴' },
+      { tag: '원칙·판단력', text: '친분이나 유행보다 옳은 쪽을 선택함' },
+      { tag: '중심·집중력', text: '들뜨거나 어수선할 때 분위기를 잡아 줌' },
+      { tag: '감정 조절', text: '화가 나거나 속상한 감정을 잘 다스림' }
+    ]},
+    { label: '행사·활동·재능', items: [
+      { tag: '응원·팀워크', text: '체육·경기에서 끝까지 응원하며 호흡을 맞춤' },
+      { tag: '안전 챙김', text: '이동·활동 중 다칠 뻔한 친구나 위험을 먼저 챙김' },
+      { tag: '시각화·제작', text: '포스터·PPT·부스 소품 등을 보기 좋게 꾸밈' },
+      { tag: '발표·표현력', text: '무대·앞자리에서 또박또박 내용을 전달함' },
+      { tag: '행사·진행', text: '학급 행사·동아리에서 역할이나 진행을 매끄럽게 이끔' }
+    ]}
+  ];
 
   /* ============ 생기부 활동 기본 템플릿 ============ */
   var TEMPLATES = [
@@ -1242,9 +1324,10 @@ var QRCodeMini = (function () {
         '  · 아쉬운 예: 걔는 착하고 재밌어요.\n' +
         '  · 좋은 예: 체육 수행평가 연습 중에 내가 공을 계속 놓치자, "괜찮아, 같이 하자"라고 말하고 패스 연습을 10분 동안 도와줬어요.\n' +
         '• 문제 해결·소통 장면 예시: 친구가 실수로 위축되어 있을 때 "괜찮아, 같이 하자"라고 말하며 도와준 일, 모둠 의견이 갈릴 때 "둘 다 해 보자"고 제안해 정리한 일도 좋은 칭찬 소재가 돼요.\n' +
-        '• 친구 칭찬은 한 친구당 4문항, 모두 12문항이에요. 친구 한 명씩 차례로 쓰면 쉬워요. 행동이 잘 기억나지 않으면 그 친구가 했던 말이나 함께한 순간만 적어도 괜찮아요.\n' +
-        '• [스스로 칭찬] 나 자신 칭찬 1가지(학교에서 있었던 구체적인 일) — 친구 3명 칭찬에 이어 2문항이에요. 최근 학교에서 있었던 일 중 스스로를 칭찬해 주고 싶은 장면 1가지를 구체적으로 적어 주세요.\n' +
-        '• 모두 18문항(친구 칭찬 12 + 스스로 칭찬 2 + 개선 4)이에요. [1개선] 불편했던 점과 개선할 점은 모두 4문항이에요. 칭찬 3명과 나 자신은 모두 적고, 불편한 점·개선 사항은 사실대로만(추측·비난·과장 금지) 적어 주세요.\n' +
+        '• 친구 칭찬은 한 친구당 5문항, 모두 15문항이에요. 친구 한 명씩 차례로 쓰면 쉬워요. 행동이 잘 기억나지 않으면 그 친구가 했던 말이나 함께한 순간만 적어도 괜찮아요.\n' +
+        '• 각 칭찬의 마지막 문항은 상황 탭(7개)을 눌러 그때의 행동을 최대 3개까지 고르는 선택형 문항이에요. 목록에 없는 행동은 맨 아래 "기타 (직접 입력)"으로 짧게 적어 주세요.\n' +
+        '• [스스로 칭찬] 나 자신 칭찬 1가지(학교에서 있었던 구체적인 일) — 친구 3명 칭찬에 이어 3문항이에요. 최근 학교에서 있었던 일 중 스스로를 칭찬해 주고 싶은 장면 1가지를 구체적으로 적어 주세요.\n' +
+        '• 모두 22문항(친구 칭찬 15 + 스스로 칭찬 3 + 개선 4)이에요. [1개선] 불편했던 점과 개선할 점은 모두 4문항이에요. 칭찬 3명과 나 자신은 모두 적고, 불편한 점·개선 사항은 사실대로만(추측·비난·과장 금지) 적어 주세요.\n' +
         '• 불편한 점은 담임 선생님이 학급 지도·시설 개선 참고용으로 확인하며, 다른 친구들에게 그대로 공개하지 않습니다.\n' +
         '• 칭찬과 달리 불편·개선 사항에서 구체적 지도가 필요하면 정확한 확인을 위해 학번·이름과 시간·장소를 함께 적어 주세요.\n' +
         '• 이 글은 담임 선생님만 확인해요. 안심하고 솔직하게 써 주세요.',
@@ -1253,16 +1336,20 @@ var QRCodeMini = (function () {
         '[칭찬 1] 구체적인 상황 — 언제, 어디서, 어떤 상황이었는지 적어 주세요. (예: 체육 수행평가 연습 중, 청소 시간, 시험 기간 등)',
         '[칭찬 1] 상대가 해 준 행동·말 — 그 친구가 실제로 했던 행동이나 건넨 말을 사실대로 구체적으로 적어 주세요. (예: "같이 해 보자"라며 발을 맞춰 줌, 떨어진 공을 주워 줌 — "착하다"보다 눈에 보이는 행동 위주!)',
         '[칭찬 1] 내가 느낀 감정·변화와 이 친구의 강점 — 그때 내가 느낀 감정이나 달라진 점(예: 속상했는데 기분이 풀림, 용기가 났음)과 이 친구가 보여 준 강점(배려·협동·책임감·성실함 등)을 골라 칭찬 한마디와 함께 적어 주세요.',
+        '[칭찬 1] 그때 그 친구의 행동 — 상황 탭을 누르고 그 친구가 했던 행동을 최대 3개까지 골라 주세요. ' + BEHAVIOR_MARK,
         '[칭찬 2] 학번과 이름 — 칭찬할 두 번째 친구의 학번과 이름을 적어 주세요. (첫 번째 친구와 다른 친구, 예: 11102 박○○)',
         '[칭찬 2] 구체적인 상황 — 언제, 어디서, 어떤 상황이었는지 적어 주세요. (예: 모둠 활동 중, 급식소, 등굣길 등)',
         '[칭찬 2] 상대가 해 준 행동·말 — 그 친구가 실제로 했던 행동이나 건넨 말을 사실대로 구체적으로 적어 주세요. (예: 내가 말할 차례에 "천천히 해도 돼"라고 기다려 줌, 쓰레기를 먼저 주워 줌 — "착하다"보다 눈에 보이는 행동 위주!)',
         '[칭찬 2] 내가 느낀 감정·변화와 이 친구의 강점 — 그때 내가 느낀 감정이나 달라진 점(예: 긴장이 풀림, 고마웠음)과 이 친구가 보여 준 강점(배려·협동·책임감·성실함 등)을 골라 칭찬 한마디와 함께 적어 주세요.',
+        '[칭찬 2] 그때 그 친구의 행동 — 상황 탭을 누르고 그 친구가 했던 행동을 최대 3개까지 골라 주세요. ' + BEHAVIOR_MARK,
         '[칭찬 3] 학번과 이름 — 칭찬할 세 번째 친구의 학번과 이름을 적어 주세요. (앞의 두 친구와 다른 친구, 예: 11103 이○○)',
         '[칭찬 3] 구체적인 상황 — 언제, 어디서, 어떤 상황이었는지 적어 주세요. (예: 시험 기간 자습, 청소 시간, 체육 시간 등)',
         '[칭찬 3] 상대가 해 준 행동·말 — 그 친구가 실제로 했던 행동이나 건넨 말을 사실대로 구체적으로 적어 주세요. (예: 힘들어 보이는 나에게 "괜찮아?"라고 먼저 물어봄, 빌린 물건을 챙겨 줌 — "착하다"보다 눈에 보이는 행동 위주!)',
         '[칭찬 3] 내가 느낀 감정·변화와 이 친구의 강점 — 그때 내가 느낀 감정이나 달라진 점(예: 위로가 됨, 나도 저렇게 해야겠다고 느낌)과 이 친구가 보여 준 강점(배려·협동·책임감·성실함 등)을 골라 칭찬 한마디와 함께 적어 주세요.',
+        '[칭찬 3] 그때 그 친구의 행동 — 상황 탭을 누르고 그 친구가 했던 행동을 최대 3개까지 골라 주세요. ' + BEHAVIOR_MARK,
         '[스스로 칭찬] 구체적 상황·행동 — 최근 학교에서 있었던 일 중 스스로를 칭찬해 주고 싶은 장면 1가지를 적어 주세요. (언제, 어디서, 어떤 상황에서 내가 구체적으로 어떤 말과 행동을 했는지)',
         '[스스로 칭찬] 결과·감정·강점 — 그 행동으로 어떤 변화나 도움이 생겼고, 그때 어떤 마음이 들었나요? 앞으로도 이어 가고 싶은 나의 강점을 함께 적어 주세요.',
+        '[스스로 칭찬] 그때 나의 행동 — 상황 탭을 누르고 내가 했던 행동을 최대 3개까지 골라 주세요. ' + BEHAVIOR_MARK,
         '[개선·불편 사항 — 선택] 수업이나 학급 생활 중 불편했던 행동이 있다면 누구 때문에(학번·이름), 언제 어떤 상황이었는지 구체적으로 적어 주세요. (예: 수업 중 계속 떠듦, 자리를 자꾸 옮겨 다니며 떠듦, 몰래 휴대폰 사용 등 / 없으면 "없음")',
         '[개선·불편 사항 — 시설·환경] 교실이나 학교에서 불편하거나 고장·개선이 필요한 시설·환경이 있나요? (어디가, 어떻게 불편한지 구체적으로 / 없으면 "없음")',
         '[개선·불편 사항 — 빈도·영향] 위에서 적은 불편함이 얼마나 자주 생기고, 본인이나 학급 친구들의 수업·생활에 어떤 영향을 주었나요?',
@@ -1347,6 +1434,178 @@ var QRCodeMini = (function () {
   }
   function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
   function shortId(s) { return String(s || ''); }
+
+  /* ============ 행동 선택형 문항 도우미 ============ */
+  function qClean(q) { return String(q || '').replace(/\s*\[\[behavior-picker\]\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
+  function isBehaviorPicker(q) { return String(q || '').indexOf(BEHAVIOR_MARK) >= 0; }
+  function bpKey(gi, ii) { return gi + '-' + ii; }
+  function bpFindItem(key) {
+    if (key === 'custom') return { tag: '기타', text: '' };
+    var p = String(key).split('-');
+    var g = BEHAVIOR_GROUPS[Number(p[0])];
+    if (!g || !g.items[Number(p[1])]) return null;
+    return g.items[Number(p[1])];
+  }
+  function bpLabel(key) { var it = bpFindItem(key); return it ? it.text : ''; }
+  function bpAnswerText(st) {
+    var parts = [];
+    ((st && st.sel) || []).forEach(function (k) {
+      if (k === 'custom') { var t = String(st.custom || '').trim(); if (t) parts.push('[기타] ' + t); }
+      else { var it = bpFindItem(k); if (it) parts.push('[' + it.tag + '] ' + it.text); }
+    });
+    return parts.join('\n');
+  }
+  function bpParseAnswer(text) {
+    var st = { tab: null, sel: [], custom: '', customOpen: false };
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var m = line.match(/^\[([^\]]+)\]\s*(.*)$/);
+      var tag = m ? m[1].trim() : '', body = (m ? m[2] : line).trim();
+      if (tag === '기타') {
+        if (body && st.sel.indexOf('custom') < 0) { st.sel.push('custom'); st.custom = body; st.customOpen = true; }
+        return;
+      }
+      for (var gi = 0; gi < BEHAVIOR_GROUPS.length; gi++) {
+        for (var ii = 0; ii < BEHAVIOR_GROUPS[gi].items.length; ii++) {
+          var it = BEHAVIOR_GROUPS[gi].items[ii];
+          if (it.text === body) { var k = bpKey(gi, ii); if (st.sel.indexOf(k) < 0) st.sel.push(k); return; }
+        }
+      }
+    });
+    return st;
+  }
+  function ensureBpState(i) {
+    if (!APP.sDraft.bp) APP.sDraft.bp = {};
+    if (!APP.sDraft.bp[i]) APP.sDraft.bp[i] = { tab: null, sel: [], custom: '', customOpen: false };
+    return APP.sDraft.bp[i];
+  }
+  function initBpStates(qs, answers) {
+    if (!APP.sDraft.bp) APP.sDraft.bp = {};
+    (qs || []).forEach(function (q, i) {
+      if (!isBehaviorPicker(q)) return;
+      if (APP.sDraft.bp[i]) return;
+      APP.sDraft.bp[i] = bpParseAnswer(answers && answers[i] ? answers[i].a : '');
+    });
+  }
+  function bpSyncAnswer(i) {
+    var qs = (currentStudentActivity() || {}).questions || [];
+    if (!APP.sDraft.answers) APP.sDraft.answers = [];
+    APP.sDraft.answers[i] = { q: qs[i], a: bpAnswerText(ensureBpState(i)) };
+  }
+  // 서버는 빈 답변을 빼고 저장하므로, 저장된 답변을 질문 문장으로 원래 문항 위치에 다시 맞춘다.
+  function alignAnswers(qs, list) {
+    var out = [];
+    (list || []).forEach(function (x) {
+      if (!x) return;
+      var qi = -1;
+      for (var k = 0; k < (qs || []).length; k++) if (!out[k] && String(qs[k]) === String(x.q)) { qi = k; break; }
+      if (qi < 0) for (var k2 = 0; k2 < (qs || []).length; k2++) if (!out[k2]) { qi = k2; break; }
+      if (qi >= 0) out[qi] = { q: x.q, a: x.a };
+    });
+    return out;
+  }
+  function bpDisabled() { var rec = currentStudentRec(); return computeState(rec) === 'absent'; }
+  function renderBehaviorInner(i) {
+    var qs = (currentStudentActivity() || {}).questions || [];
+    var st = ensureBpState(i);
+    var dis = bpDisabled();
+    var count = st.sel.length;
+    var h = '<div class="q-label"><span class="q-num">Q' + (i + 1) + '</span><span>' + esc(qClean(qs[i] || '')) + '</span></div>';
+    h += '<div class="bp-summary"><span class="bp-count">선택됨 ' + count + '/3</span>';
+    if (!count) h += '<span class="bp-none">상황 탭을 눌러 행동을 골라 보세요.</span>';
+    else {
+      st.sel.forEach(function (k) {
+        var label = k === 'custom' ? (st.custom || '기타') : bpLabel(k);
+        h += '<span class="bp-pick"' + (k === 'custom' ? ' data-bp-pick="custom"' : '') + '><span>' + esc(label) + '</span>' +
+          (dis ? '' : '<button type="button" class="bp-x" data-act="bp-remove" data-qi="' + i + '" data-key="' + esc(k) + '" aria-label="' + esc(label) + ' 해제">×</button>') +
+          '</span>';
+      });
+    }
+    h += '</div><div class="bp-tabs">';
+    BEHAVIOR_GROUPS.forEach(function (g, gi) {
+      var open = st.tab === gi;
+      var cnt = st.sel.filter(function (k) { return k.indexOf(gi + '-') === 0; }).length;
+      h += '<button type="button" class="bp-tab' + (open ? ' open' : '') + '"' + (dis ? ' disabled' : '') + ' data-act="bp-tab" data-qi="' + i + '" data-tab="' + gi + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span>' + esc(g.label) + '</span>' + (cnt ? '<span class="bp-badge">' + cnt + '</span>' : '') +
+        '<span class="bp-arrow">' + (open ? '▲' : '▼') + '</span></button>';
+    });
+    h += '</div>';
+    if (st.tab !== null && st.tab !== undefined && BEHAVIOR_GROUPS[st.tab]) {
+      h += '<div class="bp-panel">';
+      BEHAVIOR_GROUPS[st.tab].items.forEach(function (it, ii) {
+        var k = bpKey(st.tab, ii), on = st.sel.indexOf(k) >= 0;
+        h += '<button type="button" class="bp-opt' + (on ? ' on' : '') + '"' + (dis ? ' disabled' : '') + ' data-act="bp-chip" data-qi="' + i + '" data-key="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="bp-check">' + (on ? '✓' : '') + '</span><span>' + esc(it.text) + '</span></button>';
+      });
+      h += '</div>';
+    }
+    if (!dis) {
+      var customOn = st.sel.indexOf('custom') >= 0;
+      var boxOpen = !!st.customOpen;
+      h += '<div class="bp-other"><button type="button" class="bp-other-btn" data-act="bp-other-toggle" data-qi="' + i + '">' + (boxOpen ? '－ 기타 (직접 입력) 접기' : '＋ 기타 (직접 입력)') + '</button>';
+      if (boxOpen) {
+        h += '<div class="bp-other-box"><input type="text" data-bp-custom="' + i + '" maxlength="40" value="' + esc(st.custom || '') + '" placeholder="예: 급식 줄 정리 도우미" aria-label="기타 직접 입력">' +
+          '<button type="button" class="btn soft sm" data-act="bp-other-add" data-qi="' + i + '">' + (customOn ? '수정' : '추가') + '</button></div>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function bpRefresh(i) {
+    var card = document.getElementById('bpCard' + i);
+    if (card) card.innerHTML = renderBehaviorInner(i);
+  }
+  function bpToggleTab(i, gi) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i); st.tab = (st.tab === gi ? null : gi); bpRefresh(i);
+  }
+  function bpToggleChip(i, key) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i); var at = st.sel.indexOf(key);
+    if (at >= 0) st.sel.splice(at, 1);
+    else {
+      if (st.sel.length >= 3) { toast('최대 3개까지 고를 수 있어요. 하나를 해제한 뒤 다시 골라 주세요.'); return; }
+      st.sel.push(key);
+    }
+    bpSyncAnswer(i); bpRefresh(i);
+  }
+  function bpRemove(i, key) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i);
+    st.sel = st.sel.filter(function (k) { return k !== key; });
+    if (key === 'custom') { st.custom = ''; st.customOpen = false; }
+    bpSyncAnswer(i); bpRefresh(i);
+  }
+  function bpToggleOther(i) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i);
+    st.customOpen = !st.customOpen;
+    bpRefresh(i);
+    if (st.customOpen) { var inp = document.querySelector('input[data-bp-custom="' + i + '"]'); if (inp) inp.focus(); }
+  }
+  function bpInputOther(i, val) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i); st.custom = val;
+    if (st.sel.indexOf('custom') >= 0) {
+      if (!val.trim()) { st.sel = st.sel.filter(function (k) { return k !== 'custom'; }); bpSyncAnswer(i); bpRefresh(i); return; }
+      bpSyncAnswer(i);
+      var pick = document.querySelector('#bpCard' + i + ' [data-bp-pick="custom"] > span');
+      if (pick) pick.textContent = val.trim();
+    }
+  }
+  function bpAddOther(i) {
+    if (bpDisabled()) return;
+    var st = ensureBpState(i); var txt = String(st.custom || '').trim();
+    if (!txt) { toast('기타에 적을 행동을 입력해 주세요.'); var inp = document.querySelector('input[data-bp-custom="' + i + '"]'); if (inp) inp.focus(); return; }
+    if (txt.length > 40) txt = txt.slice(0, 40);
+    if (st.sel.indexOf('custom') < 0) {
+      if (st.sel.length >= 3) { toast('최대 3개까지 고를 수 있어요. 하나를 해제한 뒤 다시 골라 주세요.'); return; }
+      st.sel.push('custom');
+    }
+    st.custom = txt; st.customOpen = true;
+    bpSyncAnswer(i); bpRefresh(i);
+    toast('기타 행동을 추가했어요.');
+  }
 
   function copyText(text) {
     return new Promise(function (resolve) {
@@ -1700,7 +1959,12 @@ var QRCodeMini = (function () {
     var st = computeState(rec);
     var info = STATE_INFO[st];
     var draft = APP.sDraft;
-    var answers = draft.answers && draft.answers.length ? draft.answers : ((rec && rec.answers) || []).map(function (x) { return { q: x.q, a: x.a }; });
+    var qs = a.questions || [];
+    var recAns = alignAnswers(qs, (rec && rec.answers) || []);
+    var draftAns = draft.answers || [];
+    var answers = [];
+    for (var an = 0; an < Math.max(recAns.length, draftAns.length); an++) answers[an] = draftAns[an] || recAns[an] || { q: '', a: '' };
+    initBpStates(qs, answers);
 
     var html = '<button type="button" class="back" data-act="s-back">← 활동 목록</button>' +
       renderStudentNoticeBoard() +
@@ -1734,12 +1998,15 @@ var QRCodeMini = (function () {
     }
 
     var disabled = (st === 'absent');
-    var qs = a.questions || [];
     html += '<form id="sSubmitForm">';
     qs.forEach(function (q, i) {
+      if (isBehaviorPicker(q)) {
+        html += '<div class="card q-card bp-card" id="bpCard' + i + '">' + renderBehaviorInner(i) + '</div>';
+        return;
+      }
       var val = answers[i] ? (answers[i].a || '') : '';
       html += '<div class="card q-card">' +
-        '<label class="q-label" for="sAns' + i + '"><span class="q-num">Q' + (i + 1) + '</span><span>' + esc(q) + '</span></label>' +
+        '<label class="q-label" for="sAns' + i + '"><span class="q-num">Q' + (i + 1) + '</span><span>' + esc(qClean(q)) + '</span></label>' +
         '<textarea id="sAns' + i + '" data-qi="' + i + '" rows="4" placeholder="생각을 자유롭게 적어 보세요."' + (disabled ? ' disabled' : '') + '>' + esc(val) + '</textarea>' +
       '</div>';
     });
@@ -1791,8 +2058,14 @@ var QRCodeMini = (function () {
     var qs = (currentStudentActivity() || {}).questions || [];
     var out = [];
     qs.forEach(function (q, i) {
+      if (isBehaviorPicker(q)) {
+        var st = ensureBpState(i);
+        out.push({ q: q, a: bpAnswerText(st) });
+        return;
+      }
       var el = document.getElementById('sAns' + i);
-      out.push({ q: q, a: el ? el.value.trim() : '' });
+      var dv = (APP.sDraft.answers && APP.sDraft.answers[i]) ? (APP.sDraft.answers[i].a || '') : '';
+      out.push({ q: q, a: el ? el.value.trim() : String(dv).trim() });
     });
     return out;
   }
@@ -1800,8 +2073,9 @@ var QRCodeMini = (function () {
   function openStudentActivity(id) {
     APP.sCurrentId = id;
     var rec = findSubmission(APP.sData.submissions || [], id, APP.studentSession.studentId);
-    var answers = (rec && rec.answers) ? rec.answers.map(function (x) { return { q: x.q, a: x.a }; }) : [];
-    APP.sDraft = { answers: answers, imageBase64: null, imageMime: 'image/jpeg', preview: null, removedImage: false };
+    var act = (APP.sData.activities || []).filter(function (x) { return x.id === id; })[0];
+    var answers = alignAnswers((act && act.questions) || [], (rec && rec.answers) || []);
+    APP.sDraft = { answers: answers, bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null, removedImage: false };
     APP.sView = 'activity';
     render(false);
     window.scrollTo(0, 0);
@@ -2100,7 +2374,7 @@ var QRCodeMini = (function () {
   function renderAnswersBlock(rec, act, st) {
     var h = '';
     (rec.answers || []).forEach(function (a, i) {
-      h += '<div class="qa"><div class="q">Q' + (i + 1) + '. ' + esc(a.q || '') + '</div><div class="a">' + esc(a.a || '') + '</div></div>';
+      h += '<div class="qa"><div class="q">Q' + (i + 1) + '. ' + esc(qClean(a.q || '')) + '</div><div class="a">' + esc(a.a || '') + '</div></div>';
     });
     if (rec.hasImage) {
       var th = APP.thumbCache[rec.recordId];
@@ -2166,7 +2440,7 @@ var QRCodeMini = (function () {
     html += '<div class="section-title" style="margin-top:4px"><h3 style="font-size:14.5px">질문 목록</h3><span class="hint">학생은 질문마다 답을 씁니다</span></div>';
     e.questions.forEach(function (q, i) {
       html += '<div class="q-edit-row"><span class="qn">Q' + (i + 1) + '</span>' +
-        '<textarea data-qidx="' + i + '" rows="1" placeholder="질문을 입력하세요">' + esc(q) + '</textarea>' +
+        '<textarea data-qidx="' + i + '"' + (isBehaviorPicker(q) ? ' data-bp="1"' : '') + ' rows="1" placeholder="질문을 입력하세요">' + esc(qClean(q)) + '</textarea>' +
         '<button type="button" class="icon-btn" data-act="af-remove-q" data-idx="' + i + '" title="질문 삭제"' + (e.questions.length <= 1 ? ' disabled style="opacity:.35"' : '') + '>×</button></div>';
     });
     html += '<button type="button" class="btn ghost sm" data-act="af-add-q">＋ 질문 추가</button>' +
@@ -2184,7 +2458,11 @@ var QRCodeMini = (function () {
     var t = document.getElementById('afTitle'); if (t) e.title = t.value;
     var g = document.getElementById('afGuide'); if (g) e.guide = g.value;
     var p = document.getElementById('afPublic'); if (p) e.visibility = p.checked ? '공개' : '숨김';
-    $all('textarea[data-qidx]').forEach(function (ta) { e.questions[Number(ta.getAttribute('data-qidx'))] = ta.value; });
+    $all('textarea[data-qidx]').forEach(function (ta) {
+      var v = ta.value;
+      if (ta.getAttribute('data-bp')) v = String(v).replace(/\s*\[\[behavior-picker\]\]\s*/g, ' ').trim() + ' ' + BEHAVIOR_MARK;
+      e.questions[Number(ta.getAttribute('data-qidx'))] = v;
+    });
   }
 
   // 질문·안내문 입력란을 내용 길이에 맞춰 자동으로 늘려 긴 질문도 잘리지 않고 보이게 함
@@ -2336,6 +2614,11 @@ var QRCodeMini = (function () {
     if (!el) return;
     var act = el.getAttribute('data-act');
     var mr = document.getElementById('modalRoot');
+    if (act === 'bp-tab') { bpToggleTab(Number(el.getAttribute('data-qi')), Number(el.getAttribute('data-tab'))); return; }
+    if (act === 'bp-chip') { bpToggleChip(Number(el.getAttribute('data-qi')), el.getAttribute('data-key')); return; }
+    if (act === 'bp-remove') { bpRemove(Number(el.getAttribute('data-qi')), el.getAttribute('data-key')); return; }
+    if (act === 'bp-other-toggle') { bpToggleOther(Number(el.getAttribute('data-qi'))); return; }
+    if (act === 'bp-other-add') { bpAddOther(Number(el.getAttribute('data-qi'))); return; }
     if (act === 'confirm-yes') { resolveConfirm(true); return; }
     if (act === 'confirm-no') { resolveConfirm(false); return; }
     if (act === 'modal-close') { closeModal(); return; }
@@ -2494,8 +2777,25 @@ var QRCodeMini = (function () {
     if (t.id === 'rosterInput') APP.rosterText = t.value;
     if (t.id === 'apiUrlInput') APP.apiInput = t.value;
     if (t.id === 'noticeInput') { APP.tNoticeDraft = t.value; updateNoticeCount(); }
+    if (t.getAttribute && t.getAttribute('data-bp-custom') !== null) { bpInputOther(Number(t.getAttribute('data-bp-custom')), t.value); return; }
+    if (t.tagName === 'TEXTAREA' && t.getAttribute && t.getAttribute('data-qi') !== null) {
+      var qiNow = Number(t.getAttribute('data-qi'));
+      if (APP.sDraft && APP.sDraft.answers) {
+        var qsNow = (currentStudentActivity() || {}).questions || [];
+        APP.sDraft.answers[qiNow] = { q: qsNow[qiNow], a: t.value };
+      }
+    }
     if (t.tagName === 'TEXTAREA' && t.getAttribute && t.getAttribute('data-qidx') !== null) autoGrowTA(t);
     if (t.id === 'afGuide') autoGrowTA(t);
+  });
+
+  // Enter로 기타 행동 바로 추가
+  document.addEventListener('keydown', function (ev) {
+    var t = ev.target;
+    if (ev.key === 'Enter' && t && t.getAttribute && t.getAttribute('data-bp-custom') !== null) {
+      ev.preventDefault();
+      bpAddOther(Number(t.getAttribute('data-bp-custom')));
+    }
   });
 
   // form submit
@@ -2681,7 +2981,7 @@ var QRCodeMini = (function () {
     var act = teacherCurrentActivity();
     if (!rec || !act) return;
     var lines = ['[' + act.title + '] ' + act.date, rec.name + ' (' + rec.studentId + ')', ''];
-    (rec.answers || []).forEach(function (a, i) { lines.push('Q' + (i + 1) + '. ' + (a.q || '') + '\nA' + (i + 1) + '. ' + (a.a || '')); if (i < rec.answers.length - 1) lines.push(''); });
+    (rec.answers || []).forEach(function (a, i) { lines.push('Q' + (i + 1) + '. ' + qClean(a.q || '') + '\nA' + (i + 1) + '. ' + (a.a || '')); if (i < rec.answers.length - 1) lines.push(''); });
     if (rec.teacherComment) lines.push('', '[교사 주석] ' + rec.teacherComment);
     copyText(lines.join('\n')).then(function (ok) { toast(ok ? rec.name + ' 학생 답변을 복사했어요.' : '복사하지 못했어요.'); });
   }
@@ -2696,7 +2996,7 @@ var QRCodeMini = (function () {
     rows.forEach(function (r, idx) {
       var rec = r.rec;
       lines.push((idx + 1) + '. ' + r.student.name + ' (' + r.student.studentId + ')');
-      (rec.answers || []).forEach(function (a, i) { lines.push('Q' + (i + 1) + '. ' + (a.q || '') + '\nA' + (i + 1) + '. ' + (a.a || '')); });
+      (rec.answers || []).forEach(function (a, i) { lines.push('Q' + (i + 1) + '. ' + qClean(a.q || '') + '\nA' + (i + 1) + '. ' + (a.a || '')); });
       lines.push('');
     });
     var text = lines.join('\n');
