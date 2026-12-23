@@ -78,6 +78,12 @@ p{margin:0}
 .banner.green{background:var(--green-soft);border:1px solid #b9e2c8;color:#145c33}
 .banner.red{background:var(--red-soft);border:1px solid var(--red-line);color:#8f2626}
 .banner.info{background:var(--blue-soft);border:1px solid #bcd6f2;color:#1c4d85}
+.banner.yellow{background:#fff6df;border:1px solid #f1dca4;color:#6b4e00}
+.pin-fail-box{border-radius:12px;padding:9px 12px;font-size:12.8px;font-weight:700;line-height:1.5;margin:2px 0 12px;border:1px solid var(--line);background:#f5f8f7;color:#5c6f68}
+.pin-fail-box.ok{border-color:#cfe2d9;background:#f1f7f4;color:#3d6b5c}
+.pin-fail-box.warn{border-color:var(--orange-line);background:var(--orange-soft);color:#8a4500}
+.pin-fail-box.locked{border-color:var(--red-line);background:var(--red-soft);color:#8f2626}
+.pin-fail-box b{font-weight:800}
 .muted{color:var(--muted)}
 .hint{font-size:12.3px;color:var(--muted);line-height:1.5}
 .field{display:block;margin-bottom:12px}
@@ -317,10 +323,6 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
     <div class="brand">
       <div class="brand-ico">📝</div>
       <div class="brand-name">활동소감 · 피드백</div>
-    </div>
-    <div class="role-switch" id="roleSwitch">
-      <button type="button" data-act="role" data-role="student" id="roleStudent">학생</button>
-      <button type="button" data-act="role" data-role="teacher" id="roleTeacher">선생님</button>
     </div>
   </div>
 </header>
@@ -617,6 +619,7 @@ var QRCodeMini = (function () {
   var APP = {
     apiUrl: null,
     role: 'student',
+    teacherMode: false, // ?mode=teacher 로 접속했을 때만 true — 기본(학생) 주소에서는 교사 화면·전환 버튼 자체를 만들지 않음
     // 학생
     studentSession: null,
     sView: 'login',
@@ -629,6 +632,10 @@ var QRCodeMini = (function () {
     // 교사
     teacherToken: null,
     defaultPinWarning: false,
+    tPinStatus: { failCount: 0, maxFails: 5, remaining: 5, locked: false, retryAfterSec: 0 },
+    tPinLockUntil: 0,
+    tLoginErr: '',
+    tPinChangeErr: '',
     tTab: 'submissions',
     tData: { roster: [], activities: [], submissions: [] },
     tLoading: false,
@@ -1385,7 +1392,7 @@ var QRCodeMini = (function () {
   }
 
   /* ============ API 호출 (실서버 fetch + JSONP 보조 / 데모) ============ */
-  var JSONP_ACTIONS = ['ping', 'studentCheck', 'studentAuth', 'studentGetData', 'studentGetImage', 'teacherAuth', 'teacherGetAll', 'getImageData'];
+  var JSONP_ACTIONS = ['ping', 'studentCheck', 'studentAuth', 'studentGetData', 'studentGetImage', 'teacherAuth', 'teacherAuthStatus', 'teacherGetAll', 'getImageData'];
 
   function apiCall(action, params) {
     if (!APP.apiUrl) return Promise.resolve(Demo.handle(action, params || {}));
@@ -1487,16 +1494,39 @@ var QRCodeMini = (function () {
   function saveApiUrl(url) { try { if (url) localStorage.setItem(LS_API, url); else localStorage.removeItem(LS_API); } catch (e) {} }
 
   /* ============================ 렌더 공통 ============================ */
+  // 상단 모드 전환 버튼 — ?mode=teacher 교사 모드에서만 DOM 에 생성. 기본(학생) 주소에는 버튼 자체가 없음
+  function renderRoleSwitch() {
+    var topbarIn = document.getElementById('topbarIn');
+    if (!topbarIn) return;
+    var rs = document.getElementById('roleSwitch');
+    if (!APP.teacherMode) {
+      if (rs && rs.parentNode) rs.parentNode.removeChild(rs);
+      topbarIn.style.maxWidth = '860px';
+      return;
+    }
+    if (!rs) {
+      rs = document.createElement('div');
+      rs.className = 'role-switch';
+      rs.id = 'roleSwitch';
+      rs.setAttribute('role', 'group');
+      rs.setAttribute('aria-label', '화면 전환');
+      topbarIn.appendChild(rs);
+    }
+    rs.innerHTML = '<button type="button" data-act="role" data-role="student" id="roleStudent">학생 미리보기</button>' +
+      '<button type="button" data-act="role" data-role="teacher" id="roleTeacher">선생님</button>';
+    var cur = rs.querySelector('[data-role="' + (APP.role === 'teacher' ? 'teacher' : 'student') + '"]');
+    if (cur) cur.classList.add('on');
+    topbarIn.style.maxWidth = APP.role === 'teacher' ? '960px' : '860px';
+  }
+
   var pendingScroll = null;
   function render(keepScroll) {
     var root = document.getElementById('app');
     if (keepScroll !== false) pendingScroll = window.scrollY || window.pageYOffset || 0;
-    // 상단 역할 버튼
-    var rs = document.getElementById('roleStudent'), rt = document.getElementById('roleTeacher');
-    if (rs) rs.classList.toggle('on', APP.role === 'student');
-    if (rt) rt.classList.toggle('on', APP.role === 'teacher');
-    document.getElementById('topbarIn').style.maxWidth = APP.role === 'teacher' ? '960px' : '860px';
-    root.classList.toggle('wide', APP.role === 'teacher');
+    // 교사 모드(?mode=teacher)가 아니면 역할은 항상 학생 — 기본 주소 접속자는 교사 화면으로 넘어갈 수 없음
+    if (!APP.teacherMode) APP.role = 'student';
+    renderRoleSwitch();
+    root.classList.toggle('wide', APP.teacherMode && APP.role === 'teacher');
     if (APP.role === 'student') root.innerHTML = renderStudent();
     else root.innerHTML = renderTeacher();
     if (pendingScroll !== null) {
@@ -1504,6 +1534,7 @@ var QRCodeMini = (function () {
       requestAnimationFrame(function () { window.scrollTo(0, y); });
     }
     afterRender();
+    syncPinLockTimer();
   }
 
   var pendingModal = null;
@@ -1576,7 +1607,7 @@ var QRCodeMini = (function () {
   function demoBar(who) {
     return '<div class="demo-bar">🧪 <b>미리보기(데모) 모드</b> — 실제로 저장되지 않아요. ' +
       (who === 'teacher'
-        ? '선생님 화면 [명렬·설정]에서 Apps Script 웹앱 주소를 연결하면 바로 실사용할 수 있습니다. · 데모 교사 PIN: <b>1234</b>'
+        ? '선생님 화면 [명렬·설정]에서 Apps Script 웹앱 주소를 연결하면 바로 실사용할 수 있습니다. · 데모 교사 PIN: <b>123456</b>'
         : '데모 학생 계정: <b>10101 홍길동</b> ~ <b>10106 한미란</b> · PIN은 아무 숫자 4자리(처음 입력한 값으로 등록)') +
       '</div>';
   }
@@ -1804,7 +1835,7 @@ var QRCodeMini = (function () {
     var html = '';
     if (!APP.teacherToken) return (APP.apiUrl ? '' : demoBar('teacher')) + renderTeacherLogin();
     html += (APP.apiUrl ? '' : demoBar('teacher'));
-    if (APP.defaultPinWarning) html += '<div class="banner red">⚠️ 기본 교사 PIN(<b>0000</b>)을 사용 중입니다. 학생 개인정보를 지키려면 Code.gs의 <b>TEACHER_PIN</b>을 선생님만 아는 번호로 바꿔 주세요.</div>';
+    if (APP.defaultPinWarning) html += '<div class="banner yellow">⚠️ <b>6자리 교사 PIN</b>으로 바꿔 주세요. 지금은 기본값(<b>000000</b>)이거나 6자리 숫자가 아닌 PIN을 쓰고 있어요. <b>⚙️ 명렬·설정 &gt; 🔐 교사 PIN 변경</b>에서 새 6자리 숫자로 바꾸면 이 경고가 사라집니다.</div>';
     html += '<div class="t-head"><div><h1>선생님 화면</h1><p class="sub">활동 만들기 · 제출 확인 · 주석 달기 · 명렬 관리</p></div>' +
       '<div class="btn-row"><button type="button" class="btn ghost sm" data-act="t-refresh">↻ 새로고침</button><button type="button" class="btn ghost sm" data-act="t-logout">로그아웃</button></div></div>';
     html += '<div class="t-tabs">' +
@@ -1819,19 +1850,98 @@ var QRCodeMini = (function () {
   }
 
   function renderTeacherLogin() {
+    var st = APP.tPinStatus || {};
+    var locked = !!st.locked;
     return '' +
       '<div class="card hero">' +
         '<div class="hero-ico">📋</div>' +
         '<h1>선생님 화면</h1>' +
         '<p>활동을 등록하고, 학생 제출물을 확인하며 <b>조언(주석)</b>과 <b>검토·참여 여부</b>를 관리합니다.</p>' +
       '</div>' +
-      '<form class="card form-card" id="tLoginForm">' +
-        '<div class="step-title">교사용 비밀번호를 입력하세요</div>' +
-        '<label class="field"><span>교사 PIN</span><input type="password" id="tPin" inputmode="numeric" autocomplete="off" placeholder="••••" style="letter-spacing:8px;font-size:19px;text-align:center"></label>' +
+      '<form class="card form-card" id="tLoginForm" autocomplete="off">' +
+        '<div class="step-title">교사용 비밀번호를 입력하세요 (숫자 6자리)</div>' +
+        '<label class="field"><span>교사 PIN (숫자 6자리)</span><input type="password" id="tPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="숫자 6자리" style="letter-spacing:8px;font-size:19px;text-align:center"></label>' +
+        pinFailBoxHtml('tPinFailBox') +
         (APP.tLoginErr ? '<p class="err-text">' + esc(APP.tLoginErr) + '</p>' : '') +
-        '<button type="submit" class="btn primary lg full">교사 화면 열기</button>' +
-        '<p class="hint" style="margin-top:10px">비밀번호는 Code.gs의 TEACHER_PIN(또는 시트 메뉴 [활동소감 > 선생님 PIN 설정])에서 정합니다.</p>' +
+        '<button type="submit" class="btn primary lg full" id="tLoginBtn"' + (locked ? ' disabled' : '') + '>교사 화면 열기</button>' +
+        '<p class="hint" style="margin-top:10px">비밀번호를 5회 연속 틀리면 5분간 잠기고, 맞게 입력하면 오류 횟수가 0으로 돌아갑니다. 비밀번호는 로그인 후 <b>⚙️ 명렬·설정 &gt; 🔐 교사 PIN 변경</b>이나 시트 메뉴 <b>[활동소감 &gt; 2) 선생님 PIN 설정]</b>에서 바꿀 수 있어요.</p>' +
       '</form>';
+  }
+
+  /* ---------- 교사 PIN 오류 횟수·잠금 표시 ---------- */
+  function fmtLockTime(sec) {
+    var s = Math.max(0, Math.ceil(Number(sec) || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m > 0) return m + '분 ' + (r < 10 ? '0' + r : r) + '초';
+    return r + '초';
+  }
+  function pinRemainSec() {
+    if (APP.tPinLockUntil && APP.tPinLockUntil > Date.now()) return Math.ceil((APP.tPinLockUntil - Date.now()) / 1000);
+    return Number((APP.tPinStatus || {}).retryAfterSec || 0);
+  }
+  function pinFailBoxHtml(id) {
+    var st = APP.tPinStatus || {};
+    var max = Number(st.maxFails || 5) || 5;
+    var fc = Number(st.failCount || 0) || 0;
+    var locked = !!st.locked;
+    var left = locked ? pinRemainSec() : 0;
+    if (locked && left <= 0) { locked = false; fc = 0; }
+    var cls = locked ? 'locked' : (fc > 0 ? 'warn' : 'ok');
+    var msg;
+    if (locked) {
+      msg = '5회 실패로 잠겼습니다. 약 <span class="pin-lock-countdown">' + fmtLockTime(left) + '</span> 뒤 다시 시도해 주세요.';
+    } else if (fc > 0) {
+      msg = '틀린 횟수: ' + fc + ' / ' + max + '회 · ' + (max - fc) + '회 더 틀리면 5분간 잠깁니다';
+    } else {
+      msg = '비밀번호 오류 횟수: ' + fc + ' / ' + max + '회';
+    }
+    return '<div class="pin-fail-box ' + cls + '" id="' + esc(id || 'tPinFailBox') + '" role="status" aria-live="polite">' + msg + '</div>';
+  }
+  function applyPinStatus(res) {
+    if (!res) return;
+    var prevLocked = !!(APP.tPinStatus && APP.tPinStatus.locked);
+    var fc = Number(res.failCount !== undefined ? res.failCount : 0) || 0;
+    var max = Number(res.maxFails || 5) || 5;
+    APP.tPinStatus = {
+      failCount: fc,
+      maxFails: max,
+      remaining: res.remaining !== undefined ? Number(res.remaining) : Math.max(0, max - fc),
+      locked: !!res.locked,
+      retryAfterSec: Number(res.retryAfterSec || 0) || 0
+    };
+    if (APP.tPinStatus.locked && (!prevLocked || !APP.tPinLockUntil || APP.tPinLockUntil <= Date.now())) {
+      APP.tPinLockUntil = Date.now() + APP.tPinStatus.retryAfterSec * 1000;
+    }
+    if (!APP.tPinStatus.locked) APP.tPinLockUntil = 0;
+  }
+  var pinLockTimer = null;
+  function syncPinLockTimer() {
+    var st = APP.tPinStatus || {};
+    if (!st.locked) {
+      if (pinLockTimer) { clearInterval(pinLockTimer); pinLockTimer = null; }
+      return;
+    }
+    if (pinLockTimer) return;
+    if (!APP.tPinLockUntil || APP.tPinLockUntil <= Date.now()) {
+      if (!APP.tPinLockUntil) APP.tPinLockUntil = Date.now() + Number(st.retryAfterSec || 0) * 1000;
+    }
+    pinLockTimer = setInterval(function () {
+      var left = Math.max(0, Math.ceil((APP.tPinLockUntil - Date.now()) / 1000));
+      var els = document.querySelectorAll('.pin-lock-countdown');
+      for (var i = 0; i < els.length; i++) els[i].textContent = fmtLockTime(left);
+      if (left <= 0) {
+        clearInterval(pinLockTimer); pinLockTimer = null;
+        APP.tPinStatus = { failCount: 0, maxFails: 5, remaining: 5, locked: false, retryAfterSec: 0 };
+        APP.tPinLockUntil = 0;
+        if (APP.teacherMode && !APP.teacherToken && APP.role === 'teacher') render();
+      }
+    }, 1000);
+  }
+  function refreshTeacherPinStatus() {
+    return apiCall('teacherAuthStatus', {}).then(function (res) {
+      if (res && res.ok) applyPinStatus(res);
+      if (APP.teacherMode && !APP.teacherToken && APP.role === 'teacher') render();
+    }).catch(function () {});
   }
 
   function teacherActivityList() { return sortActivities(APP.tData.activities || []); }
@@ -2138,8 +2248,16 @@ var QRCodeMini = (function () {
     }
     html += '</div>';
 
-    html += '<div class="card"><div class="section-title"><h3>🔐 교사 PIN 변경</h3></div>' +
-      '<p class="hint">보안을 위해 교사 PIN은 이 페이지가 아니라 Apps Script에서만 바꿀 수 있습니다. Code.gs 맨 위 <b>TEACHER_PIN</b> 값을 바꾸거나, 구글 시트 메뉴 <b>[활동소감 &gt; 2) 선생님 PIN 설정]</b>을 실행하세요. (기본값 0000은 꼭 바꿔 주세요.)</p></div>';
+    html += '<div class="card" id="pinChangeCard"><div class="section-title"><h3>🔐 교사 PIN 변경</h3></div>' +
+      '<form id="tPinChangeForm" autocomplete="off">' +
+        '<label class="field"><span>현재 비밀번호</span><input type="password" id="cpCur" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="현재 6자리 PIN" style="letter-spacing:6px;text-align:center"></label>' +
+        '<label class="field"><span>새 비밀번호 (숫자 6자리)</span><input type="password" id="cpNew" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="새 숫자 6자리" style="letter-spacing:6px;text-align:center"></label>' +
+        '<label class="field"><span>새 비밀번호 확인</span><input type="password" id="cpNew2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="새 숫자 6자리 한 번 더" style="letter-spacing:6px;text-align:center"></label>' +
+        pinFailBoxHtml('cpFailBox') +
+        (APP.tPinChangeErr ? '<p class="err-text">' + esc(APP.tPinChangeErr) + '</p>' : '') +
+        '<div class="btn-row"><button type="submit" class="btn primary sm" id="cpBtn"' + ((APP.tPinStatus || {}).locked ? ' disabled' : '') + '>비밀번호 변경</button></div>' +
+      '</form>' +
+      '<p class="hint" style="margin-top:8px">6자리 숫자로 설정하면 5회 실패 시 5분간 잠깁니다. 구글 시트 메뉴 <b>[활동소감 &gt; 2) 선생님 PIN 설정]</b>에서도 바꿀 수 있어요.</p></div>';
 
     return html;
   }
@@ -2165,15 +2283,49 @@ var QRCodeMini = (function () {
 
   function teacherLoginSubmit(pin) {
     return apiCall('teacherAuth', { pin: pin }).then(function (res) {
-      if (!res.ok) { APP.tLoginErr = res.error || '로그인에 실패했어요.'; render(); return; }
+      if (!res.ok) {
+        APP.tLoginErr = res.error || '로그인에 실패했어요.';
+        applyPinStatus(res);
+        render();
+        return;
+      }
       APP.tLoginErr = '';
+      APP.tPinStatus = { failCount: 0, maxFails: 5, remaining: 5, locked: false, retryAfterSec: 0 };
+      APP.tPinLockUntil = 0;
+      APP.tPinChangeErr = '';
       APP.teacherToken = res.token;
-      APP.defaultPinWarning = !!res.defaultPin;
+      APP.defaultPinWarning = !!(res.needsSixDigitPin !== undefined ? res.needsSixDigitPin : res.defaultPin);
       saveTeacherSession();
       APP.tTab = 'submissions';
       APP.tLoading = true; render(false);
       return loadTeacherData(false);
     }).catch(function (e) { APP.tLoginErr = e.message; render(); });
+  }
+
+  function teacherChangePinFlow(cur, np, np2) {
+    var btn = document.getElementById('cpBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 변경 중...'; }
+    return apiCall('teacherChangePin', { token: APP.teacherToken, currentPin: cur, newPin: np, confirmPin: np2 }).then(function (res) {
+      if (res.code === 'AUTH_EXPIRED' || res.code === 'FORBIDDEN') { handleAuthError(res, 'teacher'); return; }
+      if (!res.ok) {
+        APP.tPinChangeErr = res.error || '비밀번호를 변경하지 못했어요.';
+        applyPinStatus(res);
+        toast(APP.tPinChangeErr);
+        render();
+        return;
+      }
+      APP.tPinChangeErr = '';
+      APP.tPinStatus = { failCount: 0, maxFails: 5, remaining: 5, locked: false, retryAfterSec: 0 };
+      APP.tPinLockUntil = 0;
+      APP.defaultPinWarning = false;
+      if (res.token) { APP.teacherToken = res.token; saveTeacherSession(); }
+      toast('교사 PIN을 6자리로 변경했어요. 새 비밀번호를 꼭 기억해 두세요. 🔐');
+      render();
+    }).catch(function (e) {
+      APP.tPinChangeErr = e.message || '비밀번호를 변경하지 못했어요.';
+      toast(APP.tPinChangeErr);
+      render();
+    });
   }
 
   /* ============================ 이벤트 처리 ============================ */
@@ -2186,9 +2338,13 @@ var QRCodeMini = (function () {
     if (act === 'confirm-no') { resolveConfirm(false); return; }
     if (act === 'modal-close') { closeModal(); return; }
     if (act === 'role') {
-      APP.role = el.getAttribute('data-role'); render(false); window.scrollTo(0, 0);
+      if (!APP.teacherMode) return; // 기본(학생) 주소에서는 역할 전환 자체를 막음
+      var nextRole = el.getAttribute('data-role');
+      if (nextRole !== 'student' && nextRole !== 'teacher') return;
+      APP.role = nextRole; render(false); window.scrollTo(0, 0);
       if (APP.role === 'student' && APP.studentSession) { reloadStudentData().then(function () { if (APP.role === 'student') render(); }).catch(function () {}); }
       if (APP.role === 'teacher' && APP.teacherToken) { loadTeacherData(false); }
+      if (APP.role === 'teacher' && !APP.teacherToken) { refreshTeacherPinStatus(); }
       return;
     }
     if (act === 's-refresh') {
@@ -2213,7 +2369,7 @@ var QRCodeMini = (function () {
     if (act === 's-zoom') { var c = APP.sImageCache[(currentStudentRec() || {}).recordId]; if (c) openImageModal(c, '내가 첨부한 사진'); return; }
 
     /* ---------- 교사 ---------- */
-    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [] }; APP.editingActivity = null; render(false); window.scrollTo(0, 0); return; }
+    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [] }; APP.editingActivity = null; APP.tLoginErr = ''; APP.tPinChangeErr = ''; render(false); window.scrollTo(0, 0); refreshTeacherPinStatus(); return; }
     if (act === 't-refresh') { loadTeacherData(true); return; }
     if (act === 't-tab') { APP.tTab = el.getAttribute('data-tab'); APP.editingActivity = null; render(false); window.scrollTo(0, 0); return; }
     if (act === 't-stat') {
@@ -2379,10 +2535,21 @@ var QRCodeMini = (function () {
       return;
     }
     if (f.id === 'tLoginForm') {
+      if ((APP.tPinStatus || {}).locked) { toast('5회 실패로 잠겼습니다. 잠금이 풀린 뒤 다시 시도해 주세요.'); return; }
       var tpin = ($('#tPin') || {}).value ? $('#tPin').value.trim() : '';
       if (!tpin) { APP.tLoginErr = '비밀번호를 입력해 주세요.'; render(); return; }
       var tb = f.querySelector('button[type=submit]'); if (tb) { tb.disabled = true; tb.innerHTML = '<span class="spinner"></span> 확인 중...'; }
       teacherLoginSubmit(tpin);
+      return;
+    }
+    if (f.id === 'tPinChangeForm') {
+      if ((APP.tPinStatus || {}).locked) { toast('5회 실패로 잠겼습니다. 잠금이 풀린 뒤 다시 시도해 주세요.'); return; }
+      var cur = ($('#cpCur') || {}).value ? $('#cpCur').value.trim() : '';
+      var np = ($('#cpNew') || {}).value ? $('#cpNew').value.trim() : '';
+      var np2 = ($('#cpNew2') || {}).value ? $('#cpNew2').value.trim() : '';
+      if (!cur || !np || !np2) { toast('현재 비밀번호와 새 비밀번호(숫자 6자리)를 모두 입력해 주세요.'); return; }
+      APP.tPinChangeErr = '';
+      teacherChangePinFlow(cur, np, np2);
       return;
     }
   });
@@ -2876,7 +3043,7 @@ var QRCodeMini = (function () {
           hasImage: false, demoImage: '', status: '제출', teacherComment: '',
           updatedAt: '2026-12-11 18:20:00', participation: '참여', reviewed: '미검토', reviewedAt: '' }
       ];
-      return { roster: roster, activities: [act1, act2], submissions: submissions, pins: {}, seq: 10 };
+      return { roster: roster, activities: [act1, act2], submissions: submissions, pins: {}, seq: 10, tPin: '123456', tPinFail: 0, tPinLockUntil: 0 };
     }
     function st() { if (!state) state = seed(); return state; }
     function now() { var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
@@ -2886,6 +3053,28 @@ var QRCodeMini = (function () {
     function stuRec(r) { var o = pubRec(r); o.hasImage = !!r.demoImage || !!r.hasImage; delete o.demoImage; return o; }
     function actById(id) { var a = st().activities.filter(function (x) { return x.id === id; })[0]; return a || null; }
     function hasA(r) { return (r.answers || []).some(function (a) { return String(a.a || '').trim(); }) || !!r.demoImage; }
+    var TMAX = 5, TLOCK = 300;
+    function tPinStatus() {
+      var s = st();
+      var nowMs = Date.now();
+      var locked = s.tPinLockUntil > nowMs;
+      if (!locked && s.tPinLockUntil) { s.tPinLockUntil = 0; if (s.tPinFail >= TMAX) s.tPinFail = 0; }
+      var fc = s.tPinFail || 0;
+      var retry = locked ? Math.max(1, Math.ceil((s.tPinLockUntil - nowMs) / 1000)) : 0;
+      return { failCount: fc, maxFails: TMAX, remaining: Math.max(0, TMAX - fc), locked: locked, retryAfterSec: retry };
+    }
+    function tPinFail() {
+      var s = st();
+      s.tPinFail = (s.tPinFail || 0) + 1;
+      var left = Math.max(0, TMAX - s.tPinFail);
+      if (s.tPinFail >= TMAX) {
+        s.tPinLockUntil = Date.now() + TLOCK * 1000;
+        return Object.assign(err('비밀번호를 5회 잘못 입력해 5분 동안 잠겼습니다. 5분 뒤 다시 시도해 주세요.', 'LOCKED'),
+          { failCount: s.tPinFail, maxFails: TMAX, remaining: 0, locked: true, retryAfterSec: TLOCK });
+      }
+      return Object.assign(err('교사 비밀번호가 올바르지 않습니다. (' + s.tPinFail + '/5회 · ' + left + '회 더 틀리면 5분 잠깁니다.)', 'AUTH'),
+        { failCount: s.tPinFail, maxFails: TMAX, remaining: left, locked: false, retryAfterSec: 0 });
+    }
 
     function handle(action, p) {
       var s = st();
@@ -2939,11 +3128,36 @@ var QRCodeMini = (function () {
           var comma = r3.demoImage.indexOf(',');
           return { ok: true, base64: r3.demoImage.slice(comma + 1), mimeType: r3.demoImage.slice(5, r3.demoImage.indexOf(';')) };
         }
+        if (action === 'teacherAuthStatus') {
+          return Object.assign({ ok: true }, tPinStatus());
+        }
         if (action === 'teacherAuth') {
-          if (String(p.pin || '').trim() !== '1234') return err('교사 비밀번호가 올바르지 않습니다. (데모 PIN: 1234)', 'AUTH');
-          return { ok: true, token: 'demo-t', defaultPin: false };
+          var ts0 = tPinStatus();
+          if (ts0.locked) return Object.assign(err('비밀번호를 5회 잘못 입력해 ' + fmtLockTime(ts0.retryAfterSec) + ' 동안 잠겼습니다. ' + fmtLockTime(ts0.retryAfterSec) + ' 뒤 다시 시도해 주세요.', 'LOCKED'), ts0);
+          var tpin = String(p.pin || '').trim();
+          if (!tpin) return Object.assign(err('비밀번호를 입력해 주세요.', 'INPUT'), ts0);
+          if (tpin !== s.tPin) return tPinFail();
+          s.tPinFail = 0; s.tPinLockUntil = 0;
+          var needsSix = !/^[0-9]{6}$/.test(s.tPin) || s.tPin === '000000';
+          return Object.assign({ ok: true, token: 'demo-t', defaultPin: needsSix, needsSixDigitPin: needsSix }, tPinStatus());
         }
         if (String(p.token || '') !== 'demo-t') return err('접근 권한이 없습니다.', 'FORBIDDEN');
+        if (action === 'teacherChangePin') {
+          var ts1 = tPinStatus();
+          if (ts1.locked) return Object.assign(err('비밀번호를 5회 잘못 입력해 ' + fmtLockTime(ts1.retryAfterSec) + ' 동안 잠겼습니다. ' + fmtLockTime(ts1.retryAfterSec) + ' 뒤 다시 시도해 주세요.', 'LOCKED'), ts1);
+          var curp = String(p.currentPin || '').trim(), np = String(p.newPin || '').trim(), cp = String(p.confirmPin || '').trim();
+          if (!curp) return Object.assign(err('현재 비밀번호를 입력해 주세요.', 'INPUT'), ts1);
+          if (curp !== s.tPin) return tPinFail();
+          s.tPinFail = 0; s.tPinLockUntil = 0;
+          var zeroMeta = { failCount: 0, maxFails: TMAX, remaining: TMAX, locked: false, retryAfterSec: 0 };
+          if (!/^[0-9]{6}$/.test(np)) return Object.assign(err('새 비밀번호는 숫자 6자리로 입력해 주세요.', 'INPUT'), zeroMeta);
+          if (np === '000000') return Object.assign(err('000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.', 'INPUT'), zeroMeta);
+          if (np === '123456') return Object.assign(err('123456은 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.', 'INPUT'), zeroMeta);
+          if (np !== cp) return Object.assign(err('새 비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.', 'INPUT'), zeroMeta);
+          if (np === curp) return Object.assign(err('현재 비밀번호와 다른 6자리 숫자로 바꿔 주세요.', 'INPUT'), zeroMeta);
+          s.tPin = np;
+          return Object.assign({ ok: true, token: 'demo-t', defaultPin: false, needsSixDigitPin: false }, zeroMeta);
+        }
         if (action === 'teacherGetAll') {
           return { ok: true, roster: deepCopy(s.roster), activities: deepCopy(s.activities).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), submissions: s.submissions.map(pubRec) };
         }
@@ -3056,17 +3270,23 @@ var QRCodeMini = (function () {
       var url = new URL(location.href);
       var qApi = url.searchParams.get('api');
       if (qApi && /^https:\/\//.test(qApi)) { APP.apiUrl = qApi.trim(); saveApiUrl(APP.apiUrl); }
+      // ?mode=teacher 로 접속했을 때만 교사 화면·모드 전환 버튼을 허용
+      APP.teacherMode = url.searchParams.get('mode') === 'teacher';
     } catch (e) {}
     if (!APP.apiUrl) { try { APP.apiUrl = (localStorage.getItem(LS_API) || '').trim() || null; } catch (e) {} }
+    APP.role = APP.teacherMode ? 'teacher' : 'student';
     try {
       var ss = localStorage.getItem(LS_STUDENT);
       if (ss) { var parsed = JSON.parse(ss); if (parsed && parsed.token) { APP.studentSession = parsed; APP.sLoading = true; reloadStudentData().then(function () { APP.sLoading = false; APP.sView = 'home'; if (APP.role === 'student') render(false); }).catch(function () { APP.sLoading = false; }); } }
     } catch (e) {}
-    try {
-      var ts = sessionStorage.getItem(SS_TEACHER);
-      if (ts) { var tp = JSON.parse(ts); if (tp && tp.token) { APP.teacherToken = tp.token; APP.tLoading = true; loadTeacherData(false); } }
-    } catch (e) {}
+    if (APP.teacherMode) {
+      try {
+        var ts = sessionStorage.getItem(SS_TEACHER);
+        if (ts) { var tp = JSON.parse(ts); if (tp && tp.token) { APP.teacherToken = tp.token; APP.tLoading = true; loadTeacherData(false); } }
+      } catch (e) {}
+    }
     render(false);
+    if (APP.teacherMode && !APP.teacherToken) refreshTeacherPinStatus();
   }
 
   init();

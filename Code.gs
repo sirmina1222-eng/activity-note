@@ -3,8 +3,10 @@
  * -------------------------------------------------------------------
  * 1) 이 파일 전체를 구글 스프레드시트 [확장 프로그램 > Apps Script]에
  *    붙여넣고 저장합니다. (기존 코드가 있으면 모두 지우고 붙여넣기)
- * 2) CONFIG.TEACHER_PIN 을 선생님만 아는 숫자 비밀번호로 바꿉니다.
- *    (또는 스크립트 편집기에서 setTeacherPin('1234') 를 한 번 실행)
+ * 2) CONFIG.TEACHER_PIN 을 선생님만 아는 숫자 6자리 비밀번호로 바꿉니다.
+ *    ('000000'·'123456' 은 사용할 수 없습니다)
+ *    또는 스프레드시트 메뉴 [활동소감 > 2) 선생님 PIN 설정] / 웹앱 [명렬·설정 > 교사 PIN 변경]
+ *    또는 스크립트 편집기에서 setTeacherPin('482913') 를 한 번 실행
  * 3) [배포 > 새 배포] → 웹 앱
  *      - 실행 계정: 나(선생님)
  *      - 액세스 권한: 모든 사용자
@@ -16,8 +18,10 @@
  **********************************************************************/
 
 const CONFIG = {
-  // ★ 선생님 전용 비밀번호 (숫자 4자리 이상 권장). 배포 전에 반드시 바꾸세요.
-  TEACHER_PIN: '0000',
+  // ★ 선생님 전용 비밀번호 (숫자 6자리). 배포 전에 반드시 바꾸세요. ('000000'·'123456' 사용 금지)
+  TEACHER_PIN: '000000',
+  TEACHER_PIN_MAX_FAILS: 5,        // 교사 PIN 연속 실패 허용 횟수
+  TEACHER_PIN_LOCK_SEC: 300,       // 5회 실패 시 잠금 시간(초)
   ROSTER_SHEET: '학생명렬',
   ACTIVITY_SHEET: '활동목록',
   SUBMISSION_SHEET: '제출기록',
@@ -86,6 +90,8 @@ function route_(action, params) {
       case 'studentSubmit': return studentSubmit_(params);
       case 'studentGetImage': return studentGetImage_(params);
       case 'teacherAuth': return teacherAuth_(params);
+      case 'teacherAuthStatus': return teacherAuthStatus_(params);
+      case 'teacherChangePin': return teacherChangePin_(params);
       case 'teacherGetAll': return teacherGetAll_(params);
       case 'saveActivity': return saveActivity_(params);
       case 'deleteActivity': return deleteActivity_(params);
@@ -107,7 +113,7 @@ function route_(action, params) {
 /* ============================ 공통 유틸 ============================ */
 
 function ok_(extra) { return Object.assign({ ok: true }, extra || {}); }
-function err_(message, code) { return { ok: false, error: message, code: code || 'ERROR' }; }
+function err_(message, code, meta) { return Object.assign({ ok: false, error: message, code: code || 'ERROR' }, meta || {}); }
 function fail_(message, code) { const e = new Error(message); e.appCode = code || 'ERROR'; throw e; }
 
 function nowStr_() { return Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy-MM-dd HH:mm:ss'); }
@@ -158,11 +164,22 @@ function getTeacherPin_() {
   return String((saved && saved.trim()) || CONFIG.TEACHER_PIN || '').trim();
 }
 
-/** 교사 PIN 을 스크립트 속성에 안전하게 저장 (선택 실행 함수) */
+/** 교사 PIN 규칙: 숫자 6자리, '000000'·'123456' 같은 쉬운 값은 거부 */
+function validateTeacherPin_(pin) {
+  const p = String(pin || '').trim();
+  if (!/^[0-9]{6}$/.test(p)) return { ok: false, message: '교사 PIN은 숫자 6자리로 입력해 주세요.' };
+  if (p === '000000') return { ok: false, message: '000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.' };
+  if (p === '123456') return { ok: false, message: '123456은 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.' };
+  return { ok: true, pin: p };
+}
+
+/** 교사 PIN 을 스크립트 속성에 안전하게 저장 (선택 실행 함수 · 숫자 6자리 검증) */
 function setTeacherPin(pin) {
-  if (!pin) throw new Error('사용법: setTeacherPin(\'원하는 PIN\')');
-  getScriptProps_().setProperty('TEACHER_PIN', String(pin).trim());
-  return '교사 PIN이 저장되었습니다.';
+  const v = validateTeacherPin_(pin);
+  if (!v.ok) throw new Error(v.message + ' 사용법: setTeacherPin(\'482913\')');
+  getScriptProps_().setProperty('TEACHER_PIN', v.pin);
+  clearPinFail_('tpinfail');
+  return '교사 PIN(6자리)이 저장되었습니다.';
 }
 
 /* ============================ 토큰(로그인 유지) ============================ */
@@ -207,7 +224,66 @@ function checkPinThrottle_(key) {
 function notePinFail_(state, key) {
   state.cache.put(key, String(state.count + 1), 300);
 }
-function clearPinFail_(key) { CacheService.getScriptCache().remove(key); }
+function clearPinFail_(key) {
+  const cache = CacheService.getScriptCache();
+  cache.remove(key);
+  if (key === 'tpinfail') cache.remove('tpinlock_until'); // 잠금 만료 시각도 함께 초기화
+}
+
+/* 교사 PIN 연속 실패 횟수(tpinfail)·잠금 만료 시각(tpinlock_until) — CacheService, TTL 300초 */
+function teacherPinStatus_() {
+  const cache = CacheService.getScriptCache();
+  const now = Date.now();
+  let until = parseInt(cache.get('tpinlock_until') || '0', 10) || 0;
+  let failCount = parseInt(cache.get('tpinfail') || '0', 10) || 0;
+  const locked = until > now;
+  if (!locked && until) {
+    // 잠금 시간이 지났으면 잠금 표시를 지우고, 5회에 도달해 있던 횟수도 0으로 되돌림
+    cache.remove('tpinlock_until');
+    if (failCount >= CONFIG.TEACHER_PIN_MAX_FAILS) { cache.remove('tpinfail'); failCount = 0; }
+  }
+  const retryAfterSec = locked ? Math.max(1, Math.ceil((until - now) / 1000)) : 0;
+  return { cache: cache, failCount: failCount, locked: locked, retryAfterSec: retryAfterSec };
+}
+function teacherPinMeta_(st) {
+  const maxF = CONFIG.TEACHER_PIN_MAX_FAILS;
+  const fc = st.failCount || 0;
+  return {
+    failCount: fc,
+    maxFails: maxF,
+    remaining: Math.max(0, maxF - fc),
+    locked: !!st.locked,
+    retryAfterSec: st.retryAfterSec || 0
+  };
+}
+function fmtSecKo_(sec) {
+  const s = Math.max(0, Math.ceil(Number(sec) || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m > 0 && r > 0) return m + '분 ' + r + '초';
+  if (m > 0) return m + '분';
+  return r + '초';
+}
+function lockedTeacherPinErr_(st) {
+  const lockTxt = fmtSecKo_(st.retryAfterSec);
+  return err_('비밀번호를 ' + CONFIG.TEACHER_PIN_MAX_FAILS + '회 잘못 입력해 ' + fmtSecKo_(CONFIG.TEACHER_PIN_LOCK_SEC) + ' 동안 잠겼습니다. ' + lockTxt + ' 뒤 다시 시도해 주세요.', 'LOCKED', teacherPinMeta_(st));
+}
+/** 교사 PIN 실패 1회 기록 — 5회째면 300초 잠금. 실패 상태 메타를 함께 돌려줌 */
+function failTeacherPin_() {
+  const st = teacherPinStatus_();
+  const maxF = CONFIG.TEACHER_PIN_MAX_FAILS;
+  const fc = st.failCount + 1;
+  if (fc >= maxF) {
+    const until = Date.now() + CONFIG.TEACHER_PIN_LOCK_SEC * 1000;
+    st.cache.put('tpinfail', String(fc), CONFIG.TEACHER_PIN_LOCK_SEC);
+    st.cache.put('tpinlock_until', String(until), CONFIG.TEACHER_PIN_LOCK_SEC);
+    const lockTxt = fmtSecKo_(CONFIG.TEACHER_PIN_LOCK_SEC);
+    return err_('비밀번호를 ' + maxF + '회 잘못 입력해 ' + lockTxt + ' 동안 잠겼습니다. ' + lockTxt + ' 뒤 다시 시도해 주세요.', 'LOCKED',
+      teacherPinMeta_({ failCount: fc, locked: true, retryAfterSec: CONFIG.TEACHER_PIN_LOCK_SEC }));
+  }
+  st.cache.put('tpinfail', String(fc), CONFIG.TEACHER_PIN_LOCK_SEC);
+  return err_('교사 비밀번호가 올바르지 않습니다. (' + fc + '/' + maxF + '회 · ' + (maxF - fc) + '회 더 틀리면 ' + fmtSecKo_(CONFIG.TEACHER_PIN_LOCK_SEC) + ' 잠깁니다.)', 'AUTH',
+    teacherPinMeta_({ failCount: fc, locked: false, retryAfterSec: 0 }));
+}
 
 /* ============================ 시트 읽기/쓰기 ============================ */
 
@@ -639,19 +715,51 @@ function studentGetImage_(p) {
 /* ============================ 교사 API ============================ */
 
 function teacherAuth_(p) {
+  const st = teacherPinStatus_();
+  if (st.locked) return lockedTeacherPinErr_(st);
   const pin = String(p.pin || '').trim();
-  if (!pin) return err_('비밀번호를 입력해 주세요.', 'INPUT');
-  const throttle = checkPinThrottle_('tpinfail');
+  if (!pin) return err_('비밀번호를 입력해 주세요.', 'INPUT', teacherPinMeta_(st));
   const expected = getTeacherPin_();
-  if (pin !== expected) {
-    notePinFail_(throttle, 'tpinfail');
-    return err_('교사 비밀번호가 올바르지 않습니다.', 'AUTH');
-  }
+  // 전환 호환: 저장된 PIN 이 4자리(구버전)여도 일치하면 로그인 허용 + 6자리 변경 경고
+  if (pin !== expected) return failTeacherPin_();
   clearPinFail_('tpinfail');
-  return ok_({
+  const needsSixDigitPin = !/^[0-9]{6}$/.test(expected) || expected === '000000';
+  return ok_(Object.assign({
     token: makeToken_('t', ''),
-    defaultPin: !getScriptProps_().getProperty('TEACHER_PIN') && CONFIG.TEACHER_PIN === '0000'
-  });
+    defaultPin: needsSixDigitPin,
+    needsSixDigitPin: needsSixDigitPin
+  }, teacherPinMeta_({ failCount: 0, locked: false, retryAfterSec: 0 })));
+}
+
+/** 로그인 화면에 표시할 실패 횟수·잠금 상태만 조회 (민감 정보 없음) */
+function teacherAuthStatus_() {
+  return ok_(teacherPinMeta_(teacherPinStatus_()));
+}
+
+/** 교사 PIN 변경 — 교사 토큰 필수 · 현재 PIN 실패는 로그인과 같은 tpinfail 로 카운트 */
+function teacherChangePin_(p) {
+  verifyToken_(p.token, 't');
+  const st = teacherPinStatus_();
+  if (st.locked) return lockedTeacherPinErr_(st);
+  const currentPin = String(p.currentPin || '').trim();
+  const newPin = String(p.newPin || '').trim();
+  const confirmPin = String(p.confirmPin || '').trim();
+  if (!currentPin) return err_('현재 비밀번호를 입력해 주세요.', 'INPUT', teacherPinMeta_(st));
+  if (currentPin !== getTeacherPin_()) return failTeacherPin_();
+  // 현재 비밀번호가 맞았으면 실패 횟수 초기화
+  clearPinFail_('tpinfail');
+  const zeroMeta = teacherPinMeta_({ failCount: 0, locked: false, retryAfterSec: 0 });
+  const v = validateTeacherPin_(newPin);
+  if (!v.ok) return err_(v.message, 'INPUT', zeroMeta);
+  if (newPin !== confirmPin) return err_('새 비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.', 'INPUT', zeroMeta);
+  if (newPin === currentPin) return err_('현재 비밀번호와 다른 6자리 숫자로 바꿔 주세요.', 'INPUT', zeroMeta);
+  getScriptProps_().setProperty('TEACHER_PIN', newPin);
+  clearPinFail_('tpinfail');
+  return ok_(Object.assign({
+    token: makeToken_('t', ''),
+    defaultPin: false,
+    needsSixDigitPin: false
+  }, zeroMeta));
 }
 
 function teacherGetAll_(p) {
@@ -1100,12 +1208,13 @@ function onOpen() {
 
 function promptTeacherPin() {
   const ui = SpreadsheetApp.getUi();
-  const res = ui.prompt('선생님 PIN 설정', '새로 사용할 교사 비밀번호를 입력하세요 (숫자 4자리 이상 권장):', ui.ButtonSet.OK_CANCEL);
+  const res = ui.prompt('선생님 PIN 설정', '새로 사용할 교사 비밀번호(숫자 6자리)를 입력하세요. (000000·123456은 사용할 수 없습니다):', ui.ButtonSet.OK_CANCEL);
   if (res.getSelectedButton() === ui.Button.OK) {
     const pin = String(res.getResponseText() || '').trim();
-    if (pin.length < 4) { ui.alert('4자리 이상으로 입력해 주세요.'); return; }
-    setTeacherPin(pin);
-    ui.alert('교사 PIN이 저장되었습니다. (Code.gs의 TEACHER_PIN 상수보다 이 값이 우선 적용됩니다)');
+    const v = validateTeacherPin_(pin);
+    if (!v.ok) { ui.alert(v.message); return; }
+    setTeacherPin(v.pin);
+    ui.alert('교사 PIN(6자리)이 저장되었습니다. (Code.gs의 TEACHER_PIN 상수보다 이 값이 우선 적용됩니다)');
   }
 }
 
