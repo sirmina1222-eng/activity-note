@@ -1,0 +1,4485 @@
+{
+ "meta": {
+  "name": "생기부 작성 어휘·연상 보조 사전",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-25",
+  "tones": {
+   "handmat": "손맛",
+   "seryeon": "세련",
+   "kyoto": "교토식"
+  },
+  "toneGuide": {
+   "handmat": "손맛 — 따뜻하고 생생한 현직 교사 말투",
+   "seryeon": "세련 — 단정하고 격조 있는 표현",
+   "kyoto": "교토식 — 직설 대신 은근히 에둘러 칭찬·안내하는 화법"
+  },
+  "rules": [
+   "관찰·이해류(~보임·관찰됨·돋보임·학생임·기대됨·공동체·이해함·파악함·인지함) 0건",
+   "AI 상투어 0건 · 과장어(탁월함·매우·인상적임) 0건 · 부정어 0건",
+   "한 학생 글 안에서 같은 어휘 3회 이상 반복 금지, 반 전체 2회 이상 사용 시 감점·배지"
+  ]
+ },
+ "competencies": [
+  {
+   "id": "character",
+   "name": "신뢰·인품·품성",
+   "desc": "신망·언행·품성·예의",
+   "chips": [
+    {
+     "text": "신망을 받음",
+     "tone": "handmat"
+    },
+    {
+     "text": "신망이 두터움",
+     "tone": "handmat"
+    },
+    {
+     "text": "언행이 한결같음",
+     "tone": "handmat"
+    },
+    {
+     "text": "표리가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "속이 깊음",
+     "tone": "handmat"
+    },
+    {
+     "text": "듬직함",
+     "tone": "handmat"
+    },
+    {
+     "text": "믿음직스러움",
+     "tone": "handmat"
+    },
+    {
+     "text": "무게감이 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "귀감이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "본보기가 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "너그러운 품성",
+     "tone": "handmat"
+    },
+    {
+     "text": "배포가 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "마음이 넉넉함",
+     "tone": "handmat"
+    },
+    {
+     "text": "군더더기가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "담백함",
+     "tone": "handmat"
+    },
+    {
+     "text": "깔끔한 성품",
+     "tone": "handmat"
+    },
+    {
+     "text": "줏대가 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "중심이 잡혀 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "심지가 굳음",
+     "tone": "handmat"
+    },
+    {
+     "text": "예의가 바름",
+     "tone": "handmat"
+    },
+    {
+     "text": "어른을 공경함",
+     "tone": "handmat"
+    },
+    {
+     "text": "인사성이 밝음",
+     "tone": "handmat"
+    },
+    {
+     "text": "겉치레가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "꾸밈이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "솔직담백함",
+     "tone": "handmat"
+    },
+    {
+     "text": "나무랄 데가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "타인의 처지를 헤아림",
+     "tone": "handmat"
+    },
+    {
+     "text": "아랫사람을 챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 내줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "허세가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "겸손하게 낮춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "생색내지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "약속을 어기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "말에 책임을 짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "신의를 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "맺고 끊음이 분명함",
+     "tone": "handmat"
+    },
+    {
+     "text": "공사 구분이 뚜렷함",
+     "tone": "handmat"
+    },
+    {
+     "text": "과묵하되 속이 참함",
+     "tone": "handmat"
+    },
+    {
+     "text": "성품이 반듯함",
+     "tone": "handmat"
+    },
+    {
+     "text": "결이 고움",
+     "tone": "handmat"
+    },
+    {
+     "text": "의리가 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "정이 깊음",
+     "tone": "handmat"
+    },
+    {
+     "text": "사람이 진중함",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같은 태도로 신망을 쌓아 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "말과 행동이 바르게 맞물림",
+     "tone": "seryeon"
+    },
+    {
+     "text": "자리마다 책임을 다하는 품이 단단함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "겉으로 드러내지 않고 속으로 삭이는 깊이가 있음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "사람을 대하는 결이 정갈함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "공과 사를 가르는 선이 분명함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "약속을 지키는 데 흔들림이 없음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "예의의 기본을 갖춰 말과 행동이 단정함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "무게 있는 침묵으로 신뢰를 쌓음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "너그러운 포용으로 갈등의 결을 풀어 냄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "겸손을 몸에 익혀 윗사람과 아랫사람을 함께 공경함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "속내를 드러내지 않으면서도 할 말은 정확히 전함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "사람 사이의 선을 존중하며 거리를 잘 지킴",
+     "tone": "seryeon"
+    },
+    {
+     "text": "중심이 서 있어 주변이 흔들려도 자리를 지킴",
+     "tone": "seryeon"
+    },
+    {
+     "text": "한 번 맺은 인연을 오래도록 소중히 이어 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "곁에 두면 마음이 놓이는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "말보다 행동이 먼저 앞서는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "누구에게나 같은 온도로 대하는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "티를 내지 않으면서도 제 몫을 조용히 해내는 결",
+     "tone": "kyoto"
+    },
+    {
+     "text": "나서기보다 뒤에서 받쳐 주는 데 익숙한 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "시간이 지날수록 신뢰가 두터워지는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "어른 앞에서도 기죽지 않고 예를 갖춤",
+     "tone": "kyoto"
+    },
+    {
+     "text": "친구의 말을 끝까지 들어 주는 태도가 몸에 배어 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "겉치레를 덜어 내고 본심을 담아 말함",
+     "tone": "kyoto"
+    },
+    {
+     "text": "상대의 입장을 먼저 헤아린 뒤에 말을 꺼냄",
+     "tone": "kyoto"
+    },
+    {
+     "text": "작은 약속도 소홀히 넘기지 않음",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "diligence",
+   "name": "성실·책임·일머리",
+   "desc": "자리 지킴·마무리·기한·습관",
+   "chips": [
+    {
+     "text": "묵묵히 자리를 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "묵묵히 제 몫을 다함",
+     "tone": "handmat"
+    },
+    {
+     "text": "빈틈없이 챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "손길이 닿지 않는 곳까지 살핌",
+     "tone": "handmat"
+    },
+    {
+     "text": "매사 야무짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "일머리가 좋음",
+     "tone": "handmat"
+    },
+    {
+     "text": "손이 야무짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "허투루 넘기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "대충 넘어가지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒷마무리가 깔끔함",
+     "tone": "handmat"
+    },
+    {
+     "text": "끝맺음이 분명함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기한을 어기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "제때 챙겨 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "잔손이 가지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "맡겨 두면 안심이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "시키지 않아도 알아서 함",
+     "tone": "handmat"
+    },
+    {
+     "text": "먼저 손을 대어 정리함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기복이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같이 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "티 내지 않고 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒤에서 묵묵히 받쳐 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "제 할 일을 미루지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "핑계 대지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "틈틈이 되짚어 봄",
+     "tone": "handmat"
+    },
+    {
+     "text": "땀을 아끼지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "몸을 사리지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "제 구실을 톡톡히 함",
+     "tone": "handmat"
+    },
+    {
+     "text": "제 몫 이상을 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "부지런하고 알뜰함",
+     "tone": "handmat"
+    },
+    {
+     "text": "자투리 시간도 허비하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "맡은 일의 끝을 정확히 맺음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "절차를 하나하나 지켜 빈틈이 없음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기한 전에 끝내는 습관이 몸에 배어 있음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "뒤처리까지 매듭지어 다음 사람이 편하게 이어 갈 수 있음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "해야 할 일을 순서대로 정리해 차분히 풀어 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "작은 일도 기준을 세워 처리함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "손이 가는 일일수록 정성을 들임",
+     "tone": "seryeon"
+    },
+    {
+     "text": "일의 경중을 가려 순서를 정함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "부탁받은 일은 기억해 두었다가 반드시 챙김",
+     "tone": "seryeon"
+    },
+    {
+     "text": "매번 같은 결로 해내 기복이 없음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "남이 지적하기 전에 스스로 살핌",
+     "tone": "seryeon"
+    },
+    {
+     "text": "반복되는 일을 규칙으로 만들어 오래 이어 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "시키지 않아도 눈에 밟히는 곳을 손보는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "누가 보지 않아도 같은 자세로 해내는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "오랜 시간이 지나도 처음 마음 그대로 자리를 지킴",
+     "tone": "kyoto"
+    },
+    {
+     "text": "오늘 할 일을 오늘 안에 매듭짓는 차분함",
+     "tone": "kyoto"
+    },
+    {
+     "text": "작은 역할도 제대로 해내 다음 사람에게 부담을 남기지 않음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "묵묵하게 해내고 나서야 뒤늦게 알려지는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "일의 크고 작음보다 맡은 바를 다하는 데 마음을 씀",
+     "tone": "kyoto"
+    },
+    {
+     "text": "끝난 뒤에도 한 번 더 살펴 매듭을 단단히 지음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "남의 몫까지 조용히 메워 주는 손길",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "leadership",
+   "name": "리더십·관계·학급 분위기",
+   "desc": "중심·조율·어울림·발맞춤",
+   "chips": [
+    {
+     "text": "중심을 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "흔들리는 흐름을 바로잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "어울림이 자연스러움",
+     "tone": "handmat"
+    },
+    {
+     "text": "모난 데가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "두루 원만함",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은일을 마다하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "남들이 꺼리는 일을 먼저 맡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "알아서 손을 보탬",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 발 먼저 움직임",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "말벗이 되어 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "갈등을 원만히 봉합함",
+     "tone": "handmat"
+    },
+    {
+     "text": "양쪽 말을 고루 들음",
+     "tone": "handmat"
+    },
+    {
+     "text": "처진 공기를 살림",
+     "tone": "handmat"
+    },
+    {
+     "text": "활기를 불어넣음",
+     "tone": "handmat"
+    },
+    {
+     "text": "앞서 이끌기보다 발을 맞춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒤처진 친구를 끌어 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "무리를 짓지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "가리지 않고 두루 어울림",
+     "tone": "handmat"
+    },
+    {
+     "text": "먼저 자리를 양보함",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은 역할도 웃으며 받음",
+     "tone": "handmat"
+    },
+    {
+     "text": "어수선한 자리를 추스름",
+     "tone": "handmat"
+    },
+    {
+     "text": "흩어진 의견을 모아 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "남의 공을 가로채지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "함께 한 친구를 치켜세움",
+     "tone": "handmat"
+    },
+    {
+     "text": "작은 일도 의논하여 정함",
+     "tone": "handmat"
+    },
+    {
+     "text": "독단으로 흐르지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "어색함을 먼저 깨고 다가감",
+     "tone": "handmat"
+    },
+    {
+     "text": "여럿을 하나로 묶음",
+     "tone": "handmat"
+    },
+    {
+     "text": "판을 매끄럽게 굴림",
+     "tone": "handmat"
+    },
+    {
+     "text": "의견이 갈릴 때 양쪽의 속내를 고루 들어 결론을 이끎",
+     "tone": "seryeon"
+    },
+    {
+     "text": "앞에 서기보다 뒤에서 흐름을 정리함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "반의 일을 자기 일처럼 살피는 눈이 있음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "갈등이 불거지면 감정보다 사안을 먼저 들여다봄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "친구들의 의견을 모아 하나의 안으로 다듬음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "주도하되 독단으로 치닫지 않음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "사람 사이의 온도를 고려해 말을 건넴",
+     "tone": "seryeon"
+    },
+    {
+     "text": "반 전체의 흐름을 읽고 필요한 자리에 먼저 손을 댐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "조용히 분위기를 띄우는 데 능함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "손이 느린 친구의 손을 잡아 함께 속도를 맞춤",
+     "tone": "seryeon"
+    },
+    {
+     "text": "공을 나누는 데 인색하지 않음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "판을 정리하는 솜씨가 매끄러움",
+     "tone": "seryeon"
+    },
+    {
+     "text": "함께하는 자리의 공기를 부드럽게 만드는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "누군가의 몫이 비어 보이면 조용히 그 자리를 채우는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "친구들 사이의 작은 틈을 먼저 알아채는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "앞에서 끌기보다 옆에서 보조개를 띄우며 발을 맞추는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "반에서 궂은일이 생기면 가장 먼저 웃으며 손을 드는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "많은 말 없이도 분위기를 가라앉히는 힘이 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "의견이 부딪힐 때 중간에서 다리 놓는 역할을 맡음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "친구의 좋은 점을 먼저 찾아 말해 주는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "함께 웃을 수 있는 자리를 만들어 주는 사람",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "care",
+   "name": "배려·소통·태도",
+   "desc": "말투·경청·눈높이·기다림",
+   "chips": [
+    {
+     "text": "말투가 온화함",
+     "tone": "handmat"
+    },
+    {
+     "text": "말을 가려 씀",
+     "tone": "handmat"
+    },
+    {
+     "text": "말 한마디가 따뜻함",
+     "tone": "handmat"
+    },
+    {
+     "text": "경청하는 자세가 배어 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "눈을 맞추고 들음",
+     "tone": "handmat"
+    },
+    {
+     "text": "상대 눈높이에 맞춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "어려운 말도 쉽게 풀어 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "무리한 부탁도 부드럽게 조율함",
+     "tone": "handmat"
+    },
+    {
+     "text": "거절도 예의 있게 함",
+     "tone": "handmat"
+    },
+    {
+     "text": "탓하지 않고 먼저 살핌",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁에서 기운을 북돋워 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "말보다 먼저 본을 보여 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "남의 이야기를 끊지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "끝까지 듣고 답함",
+     "tone": "handmat"
+    },
+    {
+     "text": "불편한 기색 없이 응함",
+     "tone": "handmat"
+    },
+    {
+     "text": "낯을 가리지 않고 도움",
+     "tone": "handmat"
+    },
+    {
+     "text": "조심스럽게 다가가 살핌",
+     "tone": "handmat"
+    },
+    {
+     "text": "지나치게 나서지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "타인의 속도를 기다려 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "재촉하지 않고 지켜봄",
+     "tone": "handmat"
+    },
+    {
+     "text": "말을 옮기지 않고 입이 무거움",
+     "tone": "handmat"
+    },
+    {
+     "text": "선을 잘 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "어긋남을 감싸 안음",
+     "tone": "handmat"
+    },
+    {
+     "text": "상대의 눈높이에 맞춰 말을 고름",
+     "tone": "seryeon"
+    },
+    {
+     "text": "감정이 앞서기 전에 상대의 사정을 먼저 묻는 태도",
+     "tone": "seryeon"
+    },
+    {
+     "text": "부드러운 말투로 단단한 원칙을 전함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "상처가 될 말은 골라서 꺼냄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "서로 다른 속도를 인정하고 기다려 줌",
+     "tone": "seryeon"
+    },
+    {
+     "text": "불편한 진실도 예의 있게 전함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "상대의 말을 요약해 되물어 정확히 들음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "배려를 티 없이 베풂",
+     "tone": "seryeon"
+    },
+    {
+     "text": "갈등이 생겨도 상대의 체면을 세워 줌",
+     "tone": "seryeon"
+    },
+    {
+     "text": "말끝을 부드럽게 맺어 듣는 사람을 편하게 함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "도움이 필요한 순간을 먼저 알아챔",
+     "tone": "seryeon"
+    },
+    {
+     "text": "지나친 참견 없이 곁을 지킴",
+     "tone": "seryeon"
+    },
+    {
+     "text": "곁에 있으면 마음이 놓이는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "말 한마디에 상대의 기분을 배려하는 결이 스며 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "무심한 듯 챙기는 다정함이 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "상대가 말을 꺼낼 때까지 조용히 기다려 주는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "서로의 경계를 존중하며 가까이 곁을 내주는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "어려운 이야기를 꺼낼 때 가장 먼저 찾게 되는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "좋은 말도 예의 있게 전하는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "상대의 기분을 먼저 헤아린 뒤에 행동을 옮기는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "다정함을 드러내지 않으면서도 오래 기억에 남는 사람",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "thinking",
+   "name": "사고력·탐구·학업 태도",
+   "desc": "맥 짚기·질문·정리·근거",
+   "chips": [
+    {
+     "text": "맥을 잘 짚음",
+     "tone": "handmat"
+    },
+    {
+     "text": "요지를 정확히 건져 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "안목이 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "보는 눈이 예리함",
+     "tone": "handmat"
+    },
+    {
+     "text": "결이 다른 시각",
+     "tone": "handmat"
+    },
+    {
+     "text": "집요하게 파고듦",
+     "tone": "handmat"
+    },
+    {
+     "text": "끝까지 물고 늘어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "호락호락하게 넘기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "의문을 그냥 두지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "정리가 정갈함",
+     "tone": "handmat"
+    },
+    {
+     "text": "필기가 깔끔하고 체계적임",
+     "tone": "handmat"
+    },
+    {
+     "text": "기초가 탄탄함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기본기가 잘 다져져 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "겉핥기로 끝내지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "속뜻을 되새겨 봄",
+     "tone": "handmat"
+    },
+    {
+     "text": "군살을 덜어 내고 핵심만 남김",
+     "tone": "handmat"
+    },
+    {
+     "text": "군더더기 없는 정리",
+     "tone": "handmat"
+    },
+    {
+     "text": "흐름을 꿰뚫어 봄",
+     "tone": "handmat"
+    },
+    {
+     "text": "앞뒤 맥락을 놓치지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "낯선 상황에도 당황하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "차분히 실마리를 찾음",
+     "tone": "handmat"
+    },
+    {
+     "text": "자기 말로 소화하여 표현함",
+     "tone": "handmat"
+    },
+    {
+     "text": "남의 글을 그대로 베끼지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "시행착오를 곱씹어 정리함",
+     "tone": "handmat"
+    },
+    {
+     "text": "틀린 까닭을 짚고 넘어감",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁가지를 치고 본줄기를 세움",
+     "tone": "handmat"
+    },
+    {
+     "text": "논지가 흔들리지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "막연한 짐작 대신 근거로 따져 봄",
+     "tone": "handmat"
+    },
+    {
+     "text": "출처를 확인함",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 발 더 들어감",
+     "tone": "handmat"
+    },
+    {
+     "text": "물음을 꼬리에 꼬리를 물고 이음",
+     "tone": "handmat"
+    },
+    {
+     "text": "손익보다 원칙을 따짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "근거를 들추어 검증함",
+     "tone": "handmat"
+    },
+    {
+     "text": "핵심을 꿰뚫어 정리함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "현상의 이면을 차분히 들여다봄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "근거를 바탕으로 논리를 세워 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "질문을 통해 배움의 폭을 넓혀 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "정리된 노트로 스스로의 배움을 구조화함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "하나의 답에 만족하지 않고 다른 길을 찾아봄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "낯선 개념도 차근차근 풀어 냄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "곁가지에 흔들리지 않고 본질에 집중함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "스스로 기준을 세워 점검함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "오류의 원인을 정확히 짚어 냄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "배운 내용을 자기 언어로 바꿔 표현함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "자료를 차분히 대조해 신뢰도를 높임",
+     "tone": "seryeon"
+    },
+    {
+     "text": "탐구의 결과를 표와 도식으로 정돈함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "묻는 데서 그치지 않고 스스로 답을 찾아 나서는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "답보다 그 답에 이르는 과정을 더 소중히 여기는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "알게 된 것을 자기 말로 풀어 설명하려는 태도가 몸에 배어 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "모르는 것을 모른다고 솔직히 말하고 다시 파고드는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "조용히 앉아 오래 생각하는 힘이 있음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "질문 하나를 오래 붙들고 씨름하는 끈기",
+     "tone": "kyoto"
+    },
+    {
+     "text": "배운 것을 곁에 있는 친구와 나누려 하는 마음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "정답이 없어도 근거를 세워 자기 생각을 밝히는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "새로운 낱말을 만나면 사전을 펴는 습관이 있음",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "resilience",
+   "name": "위기 대처·회복탄력성·체육/실기",
+   "desc": "평정심·끈기·규칙 존중·경기 태도",
+   "chips": [
+    {
+     "text": "흔들림이 적음",
+     "tone": "handmat"
+    },
+    {
+     "text": "평정심을 잃지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "주눅 들지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "기가 죽지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "오기가 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "쉽게 물러서지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "끈질김",
+     "tone": "handmat"
+    },
+    {
+     "text": "몸을 먼저 던짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은 수비도 마다하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "승패에 일희일비하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "진 뒤에도 깨끗이 승복함",
+     "tone": "handmat"
+    },
+    {
+     "text": "숨을 고르고 다시 임함",
+     "tone": "handmat"
+    },
+    {
+     "text": "급하게 서두르지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "기본 동작부터 다시 다듬음",
+     "tone": "handmat"
+    },
+    {
+     "text": "헛된 욕심을 부리지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "벤치에서도 소리를 아끼지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "밖에서도 경기를 놓지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "판정에 억지를 부리지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "규칙을 존중함",
+     "tone": "handmat"
+    },
+    {
+     "text": "체력이 떨어져도 끝까지 뜀",
+     "tone": "handmat"
+    },
+    {
+     "text": "막판 집중력이 살아 있음",
+     "tone": "handmat"
+    },
+    {
+     "text": "제 기량만 뽐내지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "빈틈을 메워 팀을 살림",
+     "tone": "handmat"
+    },
+    {
+     "text": "아찔한 상황에서도 침착하게 대처함",
+     "tone": "handmat"
+    },
+    {
+     "text": "동료를 먼저 챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "패색이 짙어도 손을 놓지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "끝까지 승부를 이어 감",
+     "tone": "handmat"
+    },
+    {
+     "text": "경기의 흐름을 차분히 읽고 대응함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "어려운 순간에도 감정에 휩쓸리지 않고 중심을 지킴",
+     "tone": "seryeon"
+    },
+    {
+     "text": "어긋난 동작을 곱씹어 하나씩 고쳐 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "몸의 균형을 스스로 잡아 안정된 자세를 유지함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "팀의 빈자리를 살피며 역할을 맡음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "승부를 떠나 규칙과 상대를 존중함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "체력의 한계에서도 리듬을 지켜 냄",
+     "tone": "seryeon"
+    },
+    {
+     "text": "적극적으로 수비에 가담하며 흐름을 바꿈",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기록보다 자세를 먼저 다스림",
+     "tone": "seryeon"
+    },
+    {
+     "text": "반복된 연습으로 동작을 몸에 익혀 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "위기 상황에서 오히려 침착하게 판단함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "지고 있는 순간에도 고개를 숙이지 않고 끝까지 뛰는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "어려운 자세일수록 기본으로 돌아가 다시 다듬는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "몸이 지쳐도 동료의 이름을 끝까지 부르는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "승부가 갈린 뒤에도 상대에게 먼저 손을 내미는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "작은 성공에도 들뜨지 않고 다음 동작을 준비하는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "궂은 역할을 맡고도 표정이 밝은 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "아픈 곳을 참으면서도 자리를 지키는 끈기",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 번의 어긋남에도 멈추지 않고 다시 일어서는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "경기에서 흐름이 기울어도 제 몫을 묵묵히 해내는 사람",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "자기 성찰·성장·변화",
+   "desc": "돌아봄·한 뼘·태도 변화",
+   "chips": [
+    {
+     "text": "쓴소리도 귀담아들음",
+     "tone": "handmat"
+    },
+    {
+     "text": "지적을 곱씹어 고침",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 뼘 더 자람",
+     "tone": "handmat"
+    },
+    {
+     "text": "고집을 꺾을 줄 앎",
+     "tone": "handmat"
+    },
+    {
+     "text": "생각을 유연하게 바꿈",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒤늦게나마 스스로 바로잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "헛되이 넘기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "경험을 거름으로 삼음",
+     "tone": "handmat"
+    },
+    {
+     "text": "조급함이 한결 누그러짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "차분함이 자리 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "조용하지만 분명한 변화",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 결 단단해져 감",
+     "tone": "handmat"
+    },
+    {
+     "text": "말보다 행동으로 보여 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "다짐을 실행에 옮김",
+     "tone": "handmat"
+    },
+    {
+     "text": "자만하지 않고 자세를 낮춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "제 페이스를 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "뉘우침이 행동으로 이어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "하루가 다르게 자람",
+     "tone": "handmat"
+    },
+    {
+     "text": "스스로 돌아보며 한 걸음 나아감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "앞선 경험을 바탕으로 태도를 다듬어 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "한 학기를 지나며 말과 행동이 한결 신중해짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "첫걸음의 어색함을 딛고 자리를 잡아 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "지적을 받아들여 행동으로 옮김",
+     "tone": "seryeon"
+    },
+    {
+     "text": "스스로 기준을 세우고 꾸준히 실천해 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "변화의 폭은 크지 않아도 결이 단단해짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "어려운 순간을 지나며 마음이 한층 여물었음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "자신의 자리에서 바른 태도를 다듬어 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "뒤돌아보는 습관이 배어 있어 다음 걸음이 달라짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "시간이 지나며 제 속도로 한 뼘씩 자란 흔적이 있는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "어제보다 오늘이 한결 나아진 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "겉으로 크게 드러나지 않아도 속으로 단단해진 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "처음의 어색함을 지나 제 자리를 찾아 가는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "남의 말을 귀담아듣고 조용히 바꿔 가는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 번의 어긋남을 다음 번의 조심으로 바꾸는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "제 페이스를 잃지 않으면서도 조금씩 앞으로 나아감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "스스로를 낮추는 겸손이 자람을 이끎",
+     "tone": "kyoto"
+    },
+    {
+     "text": "작은 목표를 하나씩 지워 가며 신뢰를 쌓는 사람",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "closing",
+   "name": "문장 맺음·연결어",
+   "desc": "맺음 어구·연결 표현",
+   "chips": [
+    {
+     "text": "급우들의 신망을 받음",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급의 귀감이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "헛됨이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒷마무리가 깔끔함",
+     "tone": "handmat"
+    },
+    {
+     "text": "자연스레 중심을 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "묵묵히 제 몫을 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "앞장섬",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급 생활의 기준이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급에 자리 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "오래도록 기억에 남음",
+     "tone": "handmat"
+    },
+    {
+     "text": "주변의 신뢰를 얻음",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급 공기를 밝게 바꿈",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 해의 든든한 버팀목이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "친구들이 먼저 찾는 이름이 됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "반의 작은 전통으로 남음",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "않는 일을 마다하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같이 이어 감",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급 운영의 기준으로 자리 잡음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "신뢰의 바탕이 됨",
+     "tone": "seryeon"
+    },
+    {
+     "text": "학급 공기에 보탬이 됨",
+     "tone": "seryeon"
+    },
+    {
+     "text": "한 해 동안 흔들림 없이 이어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "주변의 표정을 밝게 함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "반 전체의 습관으로 굳어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "스스로의 결을 다져 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "오래 남을 자리로 이어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "학급 생활의 버팀목이 됨",
+     "tone": "seryeon"
+    },
+    {
+     "text": "신망으로 이어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "한 결 단단해져 감",
+     "tone": "seryeon"
+    },
+    {
+     "text": "조용하지만 분명한 변화로 이어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "학급의 자산으로 남음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "친구들이 믿고 따르는 자리로 이어짐",
+     "tone": "seryeon"
+    },
+    {
+     "text": "학급에 잔잔한 온기를 더함",
+     "tone": "kyoto"
+    },
+    {
+     "text": "오래도록 곁에 남을 이름이 됨",
+     "tone": "kyoto"
+    },
+    {
+     "text": "친구들의 뒤를 든든히 받침",
+     "tone": "kyoto"
+    },
+    {
+     "text": "다음 학기를 기대하게 하는 대목",
+     "tone": "kyoto"
+    },
+    {
+     "text": "조용히 주변으로 번져 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "곁에 있으면 마음이 놓이게 함",
+     "tone": "kyoto"
+    },
+    {
+     "text": "반의 작은 전통으로 남음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 해의 가장 든든한 밑줄이 됨",
+     "tone": "kyoto"
+    },
+    {
+     "text": "오래 기억될 자리",
+     "tone": "kyoto"
+    },
+    {
+     "text": "마음이 한결 놓임",
+     "tone": "kyoto"
+    },
+    {
+     "text": "그림처럼 남는 장면",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 해를 지나며 더 깊어진 결",
+     "tone": "kyoto"
+    }
+   ]
+  }
+ ],
+ "fourStage": {
+  "endings": {
+   "우수": [
+    {
+     "text": "해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "이어 감",
+     "tone": "handmat"
+    },
+    {
+     "text": "자리 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "굳어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "이어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "넓어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "깊어짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "늘어남",
+     "tone": "handmat"
+    },
+    {
+     "text": "줄어듦",
+     "tone": "handmat"
+    },
+    {
+     "text": "자람",
+     "tone": "handmat"
+    },
+    {
+     "text": "단단해져 감",
+     "tone": "handmat"
+    },
+    {
+     "text": "밝아짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "편해짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "달라짐",
+     "tone": "handmat"
+    }
+   ],
+   "보통": [
+    {
+     "text": "정리함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "제시함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "설명함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기록함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "확인함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "작성함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "활용함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "적용함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "비교함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "표현함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "시도함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "경험함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "분석함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "발표함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "참여함",
+     "tone": "seryeon"
+    }
+   ],
+   "성장": [
+    {
+     "text": "한 뼘 더 자람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "결이 깊어져 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 걸음 더 나아감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "자리를 잡아 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "조금씩 나아짐",
+     "tone": "kyoto"
+    },
+    {
+     "text": "마음이 여물어 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "눈을 떠 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "손에 익어 감",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  "predicates": {
+   "우수": [
+    {
+     "text": "제안함",
+     "tone": "handmat"
+    },
+    {
+     "text": "실천함",
+     "tone": "handmat"
+    },
+    {
+     "text": "찾아냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "이끌어냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "조율함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기획함",
+     "tone": "handmat"
+    },
+    {
+     "text": "설계함",
+     "tone": "handmat"
+    },
+    {
+     "text": "도출함",
+     "tone": "handmat"
+    },
+    {
+     "text": "개선함",
+     "tone": "handmat"
+    },
+    {
+     "text": "보완함",
+     "tone": "handmat"
+    },
+    {
+     "text": "협력함",
+     "tone": "handmat"
+    },
+    {
+     "text": "존중함",
+     "tone": "handmat"
+    },
+    {
+     "text": "배려함",
+     "tone": "handmat"
+    },
+    {
+     "text": "성찰함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기여함",
+     "tone": "handmat"
+    },
+    {
+     "text": "탐구함",
+     "tone": "handmat"
+    },
+    {
+     "text": "높임",
+     "tone": "handmat"
+    },
+    {
+     "text": "갖춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "임함",
+     "tone": "handmat"
+    },
+    {
+     "text": "도전함",
+     "tone": "handmat"
+    },
+    {
+     "text": "극복함",
+     "tone": "handmat"
+    },
+    {
+     "text": "지님",
+     "tone": "handmat"
+    },
+    {
+     "text": "완성함",
+     "tone": "handmat"
+    },
+    {
+     "text": "수행함",
+     "tone": "handmat"
+    },
+    {
+     "text": "나타냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "발휘함",
+     "tone": "handmat"
+    },
+    {
+     "text": "향상됨",
+     "tone": "handmat"
+    },
+    {
+     "text": "발전함",
+     "tone": "handmat"
+    },
+    {
+     "text": "체득함",
+     "tone": "handmat"
+    },
+    {
+     "text": "솔선수범함",
+     "tone": "handmat"
+    }
+   ],
+   "보통": [
+    {
+     "text": "설명함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "정리함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "참여함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "제시함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "발표함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "분석함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "서술함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "확인함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "작성함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "표현함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기록함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "비교함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "활용함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "적용함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "시도함",
+     "tone": "seryeon"
+    },
+    {
+     "text": "경험함",
+     "tone": "seryeon"
+    }
+   ],
+   "성장": [
+    {
+     "text": "한 뼘 자람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "결이 달라짐",
+     "tone": "kyoto"
+    },
+    {
+     "text": "제 자리를 찾아 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "한 걸음 나아감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "차츰 익어 감",
+     "tone": "kyoto"
+    },
+    {
+     "text": "조금씩 깊어짐",
+     "tone": "kyoto"
+    },
+    {
+     "text": "단단해져 감",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  "modifiers": {
+   "우수": [
+    {
+     "text": "스스로",
+     "tone": "handmat"
+    },
+    {
+     "text": "적극적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "정확히",
+     "tone": "handmat"
+    },
+    {
+     "text": "체계적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "논리적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "꾸준히",
+     "tone": "handmat"
+    },
+    {
+     "text": "명확히",
+     "tone": "handmat"
+    },
+    {
+     "text": "성실히",
+     "tone": "handmat"
+    },
+    {
+     "text": "구체적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "충실히",
+     "tone": "handmat"
+    },
+    {
+     "text": "한층",
+     "tone": "handmat"
+    },
+    {
+     "text": "주도적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "안정적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "꾸준한",
+     "tone": "handmat"
+    },
+    {
+     "text": "적절히",
+     "tone": "handmat"
+    },
+    {
+     "text": "논리적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "주도적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "능동적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "자발적으로",
+     "tone": "handmat"
+    },
+    {
+     "text": "면밀히",
+     "tone": "handmat"
+    },
+    {
+     "text": "반복적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "능숙하게",
+     "tone": "handmat"
+    },
+    {
+     "text": "능동적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "유연한",
+     "tone": "handmat"
+    },
+    {
+     "text": "섬세한",
+     "tone": "handmat"
+    },
+    {
+     "text": "능숙한",
+     "tone": "handmat"
+    },
+    {
+     "text": "구체적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "체계적인",
+     "tone": "handmat"
+    },
+    {
+     "text": "성실한",
+     "tone": "handmat"
+    },
+    {
+     "text": "적극적인",
+     "tone": "handmat"
+    }
+   ],
+   "보통": [
+    {
+     "text": "다양한",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기본적인",
+     "tone": "seryeon"
+    },
+    {
+     "text": "점차",
+     "tone": "seryeon"
+    },
+    {
+     "text": "단계적으로",
+     "tone": "seryeon"
+    },
+    {
+     "text": "원활하게",
+     "tone": "seryeon"
+    },
+    {
+     "text": "점진적인",
+     "tone": "seryeon"
+    },
+    {
+     "text": "차분히",
+     "tone": "seryeon"
+    }
+   ]
+  }
+ },
+ "factTypes": [
+  {
+   "id": "class_officer",
+   "name": "학급 임원·자치",
+   "signals": [
+    "회장",
+    "부회장",
+    "서기",
+    "부서",
+    "학급회의",
+    "안건",
+    "투표",
+    "자치",
+    "캠페인",
+    "건의함"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "학급 회장으로서 매달 학급회의를 진행하며",
+      "tone": "handmat"
+     },
+     {
+      "text": "학급 부회장으로서 회의를 이끌며",
+      "tone": "handmat"
+     },
+     {
+      "text": "학급 자치 부서장으로서",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "안건을 미리 칠판에 공지하고 발언이 적은 친구에게 먼저 의견을 물음",
+      "tone": "handmat"
+     },
+     {
+      "text": "구역별 소요 시간을 직접 재어 표로 만들었고",
+      "tone": "handmat"
+     },
+     {
+      "text": "투표를 거쳐 학급 전원의 합의를 이끌었고",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "그 제안이 학급 규칙으로 정해져 학기 말까지 이어짐",
+      "tone": "handmat"
+     },
+     {
+      "text": "이후 같은 방식이 학급 전체에 자연스럽게 퍼져 나감",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "공정한 절차로 합의를 이끄는 중심이 됨",
+      "tone": "handmat"
+     },
+     {
+      "text": "흩어진 의견을 모아 내는 힘이 됨",
+      "tone": "handmat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "one_role",
+   "name": "1인 1역할",
+   "signals": [
+    "청소",
+    "분리배출",
+    "분리수거",
+    "환기",
+    "배식",
+    "급식",
+    "게시판",
+    "도서",
+    "칠판",
+    "전원",
+    "문단속",
+    "화분",
+    "1인 1역",
+    "담당"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "1년 동안 학급 분리배출 담당을 맡아",
+      "tone": "handmat"
+     },
+     {
+      "text": "학기 초부터 학년 말까지 급식 질서 담당을 맡음",
+      "tone": "handmat"
+     },
+     {
+      "text": "아무도 맡지 않으려던 환기 담당을 자원해",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "매일 종례 후 재활용함을 비우고 종류별로 다시 나눔",
+      "tone": "handmat"
+     },
+     {
+      "text": "쉬는 시간마다 창문을 열어 교실 공기를 바꿈",
+      "tone": "handmat"
+     },
+     {
+      "text": "품목별 안내 그림을 직접 그려 붙였고",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "이후 학급 전체의 분리배출 습관이 자리 잡음",
+      "tone": "handmat"
+     },
+     {
+      "text": "교실을 나설 때 창문을 먼저 살피는 친구들이 늘어남",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "맡은 일을 끝까지 해내는 꾸준함이 학급 생활의 기준이 됨",
+      "tone": "handmat"
+     },
+     {
+      "text": "묵묵히 제 몫을 다하는 태도가 귀감이 됨",
+      "tone": "handmat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "peers",
+   "name": "교우관계·배려·갈등 중재",
+   "signals": [
+    "전학",
+    "전입",
+    "병결",
+    "모둠",
+    "다툼",
+    "갈등",
+    "중재",
+    "경청",
+    "토의",
+    "합창",
+    "오해",
+    "자리"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "전학 온 친구가 낯설어하자",
+      "tone": "handmat"
+     },
+     {
+      "text": "점심시간 자리 때문에 친구 둘이 언성을 높이자",
+      "tone": "handmat"
+     },
+     {
+      "text": "모둠 활동에서 의견이 갈릴 때면",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "일주일 동안 이동 수업 교실을 함께 오가며",
+      "tone": "handmat"
+     },
+     {
+      "text": "양쪽 말을 따로 들어 서로의 입장을 전해 주어",
+      "tone": "handmat"
+     },
+     {
+      "text": "요약해 되묻는 습관으로 상대의 말을 끝까지 들음",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "그 친구가 한 달 뒤 스스로 학급 활동에 나서게 됨",
+      "tone": "handmat"
+     },
+     {
+      "text": "갈등이 눈에 띄게 줄어듦",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "처지를 먼저 헤아리는 마음씨가 친구들 사이의 신뢰로 이어짐",
+      "tone": "handmat"
+     },
+     {
+      "text": "갈등을 감정이 아닌 이유로 풀도록 돕는 태도가 신뢰를 얻음",
+      "tone": "handmat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "quiet",
+   "name": "조용·내성적·드러나지 않는 학생",
+   "signals": [
+    "조용",
+    "말수",
+    "내성",
+    "발표",
+    "뒤에서",
+    "기록",
+    "일지",
+    "성찰",
+    "관심사",
+    "긴장"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "말수는 적은 편이나",
+      "tone": "kyoto"
+     },
+     {
+      "text": "앞에 나서기보다 뒤에서 돕는 데 편안함을 느끼는 학생으로",
+      "tone": "kyoto"
+     },
+     {
+      "text": "수업 중 발언은 드물지만",
+      "tone": "kyoto"
+     }
+    ],
+    "2": [
+     {
+      "text": "활동지와 성찰 일지에 자기 생각을 깊이 적어 냈고",
+      "tone": "kyoto"
+     },
+     {
+      "text": "아무도 맡지 않으려던 게시판 관리를 조용히 자원해",
+      "tone": "kyoto"
+     },
+     {
+      "text": "메모를 정리해 두었다가 발표 때 꺼내 들었고",
+      "tone": "kyoto"
+     }
+    ],
+    "3": [
+     {
+      "text": "월별 게시물을 빠짐없이 교체하며 한 해 동안 게시판이 한 번도 비지 않음",
+      "tone": "kyoto"
+     },
+     {
+      "text": "학급 독서 토론 뒤 소감문에서 친구들의 의견을 하나하나 짚어 냄",
+      "tone": "kyoto"
+     }
+    ],
+    "4": [
+     {
+      "text": "드러나지 않는 곳에서 학급을 받치는 든든한 구성원임",
+      "tone": "kyoto"
+     },
+     {
+      "text": "묵묵한 배려가 주변을 편안하게 함",
+      "tone": "kyoto"
+     }
+    ]
+   }
+  },
+  {
+   "id": "study",
+   "name": "학업·탐구·또래 설명",
+   "signals": [
+    "질문",
+    "오답",
+    "플래너",
+    "실험",
+    "보고서",
+    "발표",
+    "피드백",
+    "탐구",
+    "설명",
+    "노트",
+    "정리"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "과학 수업 풀이 시간 뒤 질문하는 친구가 많아지자",
+      "tone": "handmat"
+     },
+     {
+      "text": "학기 초 스스로 주간 학습 플래너를 만들어",
+      "tone": "handmat"
+     },
+     {
+      "text": "오답 노트를 꾸준히 써 오며",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "어느 단계에서 막혔는지 먼저 묻고 그 단계부터 함께 풀었고",
+      "tone": "handmat"
+     },
+     {
+      "text": "틀린 원인을 노트에 적어 다시 풀어 보았고",
+      "tone": "handmat"
+     },
+     {
+      "text": "설명하다 막힌 부분은 교과 교사에게 다시 확인해 고쳐 적음",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "같은 질문이 반복되자 헷갈리는 개념을 칠판 한쪽에 정리해 두었고",
+      "tone": "handmat"
+     },
+     {
+      "text": "학기 말에는 친구가 짝에게 풀이를 설명할 만큼 자신감을 얻음",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "나눔이 자신의 배움을 깊게 하는 태도로 이어짐",
+      "tone": "handmat"
+     },
+     {
+      "text": "답보다 과정을 앞세우는 배움의 태도가 자리 잡음",
+      "tone": "handmat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "growth",
+   "name": "보완할 점·태도 변화",
+   "signals": [
+    "지각",
+    "준비물",
+    "마감",
+    "끊",
+    "인식",
+    "상담",
+    "개선",
+    "변화",
+    "습관",
+    "계기",
+    "2학기"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "학기 초에는 아침 걸음이 더뎠으나",
+      "tone": "kyoto"
+     },
+     {
+      "text": "과제를 마감 직전에 처리하던 습관이 있었으나",
+      "tone": "kyoto"
+     },
+     {
+      "text": "수업 중 말이 앞서는 때가 있었으나",
+      "tone": "kyoto"
+     }
+    ],
+    "2": [
+     {
+      "text": "2학기 상담에서 스스로 돌아보고 마감 사흘 전 초안 점검을 목표로 세움",
+      "tone": "handmat"
+     },
+     {
+      "text": "발언 전에 손을 들고 친구의 말이 끝날 때까지 기다리는 연습을 이어 감",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "이후 두 차례 과제에서 초안을 미리 보여 주며 피드백을 반영했고",
+      "tone": "handmat"
+     },
+     {
+      "text": "2학기 후반에는 끼어드는 횟수가 눈에 띄게 줄어듦",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "계획을 앞당기는 습관이 자리 잡는다면 한 뼘 더 자랄 결이 있음",
+      "tone": "kyoto"
+     },
+     {
+      "text": "스스로 세운 목표를 지켜 내는 모습이 단단해져 감",
+      "tone": "kyoto"
+     }
+    ]
+   }
+  },
+  {
+   "id": "service",
+   "name": "봉사·공동체 기여",
+   "signals": [
+    "봉사",
+    "도우미",
+    "멘토",
+    "도서관",
+    "안내",
+    "돌봄",
+    "후배",
+    "봉사활동"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "학교교육계획에 따른 도서관 봉사에서 1년 동안 점심시간 반납 도서 정리를 맡음",
+      "tone": "handmat"
+     },
+     {
+      "text": "또래 학습 도우미로 한 학기 동안 매주 점심시간에 함께 공부함",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "찢어지거나 표지가 떨어진 책을 따로 모아 수선하고",
+      "tone": "handmat"
+     },
+     {
+      "text": "생활 속 예시를 곁들인 연습지를 직접 만들어",
+      "tone": "handmat"
+     },
+     {
+      "text": "찾아오는 친구에게 먼저 다가가 안내했고",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "새 책에 추천 쪽지를 붙인 뒤 대출이 늘어남",
+      "tone": "handmat"
+     },
+     {
+      "text": "도움을 받던 친구가 학기 말에 짝에게 풀이를 설명할 만큼 자신감을 얻음",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "나눔의 태도가 꾸준히 이어짐",
+      "tone": "handmat"
+     },
+     {
+      "text": "곁을 내주는 마음이 학급의 신뢰로 이어짐",
+      "tone": "handmat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "career",
+   "name": "진로 관심·생활 태도 연계",
+   "signals": [
+    "진로",
+    "희망",
+    "분야",
+    "진로체험",
+    "독서",
+    "적성",
+    "학과",
+    "체험"
+   ],
+   "slots": {
+    "1": [
+     {
+      "text": "진로 관련 도서를 읽고 자신의 관심 분야를 구체화하며",
+      "tone": "handmat"
+     },
+     {
+      "text": "진로체험에서 알게 된 점을 적성과 연결해 정리했고",
+      "tone": "handmat"
+     }
+    ],
+    "2": [
+     {
+      "text": "체험에서 본 담당자의 업무를 적어 두고 관련 자료를 더 찾아 읽었고",
+      "tone": "handmat"
+     },
+     {
+      "text": "자신의 강점과 흥미가 겹치는 지점을 표로 정리함",
+      "tone": "handmat"
+     }
+    ],
+    "3": [
+     {
+      "text": "관심 분야를 향한 다음 걸음을 스스로 정하게 됨",
+      "tone": "handmat"
+     },
+     {
+      "text": "진로 선택의 기준이 한결 분명해짐",
+      "tone": "handmat"
+     }
+    ],
+    "4": [
+     {
+      "text": "자신의 앞날을 진지하게 고민하는 태도가 이어짐",
+      "tone": "kyoto"
+     },
+     {
+      "text": "관심을 행동으로 옮기는 결이 자리 잡음",
+      "tone": "kyoto"
+     }
+    ]
+   }
+  }
+ ],
+ "slotChips": {
+  "1": [
+   {
+    "text": "학급 회장으로서 매달 학급회의를 진행하며",
+    "tone": "handmat"
+   },
+   {
+    "text": "1년 동안 학급 분위기 담당을 맡아",
+    "tone": "handmat"
+   },
+   {
+    "text": "학기 초부터 학년 말까지 급식 질서 담당을 맡음",
+    "tone": "handmat"
+   },
+   {
+    "text": "점심시간마다 교실 창문을 열고 닫으며",
+    "tone": "handmat"
+   },
+   {
+    "text": "모둠 활동에서 의견이 갈릴 때면",
+    "tone": "handmat"
+   },
+   {
+    "text": "말수는 적은 편이나",
+    "tone": "handmat"
+   },
+   {
+    "text": "수업 중 발언은 드물지만",
+    "tone": "handmat"
+   },
+   {
+    "text": "새 학기 임원 선거에서 부회장을 맡아",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급 1인 1역으로 '환기 담당'을 자원해",
+    "tone": "handmat"
+   },
+   {
+    "text": "체육 시간마다 친구들의 준비 운동을 챙겨",
+    "tone": "handmat"
+   },
+   {
+    "text": "1년 내내 학급 회의를 이끌며",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학기 초부터 반의 분위기를 살피는 자리에 서서",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학급 자치 부서장으로서 회의 운영을 맡음",
+    "tone": "seryeon"
+   },
+   {
+    "text": "교실 뒷정리를 맡아 학기 말까지 이어 감",
+    "tone": "seryeon"
+   },
+   {
+    "text": "모둠 토의에서 좀처럼 말을 꺼내지 않던 편이나",
+    "tone": "seryeon"
+   },
+   {
+    "text": "앞에 나서기보다 뒤에서 돕는 데 편안함을 느끼는 학생으로",
+    "tone": "seryeon"
+   },
+   {
+    "text": "현장체험학습 모둠을 이끌며",
+    "tone": "seryeon"
+   },
+   {
+    "text": "스포츠클럽 활동에서 팀의 중심을 맡아",
+    "tone": "seryeon"
+   },
+   {
+    "text": "누가 시키지 않아도 먼저 손이 가는 자리를 맡아",
+    "tone": "kyoto"
+   },
+   {
+    "text": "한 해 동안 조용히 반의 살림을 맡아",
+    "tone": "kyoto"
+   },
+   {
+    "text": "학기 초의 어색함을 지나 제 자리를 찾아 간 편으로",
+    "tone": "kyoto"
+   },
+   {
+    "text": "친구들의 말을 끝까지 들어 주는 자리에서",
+    "tone": "kyoto"
+   },
+   {
+    "text": "아무도 맡지 않으려던 일을 조용히 자원해",
+    "tone": "kyoto"
+   },
+   {
+    "text": "처음에는 부담이 되던 역할을 맡아",
+    "tone": "kyoto"
+   }
+  ],
+  "2": [
+   {
+    "text": "매일 종례 후 재활용함을 비우고 종류별로 다시 나눔",
+    "tone": "handmat"
+   },
+   {
+    "text": "쉬는 시간마다 창문을 열어 교실 공기를 바꿈",
+    "tone": "handmat"
+   },
+   {
+    "text": "안건을 미리 칠판에 공지하고 발언이 적은 친구에게 먼저 의견을 물음",
+    "tone": "handmat"
+   },
+   {
+    "text": "구역별 소요 시간을 직접 재어 표로 만들었고",
+    "tone": "handmat"
+   },
+   {
+    "text": "품목별 안내 그림을 직접 그려 붙였고",
+    "tone": "handmat"
+   },
+   {
+    "text": "두 번 확인하는 절차를 스스로 붙였고",
+    "tone": "handmat"
+   },
+   {
+    "text": "친구가 어느 단계에서 막혔는지 먼저 묻고 함께 풀었으며",
+    "tone": "handmat"
+   },
+   {
+    "text": "한 달 동안 점심시간마다 곁에서 도왔고",
+    "tone": "handmat"
+   },
+   {
+    "text": "갈등이 생기면 양쪽 말을 따로 들어 서로에게 전해 주고",
+    "tone": "handmat"
+   },
+   {
+    "text": "매주 같은 요일에 계획표를 점검해 고쳐 나갔고",
+    "tone": "handmat"
+   },
+   {
+    "text": "틀린 원인을 노트에 적어 다시 풀어 봄",
+    "tone": "handmat"
+   },
+   {
+    "text": "설명을 대신해 주기보다 질문으로 실마리를 건넴",
+    "tone": "handmat"
+   },
+   {
+    "text": "기한을 정해 두고 매주 같은 요일에 되짚음",
+    "tone": "seryeon"
+   },
+   {
+    "text": "역할 분담표를 만들어 누가 무엇을 맡았는지 투명하게 정리함",
+    "tone": "seryeon"
+   },
+   {
+    "text": "논의가 길어지면 요지를 한 줄로 정리해 다시 나누었고",
+    "tone": "seryeon"
+   },
+   {
+    "text": "여럿이 쓰는 공간의 규칙을 학급회의에 올려 함께 정함",
+    "tone": "seryeon"
+   },
+   {
+    "text": "사소한 불편을 그냥 지나치지 않고 해결 절차를 만들어 붙임",
+    "tone": "seryeon"
+   },
+   {
+    "text": "친구의 처지를 먼저 살핀 뒤에 손을 내밀었고",
+    "tone": "seryeon"
+   },
+   {
+    "text": "자기 말로 다시 설명해 보는 시간을 스스로 가졌음",
+    "tone": "seryeon"
+   },
+   {
+    "text": "발표 자료의 오류를 끝까지 되짚어 고쳐 냄",
+    "tone": "seryeon"
+   },
+   {
+    "text": "눈에 밟히는 곳을 그때그때 손보아 정리함",
+    "tone": "kyoto"
+   },
+   {
+    "text": "한 번 정한 규칙은 스스로 먼저 지켜 보이며",
+    "tone": "kyoto"
+   },
+   {
+    "text": "친구가 말을 꺼낼 때까지 조용히 기다려 준 뒤에",
+    "tone": "kyoto"
+   },
+   {
+    "text": "서로의 의견이 부딪히면 잠시 숨을 고르고 다시 이야기를 꺼냈음",
+    "tone": "kyoto"
+   },
+   {
+    "text": "기록해 두는 습관으로 놓치기 쉬운 일을 챙겼고",
+    "tone": "kyoto"
+   },
+   {
+    "text": "작은 일도 의논하여 정하고 그 결과를 함께 나누었으며",
+    "tone": "kyoto"
+   },
+   {
+    "text": "어려운 친구의 속도를 기다려 주며 곁을 지켰고",
+    "tone": "kyoto"
+   }
+  ],
+  "3": [
+   {
+    "text": "이후 학급 전체의 분리배출 습관이 자리 잡음",
+    "tone": "handmat"
+   },
+   {
+    "text": "그 친구도 한 달 뒤 스스로 발표에 나서게 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급회의에서 나온 대안이 투표를 거쳐 전원 합의에 이름",
+    "tone": "handmat"
+   },
+   {
+    "text": "갈등이 눈에 띄게 줄어듦",
+    "tone": "handmat"
+   },
+   {
+    "text": "교실을 나설 때 창문을 먼저 살피는 친구들이 늘어남",
+    "tone": "handmat"
+   },
+   {
+    "text": "같은 질문이 오갈 때마다 함께 풀어 보는 분위기가 생김",
+    "tone": "handmat"
+   },
+   {
+    "text": "학기 말에는 모둠 정리 발표를 스스로 맡음",
+    "tone": "handmat"
+   },
+   {
+    "text": "반 전체가 그 방식을 따를 만큼 익숙해짐",
+    "tone": "handmat"
+   },
+   {
+    "text": "갈등이 생기면 감정보다 이유를 먼저 말하는 흐름이 잡힘",
+    "tone": "handmat"
+   },
+   {
+    "text": "아침 자습을 스스로 챙기게 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급 게시판이 한 해 동안 한 번도 비지 않음",
+    "tone": "handmat"
+   },
+   {
+    "text": "그 제안은 학급 규칙으로 정해져 학기 말까지 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "이후 같은 방식이 학급 전체에 자연스럽게 퍼져 나감",
+    "tone": "seryeon"
+   },
+   {
+    "text": "절차가 자리 잡으면서 반의 분위기가 한결 안정됨",
+    "tone": "seryeon"
+   },
+   {
+    "text": "준비부터 마무리까지 스스로 맡아 내는 태도로 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "다른 모둠에서도 같은 방식을 참고하기 시작함",
+    "tone": "seryeon"
+   },
+   {
+    "text": "처음의 어색함이 지나고 자연스러운 습관으로 굳어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "친구들의 요청이 오면 먼저 나서는 자리가 생겨남",
+    "tone": "seryeon"
+   },
+   {
+    "text": "그 뒤로 학급의 공기가 한결 부드러워짐",
+    "tone": "kyoto"
+   },
+   {
+    "text": "친구들 사이에 그 방식을 따르는 흐름이 잔잔히 번짐",
+    "tone": "kyoto"
+   },
+   {
+    "text": "한 달이 지나자 그 자리에 스스로 나서는 친구가 생김",
+    "tone": "kyoto"
+   },
+   {
+    "text": "돌아보면 그 자리에서 반의 방향이 조금 달라짐",
+    "tone": "kyoto"
+   },
+   {
+    "text": "그 모습을 지켜보던 친구들도 하나둘 손을 보태기 시작함",
+    "tone": "kyoto"
+   },
+   {
+    "text": "시간이 지나자 한 해 동안 이어진 한 가지 습관으로 남음",
+    "tone": "kyoto"
+   },
+   {
+    "text": "그 연결이 학급의 작은 전통으로 자리 잡아 감",
+    "tone": "kyoto"
+   }
+  ],
+  "4": [
+   {
+    "text": "급우들의 신망을 받음",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급의 귀감이 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "뒷마무리가 깔끔함",
+    "tone": "handmat"
+   },
+   {
+    "text": "자연스레 중심을 잡음",
+    "tone": "handmat"
+   },
+   {
+    "text": "묵묵히 제 몫을 해냄",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급 생활의 기준이 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급에 자리 잡음",
+    "tone": "handmat"
+   },
+   {
+    "text": "오래도록 기억에 남음",
+    "tone": "handmat"
+   },
+   {
+    "text": "주변의 신뢰를 얻음",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급 공기를 밝게 바꿈",
+    "tone": "handmat"
+   },
+   {
+    "text": "한 해의 든든한 버팀목이 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "친구들이 먼저 찾는 이름이 됨",
+    "tone": "handmat"
+   },
+   {
+    "text": "반의 작은 전통으로 남음",
+    "tone": "handmat"
+   },
+   {
+    "text": "곁을 지킴",
+    "tone": "handmat"
+   },
+   {
+    "text": "한결같이 이어 감",
+    "tone": "handmat"
+   },
+   {
+    "text": "앞장섬",
+    "tone": "handmat"
+   },
+   {
+    "text": "학급 운영의 기준으로 자리 잡음",
+    "tone": "seryeon"
+   },
+   {
+    "text": "신뢰의 바탕이 됨",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학급 공기에 보탬이 됨",
+    "tone": "seryeon"
+   },
+   {
+    "text": "한 해 동안 흔들림 없이 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "주변의 표정을 밝게 함",
+    "tone": "seryeon"
+   },
+   {
+    "text": "반 전체의 습관으로 굳어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "스스로의 결을 다져 감",
+    "tone": "seryeon"
+   },
+   {
+    "text": "오래 남을 자리로 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학급 생활의 버팀목이 됨",
+    "tone": "seryeon"
+   },
+   {
+    "text": "신망으로 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "한 결 단단해져 감",
+    "tone": "seryeon"
+   },
+   {
+    "text": "조용하지만 분명한 변화로 이어짐",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학급의 자산으로 남음",
+    "tone": "seryeon"
+   },
+   {
+    "text": "학급에 잔잔한 온기를 더함",
+    "tone": "kyoto"
+   },
+   {
+    "text": "오래도록 곁에 남을 이름이 됨",
+    "tone": "kyoto"
+   },
+   {
+    "text": "친구들의 뒤를 든든히 받침",
+    "tone": "kyoto"
+   },
+   {
+    "text": "다음 학기를 기대하게 하는 대목",
+    "tone": "kyoto"
+   },
+   {
+    "text": "조용히 주변으로 번져 감",
+    "tone": "kyoto"
+   },
+   {
+    "text": "곁에 있으면 마음이 놓이게 함",
+    "tone": "kyoto"
+   },
+   {
+    "text": "반의 작은 전통으로 남음",
+    "tone": "kyoto"
+   },
+   {
+    "text": "한 해의 가장 든든한 밑줄이 됨",
+    "tone": "kyoto"
+   },
+   {
+    "text": "오래 기억될 자리",
+    "tone": "kyoto"
+   },
+   {
+    "text": "마음이 한결 놓임",
+    "tone": "kyoto"
+   },
+   {
+    "text": "그림처럼 남는 장면",
+    "tone": "kyoto"
+   },
+   {
+    "text": "한 해를 지나며 더 깊어진 결",
+    "tone": "kyoto"
+   }
+  ]
+ },
+ "transitions": [
+  {
+   "id": "conflict",
+   "label": "갈등·중재·오해",
+   "triggers": [
+    "갈등",
+    "다툼",
+    "다투",
+    "중재",
+    "오해",
+    "의견 충돌",
+    "충돌",
+    "사과",
+    "양보",
+    "화해"
+   ],
+   "next": [
+    {
+     "text": "양쪽 말을 따로 들어 서로에게 전해 주어",
+     "tone": "handmat"
+    },
+    {
+     "text": "감정보다 이유를 먼저 말하도록 대화를 이끌고",
+     "tone": "handmat"
+    },
+    {
+     "text": "자리 순환 규칙을 학급회의에 제안했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "요약해 되물어 오해를 풀었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "갈등을 원만히 봉합함",
+     "tone": "handmat"
+    },
+    {
+     "text": "양쪽 말을 고루 들음",
+     "tone": "handmat"
+    },
+    {
+     "text": "처지를 헤아림",
+     "tone": "handmat"
+    },
+    {
+     "text": "어수선한 자리를 추스름",
+     "tone": "handmat"
+    },
+    {
+     "text": "감정에 휩쓸리지 않고 중심을 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "중간에서 다리 놓는 역할을 맡음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "cleaning",
+   "label": "청소·분리배출·환기·정리",
+   "triggers": [
+    "청소",
+    "분리배출",
+    "분리수거",
+    "재활용",
+    "환기",
+    "정리",
+    "정돈",
+    "뒷정리",
+    "게시판",
+    "칠판",
+    "화분"
+   ],
+   "next": [
+    {
+     "text": "매일 종례 후 재활용함을 비우고",
+     "tone": "handmat"
+    },
+    {
+     "text": "쉬는 시간마다 창문을 열어",
+     "tone": "handmat"
+    },
+    {
+     "text": "품목별 안내 그림을 직접 그려 붙였고",
+     "tone": "handmat"
+    },
+    {
+     "text": "두 번 확인하는 절차를 스스로 붙였고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "궂은일을 마다하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "빈틈없이 챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒷마무리가 깔끔함",
+     "tone": "handmat"
+    },
+    {
+     "text": "기복이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "손길이 닿지 않는 곳까지 살핌",
+     "tone": "handmat"
+    },
+    {
+     "text": "학급 생활의 기준이 됨",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "meal",
+   "label": "급식·배식",
+   "triggers": [
+    "급식",
+    "배식",
+    "우유",
+    "식판",
+    "줄 서",
+    "질서"
+   ],
+   "next": [
+    {
+     "text": "배식표를 만들어 두 번 확인했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "줄을 서는 순서를 안내했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "남은 음식을 정리하는 절차를 덧붙였고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "제때 챙겨 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "매사 야무짐",
+     "tone": "handmat"
+    },
+    {
+     "text": "일머리가 좋음",
+     "tone": "handmat"
+    },
+    {
+     "text": "손이 야무짐",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "council",
+   "label": "학급회의·임원·투표",
+   "triggers": [
+    "회의",
+    "임원",
+    "회장",
+    "부회장",
+    "안건",
+    "투표",
+    "자치",
+    "부서",
+    "캠페인",
+    "건의"
+   ],
+   "next": [
+    {
+     "text": "안건을 미리 칠판에 공지하고",
+     "tone": "handmat"
+    },
+    {
+     "text": "구역별 소요 시간을 직접 재어 표로 만들었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "발언이 적은 친구에게 먼저 의견을 물었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "투표를 거쳐 학급 전원의 합의를 이끌었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "중심을 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "흩어진 의견을 모아 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "공정한 절차로 합의를 이끎",
+     "tone": "handmat"
+    },
+    {
+     "text": "독단으로 흐르지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "작은 일도 의논하여 정함",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "transfer",
+   "label": "전학·전입·새 친구",
+   "triggers": [
+    "전학",
+    "전입",
+    "새 친구",
+    "어색",
+    "낯설"
+   ],
+   "next": [
+    {
+     "text": "일주일 동안 이동 수업 교실을 함께 오가고",
+     "tone": "handmat"
+    },
+    {
+     "text": "점심시간마다 곁에서 말을 건넸고",
+     "tone": "handmat"
+    },
+    {
+     "text": "모둠 활동에서 먼저 역할을 나누어 주었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "어색함을 먼저 깨고 다가감",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "말벗이 되어 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "누구에게나 같은 온도로 대하는 사람",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "care_friend",
+   "label": "병결·돌봄·도움",
+   "triggers": [
+    "병결",
+    "아프",
+    "아픈",
+    "부축",
+    "돌봄",
+    "도움이 필요",
+    "다친",
+    "부상"
+   ],
+   "next": [
+    {
+     "text": "병결로 빠진 수업 내용을 정리해 전해 주었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "도움이 필요한 친구의 속도를 기다려 주었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "대신 해 주기보다 스스로 할 때까지 기다렸고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "처지를 헤아림",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 내줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "불편한 기색 없이 응함",
+     "tone": "handmat"
+    },
+    {
+     "text": "재촉하지 않고 지켜봄",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "group",
+   "label": "모둠·토의·발표",
+   "triggers": [
+    "모둠",
+    "토의",
+    "발표",
+    "의견",
+    "조별",
+    "역할 분담"
+   ],
+   "next": [
+    {
+     "text": "먼저 자신의 생각을 한 줄로 정리해 말했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "친구의 발언이 끝난 뒤에 의견을 보탰고",
+     "tone": "handmat"
+    },
+    {
+     "text": "발표 자료를 직접 정리해 나누었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "양쪽 말을 고루 들음",
+     "tone": "handmat"
+    },
+    {
+     "text": "요지를 정확히 건져 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "발을 맞춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "말을 가려 씀",
+     "tone": "handmat"
+    },
+    {
+     "text": "상대의 말을 요약해 되물어 정확히 들음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "study",
+   "label": "질문·오답·노트·탐구",
+   "triggers": [
+    "질문",
+    "오답",
+    "노트",
+    "플래너",
+    "실험",
+    "탐구",
+    "설명",
+    "공부",
+    "시험",
+    "정리 노트"
+   ],
+   "next": [
+    {
+     "text": "어느 단계에서 막혔는지 먼저 묻고 함께 풀었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "틀린 원인을 노트에 적어 다시 풀어 보았고",
+     "tone": "handmat"
+    },
+    {
+     "text": "주간 학습 플래너를 만들어 매주 점검했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "설명하다 막히면 교과 교사에게 확인해 고쳐 적었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "맥을 잘 짚음",
+     "tone": "handmat"
+    },
+    {
+     "text": "의문을 그냥 두지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "실마리를 차분히 찾음",
+     "tone": "handmat"
+    },
+    {
+     "text": "자기 말로 소화하여 표현함",
+     "tone": "handmat"
+    },
+    {
+     "text": "근거를 들추어 검증함",
+     "tone": "handmat"
+    },
+    {
+     "text": "겉핥기로 끝내지 않음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "label": "봉사·도우미·멘토",
+   "triggers": [
+    "봉사",
+    "도우미",
+    "멘토",
+    "도서관",
+    "안내",
+    "후배",
+    "돌봄"
+   ],
+   "next": [
+    {
+     "text": "점심시간마다 반납 도서를 정리하고",
+     "tone": "handmat"
+    },
+    {
+     "text": "또래 학습 도우미로 매주 함께 공부했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "찾아오는 친구에게 먼저 다가가 안내했고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "묵묵히 제 몫을 다함",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은 역할도 웃으며 받음",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같이 자리를 지킴",
+     "tone": "handmat"
+    },
+    {
+     "text": "곁을 내줌",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "pe",
+   "label": "체육·운동·경기·팀",
+   "triggers": [
+    "체육",
+    "운동",
+    "배드민턴",
+    "줄넘기",
+    "축구",
+    "농구",
+    "티볼",
+    "경기",
+    "팀",
+    "스포츠",
+    "피구",
+    "농구공",
+    "리프팅"
+   ],
+   "next": [
+    {
+     "text": "기본 동작부터 다시 다듬었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "승패와 상관없이 끝까지 경기에 임했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "동료의 빈자리를 채우며 뛰었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "벤치에서도 소리를 아끼지 않았고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "평정심을 잃지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "쉽게 물러서지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "규칙을 존중함",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은 수비도 마다하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "승패에 일희일비하지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "막판 집중력이 살아 있음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "quiet",
+   "label": "조용함·말수 적음",
+   "triggers": [
+    "조용",
+    "말수",
+    "내성",
+    "발표를 꺼",
+    "뒤에서",
+    "조용히"
+   ],
+   "next": [
+    {
+     "text": "활동지와 성찰 일지에 자기 생각을 깊이 적어 냈고",
+     "tone": "kyoto"
+    },
+    {
+     "text": "아무도 맡지 않으려던 게시판 관리를 조용히 자원해",
+     "tone": "kyoto"
+    },
+    {
+     "text": "메모를 정리해 두었다가 발표 때 꺼내 들었고",
+     "tone": "kyoto"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "속이 깊음",
+     "tone": "kyoto"
+    },
+    {
+     "text": "과묵하되 속이 참함",
+     "tone": "kyoto"
+    },
+    {
+     "text": "조용하지만 분명한 변화",
+     "tone": "kyoto"
+    },
+    {
+     "text": "말보다 행동으로 보여 줌",
+     "tone": "kyoto"
+    },
+    {
+     "text": "묵묵히 자리를 지킴",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "habit",
+   "label": "지각·준비물·아침·습관",
+   "triggers": [
+    "지각",
+    "준비물",
+    "아침",
+    "자습",
+    "습관",
+    "생활 리듬"
+   ],
+   "next": [
+    {
+     "text": "아침 일찍 일어나는 목표를 세워 스스로 실천했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "전날 밤 준비물 목록을 만들어 챙겼고",
+     "tone": "handmat"
+    },
+    {
+     "text": "자습 시간을 정해 매일 같은 시간에 앉았고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "기복이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같이 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "기한을 어기지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "제때 챙겨 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "차분함이 자리 잡음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "speech",
+   "label": "말 끊기·감정·양보",
+   "triggers": [
+    "말을 끊",
+    "끼어들",
+    "감정",
+    "화를",
+    "다가가",
+    "손을 들"
+   ],
+   "next": [
+    {
+     "text": "발언 전에 손을 들고 친구의 말이 끝날 때까지 기다렸고",
+     "tone": "handmat"
+    },
+    {
+     "text": "감정이 올라올 때면 잠시 숨을 고르고",
+     "tone": "handmat"
+    },
+    {
+     "text": "먼저 사과하고 양보하는 쪽을 택했고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "말을 가려 씀",
+     "tone": "handmat"
+    },
+    {
+     "text": "차분함이 자리 잡음",
+     "tone": "handmat"
+    },
+    {
+     "text": "너그러운 품성",
+     "tone": "handmat"
+    },
+    {
+     "text": "생각을 유연하게 바꿈",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 뼘 더 자람",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "deadline",
+   "label": "마감·계획·몰아치기",
+   "triggers": [
+    "마감",
+    "계획",
+    "몰아",
+    "일정",
+    "숙제",
+    "과제"
+   ],
+   "next": [
+    {
+     "text": "마감 사흘 전에 초안을 점검하는 목표를 세우고",
+     "tone": "handmat"
+    },
+    {
+     "text": "할 일을 목록으로 정리해 하나씩 지워 나갔고",
+     "tone": "handmat"
+    },
+    {
+     "text": "계획표를 매주 점검해 고쳐 나갔고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "맡은 일의 끝을 정확히 맺음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "절차를 하나하나 지켜 빈틈이 없음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기한을 어기지 않음",
+     "tone": "seryeon"
+    },
+    {
+     "text": "스스로 기준을 세워 점검함",
+     "tone": "seryeon"
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "label": "진로·적성·독서·체험",
+   "triggers": [
+    "진로",
+    "꿈",
+    "희망",
+    "분야",
+    "적성",
+    "체험",
+    "독서",
+    "학과",
+    "직업"
+   ],
+   "next": [
+    {
+     "text": "진로 관련 도서를 읽고 자신의 관심 분야를 구체화했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "진로체험에서 알게 된 점을 적성과 연결해 정리했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "관심 분야의 자료를 찾아 꾸준히 읽었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "한 발 더 들어감",
+     "tone": "handmat"
+    },
+    {
+     "text": "의문을 그냥 두지 않음",
+     "tone": "handmat"
+    },
+    {
+     "text": "자기 말로 소화하여 표현함",
+     "tone": "handmat"
+    },
+    {
+     "text": "자신의 앞날을 진지하게 고민함",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "fieldtrip",
+   "label": "현장체험·행사·축제",
+   "triggers": [
+    "현장체험",
+    "견학",
+    "행사",
+    "축제",
+    "체육대회",
+    "체험학습",
+    "수학여행"
+   ],
+   "next": [
+    {
+     "text": "모둠의 동선과 역할을 미리 정리해 나누었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "행사 뒤 느낀 점을 모둠원과 나누었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "현장에서 본 것을 기록해 반 친구들과 나누었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "알아서 손을 보탬",
+     "tone": "handmat"
+    },
+    {
+     "text": "한 발 먼저 움직임",
+     "tone": "handmat"
+    },
+    {
+     "text": "흩어진 의견을 모아 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "뒷마무리가 깔끔함",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "campaign",
+   "label": "예방교육·안전·실천",
+   "triggers": [
+    "예방",
+    "안전",
+    "흡연",
+    "약물",
+    "디지털",
+    "중독",
+    "인권",
+    "캠페인",
+    "소방"
+   ],
+   "next": [
+    {
+     "text": "교육에서 알게 된 점을 실천 항목으로 정리해 게시했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "친구들에게 핵심 내용을 짧게 전했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "예방 수칙을 학급회의에 올려 함께 정했고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "겉치레가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "말보다 행동으로 보여 줌",
+     "tone": "handmat"
+    },
+    {
+     "text": "주변의 표정을 밝게 함",
+     "tone": "handmat"
+    },
+    {
+     "text": "작은 실천을 오래 이어 감",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "label": "게시판·기록·일지·글",
+   "triggers": [
+    "게시판",
+    "기록",
+    "일지",
+    "성찰",
+    "글",
+    "알리미",
+    "소감문"
+   ],
+   "next": [
+    {
+     "text": "월별 게시물을 빠짐없이 교체했고",
+     "tone": "handmat"
+    },
+    {
+     "text": "활동 사진과 글을 정리해 붙였고",
+     "tone": "handmat"
+    },
+    {
+     "text": "성찰 일지에 한 달을 돌아보는 글을 적었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "정리가 정갈함",
+     "tone": "handmat"
+    },
+    {
+     "text": "자기 말로 소화하여 표현함",
+     "tone": "handmat"
+    },
+    {
+     "text": "군더더기가 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "오래도록 기억에 남음",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "label": "동아리·스포츠클럽·팀 활동",
+   "triggers": [
+    "동아리",
+    "스포츠클럽",
+    "팀",
+    "연습",
+    "발표회",
+    "활동 계획"
+   ],
+   "next": [
+    {
+     "text": "역할을 정해 매주 같은 요일에 모였고",
+     "tone": "handmat"
+    },
+    {
+     "text": "동아리 활동 계획을 함께 세워 나누었고",
+     "tone": "handmat"
+    },
+    {
+     "text": "연습한 결과를 발표회에서 보여 주었고",
+     "tone": "handmat"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "어울림이 자연스러움",
+     "tone": "handmat"
+    },
+    {
+     "text": "앞서기보다 발을 맞춤",
+     "tone": "handmat"
+    },
+    {
+     "text": "궂은 역할도 웃으며 받음",
+     "tone": "handmat"
+    },
+    {
+     "text": "꾸준히 자리를 지킴",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "reflection",
+   "label": "소감·다짐 → 행동 전환",
+   "triggers": [
+    "느꼈",
+    "깨달",
+    "다짐",
+    "알게",
+    "중요하다",
+    "생각했",
+    "소감",
+    "성장"
+   ],
+   "next": [
+    {
+     "text": "느낀 점을 행동으로 옮겨",
+     "tone": "kyoto"
+    },
+    {
+     "text": "알게 된 점을 실천으로 이어 가고",
+     "tone": "kyoto"
+    },
+    {
+     "text": "그 다짐을 매일의 자리에서 지켜 내며",
+     "tone": "kyoto"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "배움을 행동으로 잇는 사람",
+     "tone": "kyoto"
+    },
+    {
+     "text": "생각을 유연하게 바꿈",
+     "tone": "kyoto"
+    },
+    {
+     "text": "스스로 돌아보며 한 걸음 나아감",
+     "tone": "kyoto"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "label": "기간·반복 표현",
+   "triggers": [
+    "매일",
+    "매주",
+    "1년",
+    "학기",
+    "동안",
+    "매번",
+    "언제나"
+   ],
+   "next": [
+    {
+     "text": "같은 요일에 빠짐없이 이어 갔고",
+     "tone": "seryeon"
+    },
+    {
+     "text": "학기 말까지 한 번도 거르지 않았고",
+     "tone": "seryeon"
+    },
+    {
+     "text": "매번 같은 방식으로 해냈고",
+     "tone": "seryeon"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "기복이 없음",
+     "tone": "handmat"
+    },
+    {
+     "text": "한결같이 해냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "오랜 시간이 지나도 처음 마음 그대로 자리를 지킴",
+     "tone": "handmat"
+    }
+   ]
+  },
+  {
+   "id": "number",
+   "label": "수치·횟수 근거",
+   "triggers": [
+    "번",
+    "회",
+    "분",
+    "개",
+    "명",
+    "권",
+    "쪽"
+   ],
+   "next": [
+    {
+     "text": "그 결과를 표에 정리해 남겼고",
+     "tone": "seryeon"
+    },
+    {
+     "text": "기록을 다시 점검해 고쳐 나갔고",
+     "tone": "seryeon"
+    },
+    {
+     "text": "다음에는 더 나은 방법을 찾아 적용했고",
+     "tone": "seryeon"
+    }
+   ],
+   "vocab": [
+    {
+     "text": "빈틈없이 챙김",
+     "tone": "handmat"
+    },
+    {
+     "text": "제때 챙겨 냄",
+     "tone": "handmat"
+    },
+    {
+     "text": "기한을 어기지 않음",
+     "tone": "handmat"
+    }
+   ]
+  }
+ ],
+ "kyotoPatterns": [
+  {
+   "pattern": "~하는 편이나 ~로 이어짐",
+   "note": "부드러운 성향 표현 뒤 장점으로 연결",
+   "example": "말수는 적은 편이나 맡은 일은 한결같이 해냄"
+  },
+  {
+   "pattern": "~한 결이 고스란히 드러남",
+   "note": "직접 칭찬 대신 결을 말함",
+   "example": "끝까지 해내는 결이 고스란히 드러남"
+  },
+  {
+   "pattern": "~이 한결 단단해져 감",
+   "note": "완성 대신 진행형으로",
+   "example": "한 학기를 지나며 마음이 한결 단단해져 감"
+  },
+  {
+   "pattern": "~에 힘을 보탬",
+   "note": "과시 없이 기여 표현",
+   "example": "반 분위기를 밝히는 데 힘을 보탬"
+  },
+  {
+   "pattern": "~이 잔잔히 번짐",
+   "note": "영향을 부드럽게",
+   "example": "그 방식이 친구들 사이에 잔잔히 번짐"
+  },
+  {
+   "pattern": "~을 눈에 밟히는 곳부터 손봄",
+   "note": "행동을 은근하게",
+   "example": "눈에 밟히는 곳부터 손보아 정리함"
+  },
+  {
+   "pattern": "~이 오래도록 곁에 남음",
+   "note": "기억·여운 표현",
+   "example": "친구를 챙기던 태도가 오래도록 곁에 남음"
+  },
+  {
+   "pattern": "~하는 데 헛됨이 없음",
+   "note": "손맛 연결",
+   "example": "매주 점검한 보람이 있어 헛됨이 없음"
+  },
+  {
+   "pattern": "~하는 자세가 몸에 배어 있음",
+   "note": "습관화 표현",
+   "example": "친구의 말을 끝까지 듣는 자세가 몸에 배어 있음"
+  },
+  {
+   "pattern": "~할 때 가장 먼저 찾게 되는 사람",
+   "note": "신뢰를 에둘러",
+   "example": "어려운 이야기를 꺼낼 때 가장 먼저 찾게 되는 사람"
+  },
+  {
+   "pattern": "~하는 마음이 옆자리로 이어짐",
+   "note": "파급을 부드럽게",
+   "example": "챙기는 마음이 옆자리로 이어짐"
+  },
+  {
+   "pattern": "~하는 데 마음을 씀",
+   "note": "가치 표현",
+   "example": "일의 크고 작음보다 맡은 바를 다하는 데 마음을 씀"
+  },
+  {
+   "pattern": "~을 마다하지 않는 사람",
+   "note": "태도 표현",
+   "example": "궂은일을 마다하지 않는 사람"
+  },
+  {
+   "pattern": "~이 기대하게 하는 대목",
+   "note": "전망을 담담히",
+   "example": "다음 학기를 기대하게 하는 대목"
+  },
+  {
+   "pattern": "~하는 데 거침이 없음",
+   "note": "자신감을 은근하게",
+   "example": "사람을 대하는 데 거침이 없음"
+  },
+  {
+   "pattern": "~으로 이어져 반의 온기가 됨",
+   "note": "마무리 연결",
+   "example": "작은 배려가 이어져 반의 온기가 됨"
+  }
+ ],
+ "nextCues": [
+  {
+   "text": "그 뒤",
+   "tone": "handmat"
+  },
+  {
+   "text": "이후",
+   "tone": "seryeon"
+  },
+  {
+   "text": "학기 말에는",
+   "tone": "handmat"
+  },
+  {
+   "text": "한 달 뒤에는",
+   "tone": "kyoto"
+  },
+  {
+   "text": "같은 방식이 통하자",
+   "tone": "handmat"
+  },
+  {
+   "text": "그 결과",
+   "tone": "seryeon"
+  },
+  {
+   "text": "돌아보면",
+   "tone": "kyoto"
+  },
+  {
+   "text": "한편",
+   "tone": "seryeon"
+  },
+  {
+   "text": "덕분에",
+   "tone": "kyoto"
+  },
+  {
+   "text": "그 연결로",
+   "tone": "kyoto"
+  }
+ ],
+ "frames": {
+  "haengbal": {
+   "name": "행발 3문장 공식 (900B)",
+   "s1": "① 도입 — 역할·상황 + 운영 방식 (60~70자)",
+   "s2": "② 장면 — 기간·반복 + 절차·도구·수치 + 결과 (60~75자)",
+   "s3": "③ 맺음 — 성품·태도 + 변화·기여·기대 (25~40자)",
+   "note": "3문장 78% · 마지막 문장은 25~40자 · 평가는 끝에 한 번만"
+  },
+  "changing": {
+   "name": "창체(자율·진로·동아리) 1,500B",
+   "s1": "① 활동 동기·역할 — 무엇을 왜 맡았는지",
+   "s2": "② 과정·절차 — 기간·방법·도구·수치",
+   "s3": "③ 변화·배움 — 알게 된 점·달라진 행동",
+   "s4": "④ 맺음 — 성장·가치·이어 갈 태도",
+   "note": "사실 → 과정 → 변화 → 평가 흐름 · 사실 근거 없는 미화 금지"
+  },
+  "practical": {
+   "name": "교과세특(실기) — 실제 수행 기록",
+   "s1": "① 도입 — 종목·활동과 학생의 자리",
+   "s2": "② 수행 — 실제 기록·횟수·동작·전략",
+   "s3": "③ 맺음 — 역량 1~2개 + 구체적 근거",
+   "note": "실제 기록만 근거 · 논술 규칙(익히다→제시하고 등) 적용 금지"
+  },
+  "essay": {
+   "name": "교과세특(논술) — 답안 서술 규칙",
+   "s1": "① 수업 맥락 먼저 — '응급처치 수업에서' 등",
+   "s2": "② 답안 내용 — 제시함·서술함·정리함·설명함",
+   "s3": "③ 평가 — 이해가 깊음·중요성을 서술함 (35~100자 1문장 권장)",
+   "note": "수행·습관·성취 단정 금지 · 익히다→제시하고/서술하고 · 소재 1인 1개"
+  }
+ },
+ "slotCues": {
+  "sentenceSplit": "[.!?。]",
+  "introKeywords": [
+   "으로서",
+   "동안",
+   "부터",
+   "학기 초",
+   "처음",
+   "맡아",
+   "자원해",
+   "편이나",
+   "학생으로"
+  ],
+  "actionKeywords": [
+   "매일",
+   "매주",
+   "직접",
+   "만들어",
+   "제안",
+   "정리",
+   "기록",
+   "확인",
+   "연습",
+   "절차",
+   "때마다",
+   "쓰며",
+   "하며",
+   "했고"
+  ],
+  "changeKeywords": [
+   "이후",
+   "그 뒤",
+   "덕분",
+   "늘어",
+   "줄어",
+   "자리 잡",
+   "굳어",
+   "달라",
+   "나서게",
+   "얻게",
+   "생김",
+   "생겨",
+   "이어짐",
+   "되었"
+  ],
+  "closingKeywords": [
+   "귀감",
+   "신망",
+   "버팀목",
+   "전통",
+   "기준이 됨",
+   "이어짐",
+   "남음",
+   "자리 잡음",
+   "자람",
+   "단단해"
+  ]
+ }
+}
