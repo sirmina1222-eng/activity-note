@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#1f6f5c">
 <meta name="application-name" content="학급설문">
 <meta name="apple-mobile-web-app-title" content="학급설문">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>학급설문</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231f6f5c'/><text x='50' y='68' font-size='56' text-anchor='middle'>📝</text></svg>">
 <style>
@@ -349,6 +351,33 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .spinner.dark{border-color:rgba(31,111,92,.2);border-top-color:var(--brand)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-box{text-align:center;padding:36px 10px;color:var(--muted);font-size:13.5px}
+/* 임시 저장 안내 */
+.draft-note{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--blue-soft);border:1px solid #bcd6f2;color:#1c4d85;border-radius:12px;padding:8px 11px;font-size:12.8px;font-weight:700;margin-bottom:10px;line-height:1.45}
+.draft-note .btn.sm{padding:4px 9px;font-size:12px}
+.card-draft-chip{font-size:11.5px;font-weight:800;color:#1c4d85;background:var(--blue-soft);border-radius:999px;padding:1px 7px;margin-left:2px}
+
+/* 생기부 복사 미리보기 (NEIS 바이트·주의 배지) */
+.neis-box{flex-basis:100%;margin-top:2px;margin-bottom:4px;background:#f6faf8;border:1px solid #dcebe4;border-radius:12px;padding:8px 10px}
+.neis-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.neis-count{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--green-soft);color:var(--green);white-space:nowrap}
+.neis-count.near{background:var(--orange-soft);color:#8a4500}
+.neis-count.over{background:var(--red-soft);color:var(--red)}
+.neis-limit{font-size:11.5px;color:var(--muted);font-weight:600}
+.neis-issue{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;background:var(--red-soft);color:var(--red);border:1px solid var(--red-line);line-height:1.4}
+.neis-issue.warn{background:var(--orange-soft);color:#8a4500;border-color:var(--orange-line)}
+.neis-ok{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;background:var(--green-soft);color:var(--green);line-height:1.4}
+.neis-prev{margin-top:6px}
+.neis-prev summary{font-size:12px;font-weight:700;color:var(--brand-ink);cursor:pointer;padding:3px 0}
+.neis-text{margin-top:5px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.2px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font-weight:500}
+.neis-text mark{background:#ffe7a8;color:#7a4300;border-radius:4px;padding:0 1px}
+.neis-note{margin-top:5px;font-size:11px;color:var(--muted);line-height:1.45}
+
+/* 터치 화면·작은 화면: 작은 버튼도 손가락으로 누르기 쉽게 */
+@media (pointer:coarse), (max-width:640px){
+  .btn.sm{min-height:42px;padding:8px 12px;font-size:13px}
+  .back{padding:10px 4px}
+  .draft-note .btn.sm{min-height:36px;padding:6px 10px}
+}
 @media (max-width:420px){
   .wrap{padding-left:11px;padding-right:11px}
   .stat .n{font-size:19px}
@@ -669,9 +698,10 @@ var QRCodeMini = (function () {
     sView: 'login',
     sData: { activities: [], submissions: [], notice: '', noticeUpdatedAt: '' },
     sLoading: false,
-    sLogin: { step: 1, studentId: '', name: '', pinRegistered: false, err: '' },
+    sLogin: { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true },
     sCurrentId: null,
     sDraft: { answers: [], bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null },
+    sDraftRestored: false,
     sImageCache: {},
     // 교사
     teacherToken: null,
@@ -681,7 +711,7 @@ var QRCodeMini = (function () {
     tLoginErr: '',
     tPinChangeErr: '',
     tTab: 'submissions',
-    tData: { roster: [], activities: [], submissions: [] },
+    tData: { roster: [], activities: [], submissions: [], settings: { allowNewStudentPin: true } },
     tLoading: false,
     tActivityId: null,
     tFilters: { status: 'all', review: 'all' },
@@ -1452,6 +1482,7 @@ var QRCodeMini = (function () {
     var qs = (currentStudentActivity() || {}).questions || [];
     if (!APP.sDraft.answers) APP.sDraft.answers = [];
     APP.sDraft.answers[i] = { q: qs[i], a: bpAnswerText(ensureBpState(i)) };
+    scheduleDraftSave();
   }
   // 서버는 빈 답변을 빼고 저장하므로, 저장된 답변을 질문 문장으로 원래 문항 위치에 다시 맞춘다.
   function alignAnswers(qs, list) {
@@ -1519,6 +1550,7 @@ var QRCodeMini = (function () {
   function bpToggleTab(i, gi) {
     if (bpDisabled()) return;
     var st = ensureBpState(i); st.tab = (st.tab === gi ? null : gi); bpRefresh(i);
+    scheduleDraftSave();
   }
   function bpToggleChip(i, key) {
     if (bpDisabled()) return;
@@ -1542,6 +1574,7 @@ var QRCodeMini = (function () {
     var st = ensureBpState(i);
     st.customOpen = !st.customOpen;
     bpRefresh(i);
+    scheduleDraftSave();
     if (st.customOpen) { var inp = document.querySelector('input[data-bp-custom="' + i + '"]'); if (inp) inp.focus(); }
   }
   function bpInputOther(i, val) {
@@ -1553,6 +1586,7 @@ var QRCodeMini = (function () {
       var pick = document.querySelector('#bpCard' + i + ' [data-bp-pick="custom"] > span');
       if (pick) pick.textContent = val.trim();
     }
+    scheduleDraftSave();
   }
   function bpAddOther(i) {
     if (bpDisabled()) return;
@@ -1614,7 +1648,8 @@ var QRCodeMini = (function () {
   }
 
   /* ============ API 호출 (실서버 fetch + JSONP 보조 / 데모) ============ */
-  var JSONP_ACTIONS = ['ping', 'studentCheck', 'studentAuth', 'studentGetData', 'studentGetImage', 'teacherAuth', 'teacherAuthStatus', 'teacherGetAll', 'getImageData'];
+  // JSONP 폴백은 인증·토큰이 없는 비민감 조회 3종만 허용 (PIN·토큰이 GET URL에 남지 않도록)
+  var JSONP_ACTIONS = ['ping', 'studentCheck', 'teacherAuthStatus'];
 
   function apiCall(action, params) {
     if (!APP.apiUrl) return Promise.resolve(Demo.handle(action, params || {}));
@@ -1714,6 +1749,200 @@ var QRCodeMini = (function () {
   function saveTeacherSession() { try { sessionStorage.setItem(SS_TEACHER, JSON.stringify({ token: APP.teacherToken })); } catch (e) {} }
   function clearTeacherSession() { try { sessionStorage.removeItem(SS_TEACHER); } catch (e) {} }
   function saveApiUrl(url) { try { if (url) localStorage.setItem(LS_API, url); else localStorage.removeItem(LS_API); } catch (e) {} }
+
+  /* ============================ 학생 답변 초안 자동 저장 (localStorage) ============================ */
+  var LS_DRAFT_PREFIX = 'activityNote.draft.';
+  var draftTimer = null;
+  function draftKeyFor(activityId) {
+    var s = APP.studentSession || {};
+    var aid = activityId || APP.sCurrentId;
+    if (!s.studentId || !aid) return '';
+    return LS_DRAFT_PREFIX + s.studentId + '.' + aid;
+  }
+  function readDraft(activityId) {
+    var k = draftKeyFor(activityId);
+    if (!k) return null;
+    try {
+      var raw = localStorage.getItem(k);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.answers)) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+  function hasDraft(activityId) { return !!readDraft(activityId); }
+  function clearDraft(activityId) {
+    var k = draftKeyFor(activityId);
+    if (!k) return;
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+  function draftHasContent(answers, bp, imageBase64) {
+    if (imageBase64) return true;
+    for (var i = 0; i < (answers || []).length; i++) {
+      if (answers[i] && String(answers[i].a || '').trim()) return true;
+    }
+    var keys = Object.keys(bp || {});
+    for (var j = 0; j < keys.length; j++) {
+      var st = bp[keys[j]] || {};
+      if ((st.sel && st.sel.length) || String(st.custom || '').trim()) return true;
+    }
+    return false;
+  }
+  function buildDraftObject() {
+    var answers = collectStudentAnswers();
+    var d = APP.sDraft || {};
+    return {
+      v: 1, savedAt: Date.now(),
+      answers: answers.map(function (x) { return { q: x.q || '', a: String(x.a || '') }; }),
+      bp: d.bp || {},
+      imageBase64: d.imageBase64 || null,
+      imageMime: d.imageMime || 'image/jpeg',
+      preview: d.preview || null,
+      removedImage: !!d.removedImage
+    };
+  }
+  function saveDraftNow() {
+    if (APP.role !== 'student' || !APP.studentSession || APP.sView !== 'activity' || !APP.sCurrentId) return false;
+    var k = draftKeyFor();
+    if (!k) return false;
+    var obj = buildDraftObject();
+    try {
+      localStorage.setItem(k, JSON.stringify(obj));
+      return true;
+    } catch (e) {
+      // 저장 공간 부족 시 사진만 빼고 다시 저장
+      try {
+        obj.imageBase64 = null; obj.preview = null;
+        localStorage.setItem(k, JSON.stringify(obj));
+        return true;
+      } catch (e2) { return false; }
+    }
+  }
+  function scheduleDraftSave() {
+    if (APP.role !== 'student' || !APP.studentSession || APP.sView !== 'activity' || !APP.sCurrentId) return;
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () { draftTimer = null; saveDraftNow(); }, 350);
+  }
+  function flushDraftSave() {
+    if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
+    saveDraftNow();
+  }
+  function applyDraftToState(dr, qs, baseAnswers) {
+    if (!dr) return false;
+    var dAns = alignAnswers(qs, dr.answers || []);
+    if (!draftHasContent(dAns, dr.bp, dr.imageBase64)) return false;
+    var merged = [];
+    for (var i = 0; i < Math.max(baseAnswers.length, dAns.length); i++) {
+      var b = baseAnswers[i] || { q: (qs[i] || ''), a: '' };
+      var dd = dAns[i];
+      merged[i] = (dd && String(dd.a || '').trim()) ? dd : b;
+    }
+    APP.sDraft.answers = merged;
+    APP.sDraft.bp = {};
+    var bpIn = dr.bp || {};
+    Object.keys(bpIn).forEach(function (k) {
+      var st = bpIn[k] || {};
+      APP.sDraft.bp[k] = {
+        tab: (st.tab === 0 || st.tab) ? st.tab : null,
+        sel: Array.isArray(st.sel) ? st.sel.slice() : [],
+        custom: String(st.custom || ''),
+        customOpen: !!st.customOpen
+      };
+    });
+    if (dr.imageBase64 && dr.preview) {
+      APP.sDraft.imageBase64 = dr.imageBase64;
+      APP.sDraft.preview = dr.preview;
+      APP.sDraft.imageMime = dr.imageMime || 'image/jpeg';
+    }
+    APP.sDraft.removedImage = !!dr.removedImage;
+    return true;
+  }
+
+  /* ============================ 생기부 복사 미리보기 (NEIS 바이트·주의 항목) ============================ */
+  // NEIS 바이트: 비ASCII 1자=3B, ASCII(영문·숫자·공백·줄바꿈·문장부호)=1B. CRLF는 LF로 정규화.
+  function neisBytes(text) {
+    var s = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    var n = 0;
+    for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) < 128 ? 1 : 3;
+    return n;
+  }
+  // 2026학년도 기재요령: 행발 300자(900B), 자율·진로·동아리 각 500자(1,500B)
+  function neisLimitForArea(area) { return area === '행발' ? 900 : 1500; }
+  function neisLimitLabel(area) { return area === '행발' ? '행발 300자 · 900B' : ((area || '자율') + ' 500자 · 1,500B'); }
+  var NEIS_BANNED_GLOBAL = /이해함|이해하는|이해하며|이해하고|깨달음|관찰됨|관찰함|파악함|인지함/g;
+  var NEIS_URL_RE = /(?:https?:\/\/|www\.)\S+/gi;
+  var NEIS_HIGHLIGHT_RE = /(?:https?:\/\/|www\.)\S+|이해함|이해하는|이해하며|이해하고|깨달음|관찰됨|관찰함|파악함|인지함|\b[A-Z]{2,}\b|[·ㆍ]/g;
+  function neisIssues(text) {
+    var t = String(text || '');
+    var issues = [];
+    var mid = (t.match(/[·ㆍ]/g) || []).length;
+    if (mid) issues.push({ key: 'middot', label: '가운뎃점 · ' + mid + '곳', warn: false });
+    var banned = {}, bm;
+    NEIS_BANNED_GLOBAL.lastIndex = 0;
+    while ((bm = NEIS_BANNED_GLOBAL.exec(t))) banned[bm[0]] = (banned[bm[0]] || 0) + 1;
+    Object.keys(banned).forEach(function (w) {
+      issues.push({ key: 'banned:' + w, label: '금지어 ' + w + (banned[w] > 1 ? ' ×' + banned[w] : ''), warn: false });
+    });
+    var urls = (t.match(NEIS_URL_RE) || []).length;
+    if (urls) issues.push({ key: 'url', label: 'URL ' + urls + '개', warn: false });
+    var acr = (t.replace(NEIS_URL_RE, ' ').match(/\b[A-Z]{2,}\b/g) || []).length;
+    if (acr) issues.push({ key: 'acronym', label: '영문 약어 ' + acr + '개', warn: true });
+    var parts = t.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var noPeriod = 0;
+    parts.forEach(function (p) { if (!/[.!?。…]$/.test(p)) noPeriod++; });
+    if (noPeriod && t.trim()) issues.push({ key: 'period', label: '마침표 없음 ' + noPeriod + '문장', warn: true });
+    return issues;
+  }
+  function saenggibuAnalysis(answers, area) {
+    var text = (answers || []).map(function (a) { return String((a && a.a) || '').trim(); }).filter(Boolean).join('\n');
+    var bytes = neisBytes(text);
+    var limit = neisLimitForArea(area);
+    var level = bytes > limit ? 'over' : (limit && bytes / limit >= 0.9 ? 'near' : 'ok');
+    return { text: text, bytes: bytes, limit: limit, level: level, chars: text.length, issues: text ? neisIssues(text) : [] };
+  }
+  function neisHighlightedHtml(text) {
+    var t = String(text || '');
+    NEIS_HIGHLIGHT_RE.lastIndex = 0;
+    var out = '', last = 0, m;
+    while ((m = NEIS_HIGHLIGHT_RE.exec(t))) {
+      if (!m[0]) { NEIS_HIGHLIGHT_RE.lastIndex++; continue; }
+      out += esc(t.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    out += esc(t.slice(last));
+    return out;
+  }
+  function renderNeisPreview(rec, act) {
+    var an = saenggibuAnalysis(rec && rec.answers, act ? act.area : '');
+    if (!an.text) return '';
+    var cntCls = an.level === 'over' ? ' over' : (an.level === 'near' ? ' near' : '');
+    var h = '<div class="neis-box" data-neis-rid="' + esc(rec.recordId) + '">' +
+      '<div class="neis-top">' +
+        '<span class="neis-count' + cntCls + '" data-neis-count="' + an.bytes + '" data-neis-limit="' + an.limit + '" data-neis-level="' + an.level + '">NEIS <b>' + an.bytes + 'B</b> / ' + an.limit + 'B</span>' +
+        '<span class="neis-limit">' + esc(neisLimitLabel(act ? act.area : '')) + ' · 글자 ' + an.chars + '자</span>';
+    if (!an.issues.length) h += '<span class="neis-ok">✓ 주의 항목 없음</span>';
+    else an.issues.forEach(function (it) { h += '<span class="neis-issue' + (it.warn ? ' warn' : '') + '">⚠ ' + esc(it.label) + '</span>'; });
+    h += '</div><details class="neis-prev"><summary>🔍 생기부 복사 미리보기 · 주의 항목 강조</summary>' +
+      '<div class="neis-text">' + neisHighlightedHtml(an.text) + '</div></details>' +
+      '<div class="neis-note">답변 글자만 합쳐 계산(질문 제외) · NEIS 바이트 = 한글 3B, 영문·숫자·공백·줄바꿈 1B · 2026 기재요령 기준</div></div>';
+    return h;
+  }
+
+  /* 쉬운 교사 PIN 판별 (서버 Code.gs validateTeacherPin_ 과 동일 규칙 · 데모·사전 안내용) */
+  function weakTeacherPinMsg(pin) {
+    var p = String(pin || '').trim();
+    if (!/^[0-9]{6}$/.test(p)) return '교사 PIN은 숫자 6자리로 입력해 주세요.';
+    if (p === '000000') return '000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.';
+    if (/^([0-9])\1{5}$/.test(p)) return '같은 숫자가 6번 반복되는 PIN은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.';
+    var inc = true, dec = true;
+    for (var i = 1; i < 6; i++) {
+      var d = p.charCodeAt(i) - p.charCodeAt(i - 1);
+      if (d !== 1) inc = false;
+      if (d !== -1) dec = false;
+    }
+    if (inc || dec) return '123456·654321처럼 이어지는 숫자는 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.';
+    return '';
+  }
 
   /* ============================ 렌더 공통 ============================ */
   // 상단 모드 전환 버튼 — ?mode=teacher 교사 모드에서만 DOM 에 생성. 기본(학생) 주소에는 버튼 자체가 없음
@@ -1852,7 +2081,15 @@ var QRCodeMini = (function () {
           '<p class="hint" style="margin-top:10px">선생님이 등록한 학번·이름과 같아야 합니다.</p>' +
         '</form>';
     }
-    var isNew = !s.pinRegistered;
+    var isNew = !!s.firstTime && s.allowNewStudentPin !== false;
+    var tail = '';
+    if (s.allowNewStudentPin !== false) {
+      tail += isNew
+        ? '<p class="hint" style="margin-top:10px">이미 PIN을 만든 적이 있다면 <button type="button" class="btn ghost sm" data-act="s-login-existing">PIN 입력으로 돌아가기</button></p>'
+        : '<p class="hint" style="margin-top:10px">처음 접속하는 학생인가요? <button type="button" class="btn ghost sm" data-act="s-login-first">새 PIN 등록하기</button></p>';
+    } else if (!isNew) {
+      tail += '<p class="hint" style="margin-top:10px">처음 접속인데 아직 PIN이 없다면 선생님께 문의하세요. (지금은 새 PIN 등록이 잠겨 있어요)</p>';
+    }
     return '' +
       '<div class="card form-card">' +
         '<div class="step-title">② ' + (isNew ? '처음 접속이에요. 사용할 PIN을 정해 주세요' : 'PIN을 입력해 주세요') + '</div>' +
@@ -1863,6 +2100,7 @@ var QRCodeMini = (function () {
           (s.err ? '<p class="err-text">' + esc(s.err) + '</p>' : '') +
           '<button type="submit" class="btn primary lg full" id="sPinBtn">' + (isNew ? 'PIN 등록하고 시작하기' : '로그인') + '</button>' +
         '</form>' +
+        tail +
         (isNew ? '<p class="hint" style="margin-top:10px">PIN을 잊어버리면 선생님이 초기화해 줄 수 있습니다. 다른 사람에게는 알려주지 마세요.</p>' : '') +
       '</div>';
   }
@@ -1895,10 +2133,11 @@ var QRCodeMini = (function () {
       var hl = st === 'needsfix';
       var btnLabel = st === 'unsubmitted' ? '작성하러 가기' : (st === 'needsfix' ? '피드백 보고 보완하기' : (st === 'absent' ? '내용 보기' : '내용 보기 · 수정'));
       var btnCls = (st === 'unsubmitted' || st === 'needsfix') ? 'primary' : 'ghost';
+      var hasDr = hasDraft(a.id);
       html += '<article class="card act-card' + (hl ? ' hl' : '') + '">' +
         '<div class="act-top"><span class="chip area">' + esc(a.area) + '</span><span class="badge ' + info.cls + '">' + esc(info.studentLabel) + '</span></div>' +
         '<h3>' + esc(a.title) + '</h3>' +
-        '<p class="meta">📅 ' + esc(fmtDate(a.date)) + ' · 질문 ' + (a.questions || []).length + '개' + (rec && rec.hasImage ? ' · 📷 사진 첨부됨' : '') + '</p>' +
+        '<p class="meta">📅 ' + esc(fmtDate(a.date)) + ' · 질문 ' + (a.questions || []).length + '개' + (rec && rec.hasImage ? ' · 📷 사진 첨부됨' : '') + (hasDr ? ' <span class="card-draft-chip">💾 임시 저장</span>' : '') + '</p>' +
         (rec && rec.teacherComment ? '<div class="comment-preview">💬 ' + esc(rec.teacherComment) + '</div>' : '') +
         '<button type="button" class="btn ' + btnCls + ' full" data-act="s-open" data-id="' + esc(a.id) + '">' + btnLabel + '</button>' +
       '</article>';
@@ -1956,6 +2195,10 @@ var QRCodeMini = (function () {
       html += '<div class="banner green">✅ 선생님이 <b>확인 완료</b>한 활동이에요.</div>';
     } else if (st === 'resubmitted') {
       html += '<div class="banner info">📬 보완한 내용을 다시 제출했어요. 선생님의 확인을 기다리고 있어요.</div>';
+    }
+
+    if (APP.sDraftRestored && st !== 'absent') {
+      html += '<div class="draft-note" id="draftNote" role="status"><span>💾 임시 저장된 내용을 불러왔어요.</span><button type="button" class="btn ghost sm" data-act="draft-discard">임시 저장 지우기</button></div>';
     }
 
     var disabled = (st === 'absent');
@@ -2035,8 +2278,12 @@ var QRCodeMini = (function () {
     APP.sCurrentId = id;
     var rec = findSubmission(APP.sData.submissions || [], id, APP.studentSession.studentId);
     var act = (APP.sData.activities || []).filter(function (x) { return x.id === id; })[0];
-    var answers = alignAnswers((act && act.questions) || [], (rec && rec.answers) || []);
+    var qs = (act && act.questions) || [];
+    var answers = alignAnswers(qs, (rec && rec.answers) || []);
     APP.sDraft = { answers: answers, bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null, removedImage: false };
+    APP.sDraftRestored = false;
+    var dr = readDraft(id);
+    if (dr && applyDraftToState(dr, qs, answers)) APP.sDraftRestored = true;
     APP.sView = 'activity';
     render(false);
     window.scrollTo(0, 0);
@@ -2263,7 +2510,7 @@ var QRCodeMini = (function () {
     '</div>';
 
     html += '<div class="list-bar"><span class="cnt">' + filtered.length + '명 표시' + (f.review !== 'all' ? ' · 검토 필터 적용(제출 글 기준)' : '') + '</span>' +
-      '<div class="btn-row"><button type="button" class="btn soft sm" data-act="t-copy-all" data-aid="' + esc(act.id) + '">📋 제출 답변 전체 복사</button></div></div>';
+      '<div class="btn-row"><button type="button" class="btn soft sm" data-act="t-copy-all" data-aid="' + esc(act.id) + '" title="생기부 참고용 전체 복사 · 학생별 NEIS 바이트·주의 배지는 각 카드에 표시">📋 제출 답변 전체 복사</button></div></div>';
 
     if (!filtered.length) {
       html += '<div class="card empty"><div class="e-ico">🔍</div>조건에 맞는 학생이 없어요.</div>';
@@ -2320,6 +2567,7 @@ var QRCodeMini = (function () {
     var comment = draft !== undefined ? draft : (rec.teacherComment || '');
     h += '<div class="comment-box"><label class="hint" style="display:block;font-weight:700;margin-bottom:4px">💬 교사 주석 (학생 화면 상단에 표시)</label>' +
       '<textarea data-comment-rid="' + esc(rec.recordId) + '" placeholder="예: 사실을 구체적으로 잘 적었어요. 앞으로의 실천 계획을 행동 중심으로 한 줄 더 써 보세요.">' + esc(comment) + '</textarea></div>';
+    h += renderNeisPreview(rec, act);
     h += '<div class="s-actions">' +
       '<button type="button" class="btn orange sm" data-act="t-annot" data-status="보완요청" data-rid="' + esc(rec.recordId) + '">✍️ 보완 요청</button>' +
       '<button type="button" class="btn green sm" data-act="t-annot" data-status="완료" data-rid="' + esc(rec.recordId) + '">✅ 확인 완료</button>' +
@@ -2489,6 +2737,13 @@ var QRCodeMini = (function () {
     }
     html += '</div>';
 
+    var settings = (APP.tData && APP.tData.settings) || { allowNewStudentPin: true };
+    var allowNew = settings.allowNewStudentPin !== false;
+    html += '<div class="card" id="studentRegCard"><div class="section-title"><h3>🆕 학생 새 PIN 등록</h3><span class="chip">' + (allowNew ? '허용 중' : '잠김') + '</span></div>' +
+      '<div class="switch-line"><div><div class="sl-t">학생이 처음 접속할 때 새 PIN 등록 허용</div><div class="sl-s">끄면 PIN이 없는 학생은 로그인할 수 없어요. 반 편성·PIN 등록이 끝난 뒤 꺼 두면 다른 사람이 먼저 PIN을 등록하는 일을 막을 수 있습니다. (PIN을 초기화한 학생은 다시 켜야 로그인)</div></div>' +
+      '<label class="switch"><input type="checkbox" id="allowNewPinSwitch"' + (allowNew ? ' checked' : '') + '><span class="sl"></span></label></div>' +
+      '<p class="hint">' + (allowNew ? '지금은 PIN이 없는 학생이 처음 입력한 4자리 PIN으로 자동 등록됩니다.' : '지금은 새 PIN 등록이 잠겨 있어 PIN이 없는 학생은 선생님이 허용할 때까지 로그인할 수 없습니다.') + '</p></div>';
+
     html += '<div class="card" id="pinChangeCard"><div class="section-title"><h3>🔐 교사 PIN 변경</h3></div>' +
       '<form id="tPinChangeForm" autocomplete="off">' +
         '<label class="field"><span>현재 비밀번호</span><input type="password" id="cpCur" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="현재 6자리 PIN" style="letter-spacing:6px;text-align:center"></label>' +
@@ -2513,6 +2768,7 @@ var QRCodeMini = (function () {
       APP.tData.roster = res.roster || [];
       APP.tData.activities = res.activities || [];
       APP.tData.submissions = res.submissions || [];
+      APP.tData.settings = res.settings || { allowNewStudentPin: true };
       if (APP.tActivityId && !APP.tData.activities.some(function (a) { return a.id === APP.tActivityId; })) APP.tActivityId = null;
       render();
     }).catch(function (e) {
@@ -2569,6 +2825,16 @@ var QRCodeMini = (function () {
     });
   }
 
+  function setAllowNewStudentPinFlow(allow) {
+    return apiCall('setSettings', { token: APP.teacherToken, allowNewStudentPin: !!allow }).then(function (res) {
+      if (handleAuthError(res, 'teacher')) return;
+      if (!res.ok) { toast(res.error || '설정을 저장하지 못했어요.'); render(); return; }
+      APP.tData.settings = res.settings || { allowNewStudentPin: !!allow };
+      toast(APP.tData.settings.allowNewStudentPin !== false ? '학생 새 PIN 등록을 허용했어요.' : '학생 새 PIN 등록을 잠갔어요. PIN이 없는 학생은 선생님이 다시 허용할 때까지 로그인할 수 없어요.');
+      render();
+    }).catch(function (e) { toast(e.message || '설정을 저장하지 못했어요.'); render(); });
+  }
+
   /* ============================ 이벤트 처리 ============================ */
   document.addEventListener('click', function (ev) {
     var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
@@ -2601,21 +2867,34 @@ var QRCodeMini = (function () {
 
     /* ---------- 학생 ---------- */
     if (act === 's-login-back') { APP.sLogin.step = 1; APP.sLogin.err = ''; render(false); return; }
+    if (act === 's-login-first') { APP.sLogin.firstTime = true; APP.sLogin.err = ''; render(false); var fp = document.getElementById('sPin'); if (fp) fp.focus(); return; }
+    if (act === 's-login-existing') { APP.sLogin.firstTime = false; APP.sLogin.err = ''; render(false); var ep = document.getElementById('sPin'); if (ep) ep.focus(); return; }
+    if (act === 'draft-discard') {
+      clearDraft();
+      var dRec = currentStudentRec();
+      var dQs = (currentStudentActivity() || {}).questions || [];
+      var dBase = alignAnswers(dQs, (dRec && dRec.answers) || []);
+      APP.sDraft = { answers: dBase, bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null, removedImage: false };
+      APP.sDraftRestored = false;
+      render();
+      toast('임시 저장을 지우고 저장된 내용으로 되돌렸어요.');
+      return;
+    }
     if (act === 's-logout') {
       APP.studentSession = null; APP.sView = 'login'; clearStudentSession();
-      APP.sLogin = { step: 1, studentId: '', name: '', pinRegistered: false, err: '' };
+      APP.sLogin = { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true };
       APP.sData = { activities: [], submissions: [], notice: '', noticeUpdatedAt: '' };
       render(false); window.scrollTo(0, 0); return;
     }
     if (act === 's-open') { openStudentActivity(el.getAttribute('data-id')); return; }
-    if (act === 's-back') { APP.sView = 'home'; APP.sCurrentId = null; render(false); window.scrollTo(0, 0); reloadStudentData().then(function () { render(); }).catch(function () {}); return; }
+    if (act === 's-back') { flushDraftSave(); APP.sDraftRestored = false; APP.sView = 'home'; APP.sCurrentId = null; render(false); window.scrollTo(0, 0); reloadStudentData().then(function () { render(); }).catch(function () {}); return; }
     if (act === 's-submit') { studentSubmitFlow(el); return; }
     if (act === 's-load-img') { loadStudentImage(el.getAttribute('data-rid')); return; }
-    if (act === 's-remove-img') { APP.sDraft.preview = null; APP.sDraft.imageBase64 = null; APP.sDraft.removedImage = true; var pa = document.getElementById('sPhotoArea'); if (pa) pa.innerHTML = renderPhotoArea(); return; }
+    if (act === 's-remove-img') { APP.sDraft.preview = null; APP.sDraft.imageBase64 = null; APP.sDraft.removedImage = true; var pa = document.getElementById('sPhotoArea'); if (pa) pa.innerHTML = renderPhotoArea(); flushDraftSave(); return; }
     if (act === 's-zoom') { var c = APP.sImageCache[(currentStudentRec() || {}).recordId]; if (c) openImageModal(c, '내가 첨부한 사진'); return; }
 
     /* ---------- 교사 ---------- */
-    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [] }; APP.editingActivity = null; APP.tLoginErr = ''; APP.tPinChangeErr = ''; render(false); window.scrollTo(0, 0); refreshTeacherPinStatus(); return; }
+    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [], settings: { allowNewStudentPin: true } }; APP.editingActivity = null; APP.tLoginErr = ''; APP.tPinChangeErr = ''; render(false); window.scrollTo(0, 0); refreshTeacherPinStatus(); return; }
     if (act === 't-refresh') { loadTeacherData(true); return; }
     if (act === 't-tab') { APP.tTab = el.getAttribute('data-tab'); APP.editingActivity = null; render(false); window.scrollTo(0, 0); return; }
     if (act === 't-stat') {
@@ -2729,6 +3008,7 @@ var QRCodeMini = (function () {
     var t = ev.target;
     if (!t) return;
     if (t.id === 'tActSel') { APP.tActivityId = t.value; render(); return; }
+    if (t.id === 'allowNewPinSwitch') { setAllowNewStudentPinFlow(t.checked); return; }
     if (t.id === 'sPhotoInput') {
       var f = t.files && t.files[0];
       if (f) handleStudentPhoto(f);
@@ -2757,6 +3037,7 @@ var QRCodeMini = (function () {
         var qsNow = (currentStudentActivity() || {}).questions || [];
         APP.sDraft.answers[qiNow] = { q: qsNow[qiNow], a: t.value };
       }
+      scheduleDraftSave();
     }
     if (t.tagName === 'TEXTAREA' && t.getAttribute && t.getAttribute('data-qidx') !== null) autoGrowTA(t);
     if (t.id === 'afGuide') autoGrowTA(t);
@@ -2783,8 +3064,9 @@ var QRCodeMini = (function () {
       APP.sLogin.studentId = sid; APP.sLogin.name = sname; APP.sLogin.err = '';
       apiCall('studentCheck', { studentId: sid, name: sname }).then(function (res) {
         if (!res.ok) { APP.sLogin.err = res.error || '확인하지 못했어요.'; render(); return; }
-        if (!res.found) { APP.sLogin.err = '명렬에 없는 학번·이름입니다. 다시 확인하거나 선생님께 문의하세요.'; render(); return; }
-        APP.sLogin.pinRegistered = !!res.pinRegistered;
+        if (!res.found) { APP.sLogin.err = res.message || '학번 또는 이름을 다시 확인해 주세요.'; render(); return; }
+        APP.sLogin.allowNewStudentPin = res.allowNewStudentPin !== false;
+        APP.sLogin.firstTime = false;
         APP.sLogin.step = 2; render(false);
         var p = document.getElementById('sPin'); if (p) p.focus();
       }).catch(function (e) { APP.sLogin.err = e.message; render(); });
@@ -2792,7 +3074,7 @@ var QRCodeMini = (function () {
     }
     if (f.id === 'sPinForm') {
       var pin = ($('#sPin') || {}).value ? $('#sPin').value.trim() : '';
-      var isNew = !APP.sLogin.pinRegistered;
+      var isNew = !!APP.sLogin.firstTime && APP.sLogin.allowNewStudentPin !== false;
       if (!/^\d{4}$/.test(pin)) { APP.sLogin.err = 'PIN은 숫자 4자리로 입력해 주세요.'; render(); return; }
       if (isNew) {
         var pin2 = $('#sPin2') ? $('#sPin2').value.trim() : '';
@@ -2802,7 +3084,8 @@ var QRCodeMini = (function () {
       var btn = document.getElementById('sPinBtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 확인 중...'; }
       apiCall('studentAuth', { studentId: APP.sLogin.studentId, name: APP.sLogin.name, pin: pin }).then(function (res) {
         if (!res.ok) { APP.sLogin.err = res.error || '로그인하지 못했어요.'; render(); return; }
-        APP.sLogin = { step: 1, studentId: '', name: '', pinRegistered: false, err: '' };
+        if (res.firstTime) toast('처음 접속 PIN을 등록했어요. 다음부터 이 PIN으로 로그인하세요. 🔐');
+        APP.sLogin = { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true };
         APP.sData.notice = res.notice || '';
         APP.sData.noticeUpdatedAt = res.noticeUpdatedAt || '';
         initStudentSession({ token: res.token, studentId: res.student.studentId, name: res.student.name });
@@ -2823,6 +3106,9 @@ var QRCodeMini = (function () {
       var np = ($('#cpNew') || {}).value ? $('#cpNew').value.trim() : '';
       var np2 = ($('#cpNew2') || {}).value ? $('#cpNew2').value.trim() : '';
       if (!cur || !np || !np2) { toast('현재 비밀번호와 새 비밀번호(숫자 6자리)를 모두 입력해 주세요.'); return; }
+      var weakMsg = weakTeacherPinMsg(np);
+      if (weakMsg) { APP.tPinChangeErr = weakMsg; toast(weakMsg); render(); return; }
+      if (np !== np2) { APP.tPinChangeErr = '새 비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.'; toast(APP.tPinChangeErr); render(); return; }
       APP.tPinChangeErr = '';
       teacherChangePinFlow(cur, np, np2);
       return;
@@ -2842,6 +3128,7 @@ var QRCodeMini = (function () {
       var pa = document.getElementById('sPhotoArea');
       if (pa) pa.innerHTML = renderPhotoArea();
       var input = document.getElementById('sPhotoInput'); if (input) input.value = '';
+      flushDraftSave();
       toast('사진 준비 완료 (' + r.width + '×' + r.height + 'px)');
     }).catch(function (e) { toast(e.message || '사진을 처리하지 못했어요.'); var input = document.getElementById('sPhotoInput'); if (input) input.value = ''; });
   }
@@ -2878,6 +3165,8 @@ var QRCodeMini = (function () {
         var rec = res.record;
         rec.reviewed = res.record.reviewed || '미검토';
         upsertSubmission(APP.sData.submissions, rec);
+        clearDraft(act.id); // 제출 성공 → 임시 저장 초안 삭제
+        APP.sDraftRestored = false;
         if (APP.sDraft.preview) APP.sImageCache[rec.recordId] = APP.sDraft.preview;
         toast(res.record.status === '재제출' ? '보완한 내용을 다시 제출했어요. 👏' : '제출 완료! 선생님이 확인하면 피드백이 달려요. 🎉');
         APP.sView = 'home'; APP.sCurrentId = null;
@@ -3441,7 +3730,7 @@ var QRCodeMini = (function () {
           hasImage: false, demoImage: '', status: '제출', teacherComment: '',
           updatedAt: '2026-12-11 18:20:00', participation: '참여', reviewed: '미검토', reviewedAt: '' }
       ];
-      return { roster: roster, activities: [act1, act2], submissions: submissions, pins: {}, seq: 10, tPin: '123456', tPinFail: 0, tPinLockUntil: 0 };
+      return { roster: roster, activities: [act1, act2], submissions: submissions, pins: {}, seq: 10, tPin: '123456', tPinFail: 0, tPinLockUntil: 0, allowNewStudentPin: true };
     }
     function st() { if (!state) state = seed(); return state; }
     function now() { var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
@@ -3479,16 +3768,22 @@ var QRCodeMini = (function () {
       try {
         if (action === 'ping') return { ok: true, app: 'activity-note-demo', version: 'demo', time: now() };
         if (action === 'studentCheck') {
+          var allowS = s.allowNewStudentPin !== false;
           var f = s.roster.filter(function (x) { return x.studentId === String(p.studentId) && x.name === String(p.name) })[0];
-          if (!f) return { ok: true, found: false };
-          return { ok: true, found: true, pinRegistered: !!s.pins[f.studentId] };
+          if (!f) return { ok: true, found: false, message: '학번 또는 이름을 다시 확인해 주세요.', allowNewStudentPin: allowS };
+          return { ok: true, found: true, allowNewStudentPin: allowS };
         }
         if (action === 'studentAuth') {
+          var allowS2 = s.allowNewStudentPin !== false;
           var f2 = s.roster.filter(function (x) { return x.studentId === String(p.studentId || '') && x.name === String(p.name || '') })[0];
-          if (!f2) return err('명렬에 없는 학번·이름입니다.', 'AUTH');
+          if (!f2) return err('학번 또는 이름을 다시 확인해 주세요.', 'AUTH');
           if (!/^\d{4}$/.test(String(p.pin || ''))) return err('PIN은 숫자 4자리로 입력해 주세요.', 'INPUT');
           var nt2 = { notice: String(f2.notice || ''), noticeUpdatedAt: String(f2.noticeUpdatedAt || '') };
-          if (!s.pins[f2.studentId]) { s.pins[f2.studentId] = String(p.pin); f2.pinRegistered = true; return Object.assign({ ok: true, firstTime: true, token: 'demo-s-' + f2.studentId, student: { studentId: f2.studentId, name: f2.name } }, nt2); }
+          if (!s.pins[f2.studentId]) {
+            if (!allowS2) return err('지금은 새 PIN을 등록할 수 없습니다. 선생님께 문의해 주세요.', 'REG_CLOSED');
+            s.pins[f2.studentId] = String(p.pin); f2.pinRegistered = true;
+            return Object.assign({ ok: true, firstTime: true, token: 'demo-s-' + f2.studentId, student: { studentId: f2.studentId, name: f2.name } }, nt2);
+          }
           if (s.pins[f2.studentId] !== String(p.pin)) return err('PIN이 올바르지 않습니다. 다시 입력해 주세요.', 'AUTH');
           return Object.assign({ ok: true, firstTime: false, token: 'demo-s-' + f2.studentId, student: { studentId: f2.studentId, name: f2.name } }, nt2);
         }
@@ -3548,16 +3843,19 @@ var QRCodeMini = (function () {
           if (curp !== s.tPin) return tPinFail();
           s.tPinFail = 0; s.tPinLockUntil = 0;
           var zeroMeta = { failCount: 0, maxFails: TMAX, remaining: TMAX, locked: false, retryAfterSec: 0 };
-          if (!/^[0-9]{6}$/.test(np)) return Object.assign(err('새 비밀번호는 숫자 6자리로 입력해 주세요.', 'INPUT'), zeroMeta);
-          if (np === '000000') return Object.assign(err('000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.', 'INPUT'), zeroMeta);
-          if (np === '123456') return Object.assign(err('123456은 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.', 'INPUT'), zeroMeta);
+          var weakMsg = weakTeacherPinMsg(np);
+          if (weakMsg) return Object.assign(err(weakMsg, 'INPUT'), zeroMeta);
           if (np !== cp) return Object.assign(err('새 비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.', 'INPUT'), zeroMeta);
           if (np === curp) return Object.assign(err('현재 비밀번호와 다른 6자리 숫자로 바꿔 주세요.', 'INPUT'), zeroMeta);
           s.tPin = np;
           return Object.assign({ ok: true, token: 'demo-t', defaultPin: false, needsSixDigitPin: false }, zeroMeta);
         }
         if (action === 'teacherGetAll') {
-          return { ok: true, roster: deepCopy(s.roster), activities: deepCopy(s.activities).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), submissions: s.submissions.map(pubRec) };
+          return { ok: true, roster: deepCopy(s.roster), activities: deepCopy(s.activities).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), submissions: s.submissions.map(pubRec), settings: { allowNewStudentPin: s.allowNewStudentPin !== false } };
+        }
+        if (action === 'setSettings') {
+          if (p.allowNewStudentPin !== undefined) s.allowNewStudentPin = !!p.allowNewStudentPin;
+          return { ok: true, settings: { allowNewStudentPin: s.allowNewStudentPin !== false } };
         }
         if (action === 'saveActivity') {
           var a3 = p.activity || {};
@@ -3663,6 +3961,11 @@ var QRCodeMini = (function () {
   })();
 
   /* ============================ 초기화 ============================ */
+  // 답변 초안 임시 저장 플러시 — 페이지를 떠나기 직전·앱 전환(백그라운드) 시에도 확실히 저장
+  window.addEventListener('pagehide', function () { flushDraftSave(); });
+  window.addEventListener('beforeunload', function () { flushDraftSave(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushDraftSave(); });
+
   function init() {
     try {
       var url = new URL(location.href);

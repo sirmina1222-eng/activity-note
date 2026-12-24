@@ -3,10 +3,11 @@
  * -------------------------------------------------------------------
  * 1) 이 파일 전체를 구글 스프레드시트 [확장 프로그램 > Apps Script]에
  *    붙여넣고 저장합니다. (기존 코드가 있으면 모두 지우고 붙여넣기)
- * 2) CONFIG.TEACHER_PIN 을 선생님만 아는 숫자 6자리 비밀번호로 바꿉니다.
- *    ('000000'·'123456' 은 사용할 수 없습니다)
- *    또는 스프레드시트 메뉴 [활동소감 > 2) 선생님 PIN 설정] / 웹앱 [명렬·설정 > 교사 PIN 변경]
- *    또는 스크립트 편집기에서 setTeacherPin('482913') 를 한 번 실행
+ * 2) 교사 PIN(숫자 6자리)을 설정합니다. ('000000'·'111111'·'123456' 같은 쉬운 값은 거부)
+ *    → 스프레드시트 메뉴 [활동소감 > 2) 선생님 PIN 설정] / 웹앱 [명렬·설정 > 교사 PIN 변경]
+ *    → 또는 스크립트 편집기에서 setTeacherPin('482913') 를 한 번 실행
+ *    PIN은 스크립트 속성에 솔트(SHA-256 해시)로만 저장되며, PIN을 바꾸면 기존 교사 로그인 토큰이 모두 무효화됩니다.
+ *    CONFIG.TEACHER_PIN 은 아직 PIN을 한 번도 설정하지 않았을 때만 쓰이는 기본값입니다.
  * 3) [배포 > 새 배포] → 웹 앱
  *      - 실행 계정: 나(선생님)
  *      - 액세스 권한: 모든 사용자
@@ -18,7 +19,8 @@
  **********************************************************************/
 
 const CONFIG = {
-  // ★ 선생님 전용 비밀번호 (숫자 6자리). 배포 전에 반드시 바꾸세요. ('000000'·'123456' 사용 금지)
+  // 아직 교사 PIN을 설정하지 않았을 때만 쓰이는 기본값(권장하지 않음).
+  // 실제 PIN은 스크립트 속성 TEACHER_PIN 에 해시(sha256$솔트$해시)로 저장됩니다. ('000000'·'123456' 사용 금지)
   TEACHER_PIN: '000000',
   TEACHER_PIN_MAX_FAILS: 5,        // 교사 PIN 연속 실패 허용 횟수
   TEACHER_PIN_LOCK_SEC: 300,       // 5회 실패 시 잠금 시간(초)
@@ -45,10 +47,19 @@ const REVIEWS = ['미검토', '검토완료'];
 
 /* ============================ 웹 요청 진입점 ============================ */
 
+/** GET(쿼리스트링·JSONP)으로 허용하는 비민감 조회 전용 액션.
+ *  인증·쓰기·토큰이 필요한 요청(teacherAuth, teacherChangePin, studentAuth, studentSubmit,
+ *  saveActivity 등)은 모두 POST 전용이며, GET으로 들어오면 거부합니다. */
+const GET_ALLOWED_ACTIONS = ['ping', 'teacherAuthStatus', 'studentCheck'];
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  const action = p.action || 'ping';
+  if (GET_ALLOWED_ACTIONS.indexOf(action) < 0) {
+    return respond_(err_('이 요청은 POST 방식으로만 보낼 수 있습니다.', 'METHOD_NOT_ALLOWED'), p.callback);
+  }
   const params = paramsFromQuery_(p);
-  return respond_(route_(p.action || 'ping', params), p.callback);
+  return respond_(route_(action, params), p.callback);
 }
 
 function doPost(e) {
@@ -93,6 +104,7 @@ function route_(action, params) {
       case 'teacherAuthStatus': return teacherAuthStatus_(params);
       case 'teacherChangePin': return teacherChangePin_(params);
       case 'teacherGetAll': return teacherGetAll_(params);
+      case 'setSettings': return setSettings_(params);
       case 'saveActivity': return saveActivity_(params);
       case 'deleteActivity': return deleteActivity_(params);
       case 'importRoster': return importRoster_(params);
@@ -159,27 +171,113 @@ function getSecret_() {
   return s;
 }
 
-function getTeacherPin_() {
-  const saved = getScriptProps_().getProperty('TEACHER_PIN');
-  return String((saved && saved.trim()) || CONFIG.TEACHER_PIN || '').trim();
+/* ============================ 보안 유틸 ============================ */
+
+/** 상수 시간 문자열 비교(타이밍 차이 완화) */
+function safeEqual_(a, b) {
+  const x = String(a === null || a === undefined ? '' : a);
+  const y = String(b === null || b === undefined ? '' : b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= (x.charCodeAt(i) ^ y.charCodeAt(i));
+  return diff === 0;
 }
 
-/** 교사 PIN 규칙: 숫자 6자리, '000000'·'123456' 같은 쉬운 값은 거부 */
+function sha256Hex_(raw) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+
+/* ============================ 교사 PIN (해시 저장) ============================ */
+
+/** TEACHER_PIN 저장 형식: sha256$<salt>$<hex> (salt + pin + APP_SECRET 을 SHA-256) */
+function hashTeacherPin_(pin, salt) {
+  return sha256Hex_(salt + ':' + pin + ':' + getSecret_());
+}
+function storeTeacherPinHash_(pin) {
+  const salt = Utilities.getUuid().replace(/-/g, '');
+  const stored = 'sha256$' + salt + '$' + hashTeacherPin_(pin, salt);
+  getScriptProps_().setProperty('TEACHER_PIN', stored);
+  return stored;
+}
+function parseTeacherPinHash_(stored) {
+  const m = String(stored || '').trim().match(/^sha256\$([0-9a-f]{8,64})\$([0-9a-f]{64})$/i);
+  return m ? { salt: m[1], hex: m[2].toLowerCase() } : null;
+}
+
+/** PIN 버전: 교사 PIN이 바뀔 때마다 +1 → 이전에 발급한 교사 토큰을 즉시 무효화 */
+function getPinVersion_() {
+  const v = parseInt(getScriptProps_().getProperty('PIN_VERSION') || '0', 10);
+  return isNaN(v) ? 0 : v;
+}
+function bumpPinVersion_() {
+  const next = getPinVersion_() + 1;
+  getScriptProps_().setProperty('PIN_VERSION', String(next));
+  return next;
+}
+
+/** 쉬운 6자리 PIN: 같은 숫자 반복(111111 등) · 이어지는 숫자(123456·654321·012345 등) */
+function isWeakTeacherPinValue_(pin) {
+  const p = String(pin || '').trim();
+  if (!/^[0-9]{6}$/.test(p)) return false;
+  if (/^([0-9])\1{5}$/.test(p)) return true;
+  let inc = true, dec = true;
+  for (let i = 1; i < 6; i++) {
+    const d = p.charCodeAt(i) - p.charCodeAt(i - 1);
+    if (d !== 1) inc = false;
+    if (d !== -1) dec = false;
+  }
+  return inc || dec;
+}
+function weakTeacherPinMessage_(pin) {
+  const p = String(pin || '').trim();
+  if (p === '000000') return '000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.';
+  if (/^([0-9])\1{5}$/.test(p)) return '같은 숫자가 6번 반복되는 PIN은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.';
+  return '123456·654321처럼 이어지는 숫자는 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.';
+}
+function needsSixDigitPinFor_(pin) {
+  const p = String(pin || '').trim();
+  return !/^[0-9]{6}$/.test(p) || isWeakTeacherPinValue_(p);
+}
+
+/** 교사 PIN 규칙: 숫자 6자리, 반복·연속 숫자 같은 쉬운 값은 거부 */
 function validateTeacherPin_(pin) {
   const p = String(pin || '').trim();
   if (!/^[0-9]{6}$/.test(p)) return { ok: false, message: '교사 PIN은 숫자 6자리로 입력해 주세요.' };
-  if (p === '000000') return { ok: false, message: '000000은 사용할 수 없습니다. 다른 6자리 숫자를 입력해 주세요.' };
-  if (p === '123456') return { ok: false, message: '123456은 너무 쉬운 비밀번호입니다. 다른 6자리 숫자를 사용해 주세요.' };
+  if (isWeakTeacherPinValue_(p)) return { ok: false, message: weakTeacherPinMessage_(p) };
   return { ok: true, pin: p };
 }
 
-/** 교사 PIN 을 스크립트 속성에 안전하게 저장 (선택 실행 함수 · 숫자 6자리 검증) */
+/** 입력 PIN 검증. 스크립트 속성에 구버전 평문이 남아 있으면 일치 시 즉시 해시로 1회 자동 이전한다. */
+function verifyTeacherPin_(pin) {
+  const candidate = String(pin || '').trim();
+  if (!candidate) return { ok: false, source: 'none', migrated: false, needsSixDigitPin: false };
+  const props = getScriptProps_();
+  const saved = String(props.getProperty('TEACHER_PIN') || '').trim();
+  if (!saved) {
+    const cfg = String(CONFIG.TEACHER_PIN || '').trim();
+    return { ok: safeEqual_(candidate, cfg), source: 'config', migrated: false, needsSixDigitPin: needsSixDigitPinFor_(candidate) };
+  }
+  const parsed = parseTeacherPinHash_(saved);
+  if (parsed) {
+    const h = hashTeacherPin_(candidate, parsed.salt);
+    const matched = safeEqual_(h, parsed.hex);
+    return { ok: matched, source: 'hash', migrated: false, needsSixDigitPin: matched ? needsSixDigitPinFor_(candidate) : false };
+  }
+  // 구버전 평문 저장값 → 일치하면 바로 해시로 바꿔 저장 (평문 제거)
+  if (!safeEqual_(candidate, saved)) return { ok: false, source: 'legacy-plain', migrated: false, needsSixDigitPin: false };
+  storeTeacherPinHash_(candidate);
+  return { ok: true, source: 'legacy-plain', migrated: true, needsSixDigitPin: needsSixDigitPinFor_(candidate) };
+}
+
+/** 교사 PIN 을 해시로 저장하고 기존 토큰 버전을 올림 (선택 실행 함수 · 숫자 6자리 검증) */
 function setTeacherPin(pin) {
   const v = validateTeacherPin_(pin);
   if (!v.ok) throw new Error(v.message + ' 사용법: setTeacherPin(\'482913\')');
-  getScriptProps_().setProperty('TEACHER_PIN', v.pin);
+  storeTeacherPinHash_(v.pin);
+  bumpPinVersion_();
   clearPinFail_('tpinfail');
-  return '교사 PIN(6자리)이 저장되었습니다.';
+  return '교사 PIN(6자리)이 해시로 저장되었습니다. 이전에 로그인한 교사 토큰은 모두 만료됩니다.';
 }
 
 /* ============================ 토큰(로그인 유지) ============================ */
@@ -187,6 +285,7 @@ function setTeacherPin(pin) {
 function makeToken_(role, sid) {
   const now = Date.now();
   const payload = { r: role, sid: sid || '', iat: now, exp: now + CONFIG.TOKEN_HOURS * 3600 * 1000 };
+  if (role === 't') payload.v = getPinVersion_(); // PIN 변경 시 기존 교사 토큰 무효화
   const body = Utilities.base64EncodeWebSafe(JSON.stringify(payload));
   const sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, getSecret_()));
   return body + '.' + sig;
@@ -199,19 +298,22 @@ function verifyToken_(token, role) {
   const body = t.slice(0, dot);
   const sig = t.slice(dot + 1);
   const expect = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, getSecret_()));
-  if (sig !== expect) fail_('로그인 정보가 올바르지 않습니다. 다시 로그인해 주세요.', 'AUTH');
+  if (!safeEqual_(sig, expect)) fail_('로그인 정보가 올바르지 않습니다. 다시 로그인해 주세요.', 'AUTH');
   let payload;
   try { payload = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(body)).getDataAsString()); }
   catch (err) { fail_('로그인 정보를 읽을 수 없습니다.', 'AUTH'); }
   if (!payload || payload.exp < Date.now()) fail_('로그인이 만료되었습니다. 다시 로그인해 주세요.', 'AUTH_EXPIRED');
   if (payload.r !== role) fail_('접근 권한이 없습니다.', 'FORBIDDEN');
+  if (role === 't') {
+    // v가 없는 구버전 토큰은 0으로 간주 → PIN을 바꾸면 모두 무효화
+    const tv = (payload.v === undefined || payload.v === null) ? 0 : Number(payload.v);
+    if (tv !== getPinVersion_()) fail_('교사 PIN이 변경되었습니다. 다시 로그인해 주세요.', 'AUTH_EXPIRED');
+  }
   return payload;
 }
 
 function hashPin_(studentId, pin) {
-  const raw = studentId + ':' + pin + ':' + getSecret_();
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
-  return bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+  return sha256Hex_(studentId + ':' + pin + ':' + getSecret_());
 }
 
 /* PIN 연속 실패 제한 */
@@ -506,15 +608,36 @@ function findRosterRow_(studentId) {
   return { table: t, row: null };
 }
 
+/* ============================ 앱 설정 (교사 제어) ============================ */
+
+/** 학생이 처음 접속할 때 새 PIN을 스스로 등록할 수 있는지 여부 (기본 허용 = 기존 동작 유지) */
+function getAllowNewStudentPin_() {
+  const raw = getScriptProps_().getProperty('ALLOW_NEW_STUDENT_PIN');
+  if (raw === null || raw === undefined || String(raw).trim() === '') return true;
+  const s = String(raw).trim().toLowerCase();
+  return !(s === 'false' || s === '0' || s === 'off' || s === 'n' || s === 'no');
+}
+function setAllowNewStudentPin_(allow) {
+  getScriptProps_().setProperty('ALLOW_NEW_STUDENT_PIN', allow ? 'true' : 'false');
+  return getAllowNewStudentPin_();
+}
+function settingsObj_() {
+  return { allowNewStudentPin: getAllowNewStudentPin_() };
+}
+
 function studentCheck_(p) {
   const studentId = String(p.studentId || '').trim();
   const name = String(p.name || '').trim();
   if (!studentId || !name) return err_('학번과 이름을 모두 입력해 주세요.', 'INPUT');
   const found = findRosterRow_(studentId);
-  if (!found.row) return ok_({ found: false });
-  const rosterName = cellStr_(found.row.data['이름']).trim();
-  if (rosterName !== name) return ok_({ found: false });
-  return ok_({ found: true, pinRegistered: !!cellStr_(found.row.data['PIN해시']).trim() });
+  const allow = getAllowNewStudentPin_();
+  const nameMatches = !!found.row && cellStr_(found.row.data['이름']).trim() === name;
+  if (!nameMatches) {
+    // 없는 학번과 이름 불일치를 구분하지 않는다 (명렬 추측 방지)
+    return ok_({ found: false, message: '학번 또는 이름을 다시 확인해 주세요.', allowNewStudentPin: allow });
+  }
+  // PIN 등록 여부(pinRegistered)는 인증 전에 돌려주지 않는다.
+  return ok_({ found: true, allowNewStudentPin: allow });
 }
 
 function studentAuth_(p) {
@@ -524,46 +647,55 @@ function studentAuth_(p) {
   if (!studentId || !name) return err_('학번과 이름을 모두 입력해 주세요.', 'INPUT');
   if (!/^[0-9]{4}$/.test(pin)) return err_('PIN은 숫자 4자리로 입력해 주세요.', 'INPUT');
 
-  const throttle = checkPinThrottle_('pin:' + studentId);
-  const found = findRosterRow_(studentId);
-  if (!found.row) return err_('명렬에 없는 학번입니다. 선생님께 확인해 주세요.', 'AUTH');
-  const t = found.table;
-  const row = found.row;
-  if (cellStr_(row.data['이름']).trim() !== name) {
-    notePinFail_(throttle, 'pin:' + studentId);
-    return err_('학번과 이름이 명렬과 일치하지 않습니다. 선생님께 확인해 주세요.', 'AUTH');
-  }
+  const throttleKey = 'pin:' + studentId;
+  // 실패 횟수 읽기→증가→쓰기를 락 안에서 처리해 동시 추측으로 5회 제한을 우회하지 못하게 함
+  const lock = lockOrFail_();
+  try {
+    const throttle = checkPinThrottle_(throttleKey);
+    const found = findRosterRow_(studentId);
+    const lookupErr = '학번 또는 이름을 다시 확인해 주세요.';
+    if (!found.row) { notePinFail_(throttle, throttleKey); return err_(lookupErr, 'AUTH'); }
+    const row = found.row;
+    if (cellStr_(row.data['이름']).trim() !== name) {
+      notePinFail_(throttle, throttleKey);
+      return err_(lookupErr, 'AUTH');
+    }
 
-  const pinCol = findCol_(t.headers, 'PIN해시');
-  const regCol = findCol_(t.headers, '등록일시');
-  const stored = cellStr_(row.data['PIN해시']).trim();
-  const hash = hashPin_(studentId, pin);
-  const myNotice = rosterNotice_(row.data); // ★ 로그인한 본인의 전달사항만 반환
+    const stored = cellStr_(row.data['PIN해시']).trim();
+    const hash = hashPin_(studentId, pin);
+    const myNotice = rosterNotice_(row.data); // ★ 로그인한 본인의 전달사항만 반환
 
-  if (!stored) {
-    // 첫 접속: 입력한 PIN을 이 학생의 PIN으로 등록
-    const lock = lockOrFail_();
-    try {
+    if (!stored) {
+      // 첫 접속: 입력한 PIN을 이 학생의 PIN으로 등록 (교사가 새 PIN 등록을 잠글 수 있음)
+      if (!getAllowNewStudentPin_()) {
+        return err_('지금은 새 PIN을 등록할 수 없습니다. 선생님께 문의해 주세요.', 'REG_CLOSED');
+      }
+      // 락 안에서 다시 읽어 최신 행 위치(rowIndex)·열 위치·시트를 사용한다 (행이 밀린 경우 엉뚱한 행에 쓰지 않도록)
       const recheck = findRosterRow_(studentId);
-      const cur = recheck.row ? cellStr_(recheck.row.data['PIN해시']).trim() : '';
+      if (!recheck.row) return err_(lookupErr, 'AUTH');
+      const cur = cellStr_(recheck.row.data['PIN해시']).trim();
       if (cur) return err_('이미 PIN이 등록되어 있습니다. 본인이 설정한 PIN을 입력해 주세요.', 'AUTH');
-      const rg = t.sheet.getRange(row.rowIndex, pinCol + 1);
+      const rSheet = recheck.table.sheet;
+      const rIdx = recheck.row.rowIndex;
+      const rPinCol = findCol_(recheck.table.headers, 'PIN해시');
+      const rRegCol = findCol_(recheck.table.headers, '등록일시');
+      const rg = rSheet.getRange(rIdx, rPinCol + 1);
       rg.setNumberFormat('@'); rg.setValue(hash);
-      const rg2 = t.sheet.getRange(row.rowIndex, regCol + 1);
+      const rg2 = rSheet.getRange(rIdx, rRegCol + 1);
       rg2.setNumberFormat('@'); rg2.setValue(nowStr_());
-    } finally { lock.releaseLock(); }
-    clearPinFail_('pin:' + studentId);
-    return ok_({ firstTime: true, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
-      notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
-  }
+      clearPinFail_(throttleKey);
+      return ok_({ firstTime: true, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
+        notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
+    }
 
-  if (stored !== hash) {
-    notePinFail_(throttle, 'pin:' + studentId);
-    return err_('PIN이 올바르지 않습니다. 다시 입력해 주세요.', 'AUTH');
-  }
-  clearPinFail_('pin:' + studentId);
-  return ok_({ firstTime: false, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
-    notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
+    if (!safeEqual_(stored, hash)) {
+      notePinFail_(throttle, throttleKey);
+      return err_('PIN이 올바르지 않습니다. 다시 입력해 주세요.', 'AUTH');
+    }
+    clearPinFail_(throttleKey);
+    return ok_({ firstTime: false, token: makeToken_('s', studentId), student: { studentId: studentId, name: name },
+      notice: myNotice.notice, noticeUpdatedAt: myNotice.noticeUpdatedAt });
+  } finally { lock.releaseLock(); }
 }
 
 function studentGetData_(p) {
@@ -719,11 +851,11 @@ function teacherAuth_(p) {
   if (st.locked) return lockedTeacherPinErr_(st);
   const pin = String(p.pin || '').trim();
   if (!pin) return err_('비밀번호를 입력해 주세요.', 'INPUT', teacherPinMeta_(st));
-  const expected = getTeacherPin_();
-  // 전환 호환: 저장된 PIN 이 4자리(구버전)여도 일치하면 로그인 허용 + 6자리 변경 경고
-  if (pin !== expected) return failTeacherPin_();
+  const v = verifyTeacherPin_(pin);
+  // 전환 호환: 저장된 PIN 이 4자리(구버전)거나 쉬운 6자리여도 일치하면 로그인 허용 + 변경 경고
+  if (!v.ok) return failTeacherPin_();
   clearPinFail_('tpinfail');
-  const needsSixDigitPin = !/^[0-9]{6}$/.test(expected) || expected === '000000';
+  const needsSixDigitPin = !!v.needsSixDigitPin;
   return ok_(Object.assign({
     token: makeToken_('t', ''),
     defaultPin: needsSixDigitPin,
@@ -736,7 +868,8 @@ function teacherAuthStatus_() {
   return ok_(teacherPinMeta_(teacherPinStatus_()));
 }
 
-/** 교사 PIN 변경 — 교사 토큰 필수 · 현재 PIN 실패는 로그인과 같은 tpinfail 로 카운트 */
+/** 교사 PIN 변경 — 교사 토큰 필수 · 현재 PIN 실패는 로그인과 같은 tpinfail 로 카운트.
+ *  성공 시 PIN_VERSION 을 올려 이전에 발급한 12시간 교사 토큰을 모두 무효화한다. */
 function teacherChangePin_(p) {
   verifyToken_(p.token, 't');
   const st = teacherPinStatus_();
@@ -745,7 +878,8 @@ function teacherChangePin_(p) {
   const newPin = String(p.newPin || '').trim();
   const confirmPin = String(p.confirmPin || '').trim();
   if (!currentPin) return err_('현재 비밀번호를 입력해 주세요.', 'INPUT', teacherPinMeta_(st));
-  if (currentPin !== getTeacherPin_()) return failTeacherPin_();
+  const cur = verifyTeacherPin_(currentPin);
+  if (!cur.ok) return failTeacherPin_();
   // 현재 비밀번호가 맞았으면 실패 횟수 초기화
   clearPinFail_('tpinfail');
   const zeroMeta = teacherPinMeta_({ failCount: 0, locked: false, retryAfterSec: 0 });
@@ -753,7 +887,8 @@ function teacherChangePin_(p) {
   if (!v.ok) return err_(v.message, 'INPUT', zeroMeta);
   if (newPin !== confirmPin) return err_('새 비밀번호 두 칸이 서로 다릅니다. 다시 확인해 주세요.', 'INPUT', zeroMeta);
   if (newPin === currentPin) return err_('현재 비밀번호와 다른 6자리 숫자로 바꿔 주세요.', 'INPUT', zeroMeta);
-  getScriptProps_().setProperty('TEACHER_PIN', newPin);
+  storeTeacherPinHash_(newPin);
+  bumpPinVersion_();
   clearPinFail_('tpinfail');
   return ok_(Object.assign({
     token: makeToken_('t', ''),
@@ -785,7 +920,14 @@ function teacherGetAll_(p) {
     .filter(function (r) { return r.activityId && r.studentId; })
     .map(function (r) { const o = Object.assign({}, r); delete o.imageUrl; return o; });
 
-  return ok_({ roster: roster, activities: activities, submissions: submissions });
+  return ok_({ roster: roster, activities: activities, submissions: submissions, settings: settingsObj_() });
+}
+
+/** 교사 설정 저장 (교사 토큰 필수) — 학생 새 PIN 등록 허용/잠금 등 */
+function setSettings_(p) {
+  verifyToken_(p.token, 't');
+  if (p.allowNewStudentPin !== undefined) setAllowNewStudentPin_(!!p.allowNewStudentPin);
+  return ok_({ settings: settingsObj_() });
 }
 
 function cleanQuestions_(list) {

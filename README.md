@@ -139,11 +139,19 @@
 - **서버 측 데이터 격리**: 학생 요청은 로그인 토큰(서명된 HMAC, 12시간 유효)의 학번과 일치하는 `제출기록`만 필터링해 반환합니다. 다른 학생의 답변·이름·사진은 응답에 포함되지 않으며, `studentGetImage`도 본인 기록의 사진만 허용합니다. **선생님 전달사항**도 `studentAuth`·`studentGetData`에서 토큰 주인의 것만 반환하고, 저장(`saveStudentNotice`)은 교사 토큰이 있어야 하며 300자를 넘으면 서버에서 거부합니다.
 - **교사 전용 기능**: 명렬·활동 관리·전체 조회·주석·검토/참여 변경·이미지 조회·교사 PIN 변경은 모두 교사 토큰(교사 PIN 확인 후 발급)이 있어야 동작합니다.
 - **교사 화면 숨김**: 기본(학생) 주소로 접속하면 상단의 `선생님` 탭·모드 전환 버튼을 **DOM에 아예 만들지 않습니다.** 교사 화면·전환 버튼은 `?mode=teacher` 주소로 접속했을 때만 나타납니다(로고 연타 같은 숨은 진입 경로 없음). 화면을 숨기는 것과 별개로, 서버의 모든 교사 기능은 교사 토큰을 다시 검증합니다.
-- **교사 PIN 6자리·잠금**: 교사 PIN은 **숫자 6자리**로 설정하며 `000000`·`123456` 같은 쉬운 값은 거부합니다. **5회 연속 실패하면 5분(300초) 잠금**되고 남은 횟수·잠금 시간이 로그인 화면과 [교사 PIN 변경]에 표시됩니다. 맞게 입력하면 오류 횟수와 잠금은 즉시 0으로 초기화됩니다. 실패 횟수·잠금 만료 시각은 Apps Script `CacheService`(`tpinfail`·`tpinlock_until`, 300초)에 보관합니다.
-  - **구 4자리 PIN 전환 호환**: 시트에 4자리 PIN이 저장되어 있던 경우에도 새 `Code.gs` 배포 후 그 PIN으로 로그인할 수 있게 허용하고, 로그인 응답의 `needsSixDigitPin` 플래그로 웹앱에 「[명렬·설정] > 교사 PIN 변경」에서 6자리로 바꾸라는 노란 경고 배너를 띄웁니다.
-  - 새 PIN 설정·변경(`teacherChangePin`, 시트 메뉴 `[활동소감 > 2) 선생님 PIN 설정]`)은 숫자 6자리만 허용하고, 변경 시 현재 PIN을 틀리면 로그인과 같은 실패 횟수에 합산합니다.
+- **교사 PIN 6자리·잠금**: 교사 PIN은 **숫자 6자리**로 설정하며 `000000`·`111111` 같은 반복 숫자, `123456`·`654321`·`012345` 같은 연속 숫자는 거부합니다. **5회 연속 실패하면 5분(300초) 잠금**되고 남은 횟수·잠금 시간이 로그인 화면과 [교사 PIN 변경]에 표시됩니다. 맞게 입력하면 오류 횟수와 잠금은 즉시 0으로 초기화됩니다. 실패 횟수·잠금 만료 시각은 Apps Script `CacheService`(`tpinfail`·`tpinlock_until`, 300초)에 보관합니다.
+  - **PIN 해시 저장·자동 이전**: 교사 PIN은 스크립트 속성에 `sha256$솔트$해시`(솔트 + PIN + `APP_SECRET`)로만 저장됩니다. 예전 `Code.gs`가 평문 `TEACHER_PIN`을 속성에 저장해 둔 경우, 새 코드로 로그인할 때 한 번 일치를 확인하고 즉시 해시로 바꿔 저장합니다.
+  - **PIN 변경 시 기존 토큰 무효화**: 교사 토큰(HMAC, 12시간)에 `PIN_VERSION`을 넣어 두고, PIN을 바꾸면 버전을 올려 이전에 로그인한 교사 토큰을 모두 무효화합니다.
+  - **구 4자리 PIN 전환 호환**: 4자리 PIN이 저장되어 있던 경우에도 새 `Code.gs` 배포 후 그 PIN으로 로그인할 수 있게 허용하고, 로그인 응답의 `needsSixDigitPin` 플래그로 웹앱에 「[명렬·설정] > 교사 PIN 변경」에서 6자리로 바꾸라는 노란 경고 배너를 띄웁니다.
+  - 새 PIN 설정·변경(`teacherChangePin`, 시트 메뉴 `[활동소감 > 2) 선생님 PIN 설정]`, `setTeacherPin('…')`)은 숫자 6자리만 허용하고, 변경 시 현재 PIN을 틀리면 로그인과 같은 실패 횟수에 합산합니다.
+- **학생 첫 PIN 등록 제어**: `명렬·설정 > 🆕 학생 새 PIN 등록` 스위치(`setSettings` → 스크립트 속성 `ALLOW_NEW_STUDENT_PIN`, 기본 **허용** = 기존 동작 유지)를 끄면 PIN이 없는 학생의 첫 등록을 막아 다른 사람이 먼저 PIN을 선점하는 일을 막을 수 있습니다. PIN을 초기화한 학생은 다시 허용하거나 로그인할 수 없으니 필요할 때 다시 켜세요.
+- **명렬 추측 방지**: `studentCheck`는 인증 전에 PIN 등록 여부(`pinRegistered`)를 돌려주지 않고, 없는 학번과 이름 불일치 모두 `학번 또는 이름을 다시 확인해 주세요.`로 같은 응답을 줍니다. 학생 로그인 실패 횟수 확인·증가는 `LockService` 락 안에서 처리해 동시 추측으로 5회 제한을 우회하지 못합니다. 첫 PIN 등록 시에도 락 안에서 행을 다시 읽은 `rowIndex`에 씁니다.
+- **GET 요청 제한**: `doGet`(쿼리스트링·JSONP)은 비민감 조회 전용 `ping`·`teacherAuthStatus`·`studentCheck`만 허용하고 인증·쓰기·토큰 요청(`teacherAuth`, `teacherChangePin`, `studentAuth`, `studentSubmit`, `saveActivity` 등)은 `POST`만 받습니다(위반 시 `METHOD_NOT_ALLOWED`). 웹앱의 JSONP 폴백도 이 3종만 사용합니다.
 - **사진 보관**: Apps Script가 학생 Drive가 아닌 **선생님 계정의 Drive 폴더**(`학급_활동근거_사진`)에 비공개로 저장하고, 웹앱은 base64 프록시로 인증된 사용자에게만 보여 줍니다.
-- **PIN 보호**: PIN은 해시로만 저장되고, 연속 5회 실패하면 5분간 잠깁니다.
+- **PIN 보호**: 학생 PIN은 `학번:PIN:APP_SECRET` SHA-256 해시로만 저장되고, 연속 5회 실패하면 5분간 잠깁니다(실패 횟수는 락 안에서 갱신).
+- **학생 답변 초안 자동 저장**: 작성 중인 답변·행동 선택·사진 미리보기를 `activityNote.draft.<학번>.<활동ID>` 키로 기기에 자동 저장(350ms 디바운스 + `pagehide`/`visibilitychange`/`beforeunload` 즉시 플러시)합니다. 활동을 다시 열면 초안을 복원하고 `임시 저장된 내용을 불러왔어요.` 안내를 띄우며, 제출 성공 또는 `임시 저장 지우기`로 삭제됩니다.
+- **생기부 복사 미리보기**: 교사 [제출 확인] 카드의 `📋 답변 복사` 옆에 답변 원문 합본의 **NEIS 바이트**(한글 3B, 영문·숫자·공백·줄바꿈 1B, 질문 제외)와 2026 기재요령 한도(행발 900B, 자율·진로·동아리 1,500B), 주의 배지(가운뎃점 `·`, `이해함`/`깨달음`/`관찰됨` 등, URL·영문 약어, 마침표 없음)를 표시합니다. 전부 브라우저에서만 계산하며 시트에는 아무것도 쓰지 않습니다.
+- **PWA**: `manifest.webmanifest`(`display: standalone`, `theme_color #1f6f5c`)와 `icon-192.png`·`icon-512.png`가 있어 홈 화면에 추가하면 앱처럼 열립니다. 터치·작은 화면에서는 `.btn.sm` 높이를 42px로 키워 누르기 쉽게 했습니다.
 - **수식 주입 방지**: 시트에 쓰는 모든 값은 텍스트 서식으로 기록합니다(학생 답변이 수식으로 해석되지 않음).
 - **공개 저장소에 개인정보 없음**: `index.html` · `Code.gs`에 학생 명렬·학교명·시트 ID·실제 비밀번호가 없습니다. 연결 정보(`?api=…`)는 각 기기의 브라우저(localStorage)에만 저장됩니다.
 
@@ -153,8 +161,11 @@
 | 구분 | action |
 |---|---|
 | 학생 | `studentCheck`, `studentAuth`, `studentGetData`, `studentSubmit`, `studentGetImage` |
-| 교사 | `teacherAuth`, `teacherAuthStatus`, `teacherChangePin`, `teacherGetAll`, `saveActivity`, `deleteActivity`, `importRoster`, `deleteStudent`, `resetPin`, `saveStudentNotice`, `saveAnnotation`, `setReview`, `setParticipation`, `getImageData` |
+| 교사 | `teacherAuth`, `teacherAuthStatus`, `teacherChangePin`, `teacherGetAll`, `setSettings`, `saveActivity`, `deleteActivity`, `importRoster`, `deleteStudent`, `resetPin`, `saveStudentNotice`, `saveAnnotation`, `setReview`, `setParticipation`, `getImageData` |
 | 공통 | `ping` |
+
+- `doGet`은 `ping`·`teacherAuthStatus`·`studentCheck`만 허용합니다. 나머지(인증·쓰기·토큰 요청)는 `doPost` 전용입니다.
+- `setSettings`(`allowNewStudentPin`)와 `teacherGetAll`의 `settings`로 학생 새 PIN 등록 허용/잠금을 읽고 바꿉니다.
 
 - `teacherAuth`·`teacherChangePin` 응답(성공·실패 모두)에는 `failCount`, `maxFails`(5), `remaining`, `locked`, `retryAfterSec` 가 함께 옵니다. 잠금 중에는 코드 `LOCKED` 를 돌려줍니다.
 
@@ -182,13 +193,15 @@
 - **시트 초기 설정 다시 실행**: Apps Script 편집기에서 `setupSheets()` 실행(또는 시트 메뉴 **[활동소감 > 1) 시트·폴더 초기 설정]**). 머리글·열 너비·드롭다운·사진 폴더를 다시 정리합니다.
 - **학생 열람 기간 등 정책**: 토큰 유효 시간은 `Code.gs`의 `CONFIG.TOKEN_HOURS`에서 조정합니다(기본 12시간).
 
-## 보안 개편(6자리 PIN) 반영 시 재배포 방법
+## 보안 개편(6자리 PIN·해시 저장) 반영 시 재배포 방법
 1. 구글 시트 → **[확장 프로그램 > Apps Script]** → 기존 코드를 모두 지우고 새 `Code.gs` 전체를 붙여넣고 **저장**합니다.
 2. Apps Script 오른쪽 위 **[배포 > 배포 관리]** → 현재 배포의 **연필(✏️ 수정)** → 버전에서 **[새 버전]** 선택 → **[배포]**.
    - **[배포 > 새 배포]** 로 새로 만들면 웹 앱 URL이 바뀝니다. 반드시 **배포 관리 > 수정 > 새 버전**으로 올려 기존 주소를 유지하세요.
 3. 웹앱 `?mode=teacher` → 교사 PIN 로그인 → **[명렬·설정 > 🔐 교사 PIN 변경]** 에서 숫자 6자리 PIN을 설정합니다. (또는 시트 메뉴 **[활동소감 > 2) 선생님 PIN 설정]**)
-4. 학생에게는 기본 주소(또는 기존 QR)를 그대로 나눠 주고, 선생님은 `?mode=teacher` 주소를 즐겨찾기해 둡니다.
-5. `index.html`은 GitHub `main` 브랜치에 올리면 GitHub Pages에 자동 반영됩니다.
+   - 기존에 저장된 평문 PIN이 있으면 첫 로그인 때 자동으로 해시로 바뀝니다. PIN을 바꾸면 그 전에 로그인해 둔 다른 기기의 교사 화면은 다시 로그인해야 합니다.
+4. **[명렬·설정 > 🆕 학생 새 PIN 등록]** 스위치는 처음에는 **허용**입니다. 모든 학생이 PIN을 등록했으면 **잠금**으로 바꿔 두면 다른 사람이 먼저 PIN을 등록하는 일을 막을 수 있습니다.
+5. 학생에게는 기본 주소(또는 기존 QR)를 그대로 나눠 주고, 선생님은 `?mode=teacher` 주소를 즐겨찾기해 둡니다.
+6. `index.html`·`manifest.webmanifest`·`icon-*.png`은 GitHub `main` 브랜치에 올리면 GitHub Pages에 자동 반영됩니다.
 
 ## 라이선스
 개인·학교 현장 사용을 위해 공개한 파일입니다. 자유롭게 복사·수정해 사용하세요.
