@@ -287,6 +287,22 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .qr-wrap canvas{width:min(270px,72vw);height:auto;image-rendering:pixelated;border-radius:14px;border:1px solid var(--line)}
 .qr-url{font-size:11.5px;word-break:break-all;color:var(--muted);background:#f5f8f7;border-radius:10px;padding:8px 10px;margin:4px 0 10px}
 .qr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.qr-short{border:1.5px solid #bfe3d6;background:#f2faf7;border-radius:12px;padding:10px 11px;margin:2px 0 10px}
+.qr-short.loading{background:#f5f8f7;border-color:var(--line)}
+.qr-short.err{background:#fff6df;border-color:#f0cf7a}
+.qr-short .qs-label{font-size:11.5px;font-weight:800;color:var(--brand-ink);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qr-short .qs-tag{font-size:10.5px;font-weight:700;color:#4b6a60;background:#e4f2ec;border-radius:999px;padding:2px 8px}
+.qr-short .qs-url{font-size:16px;font-weight:800;color:#145c33;word-break:break-all;letter-spacing:.01em;line-height:1.35}
+.qr-short.loading .qs-url{font-size:12.8px;font-weight:700;color:var(--muted)}
+.qr-short.err .qs-url{font-size:12.3px;font-weight:600;color:#6b4e00;line-height:1.55}
+.qr-short .qs-input{display:flex;gap:6px;margin-top:8px}
+.qr-short .qs-input input{flex:1;min-width:0;font-size:13px;padding:8px 10px;border:1.5px solid #e3d3a8;border-radius:10px;background:#fff}
+.qr-short .qs-input .btn{flex:none}
+.qr-short .qr-actions{margin:9px 0 0}
+.qr-short .hint{margin:6px 0 0}
+.qr-orig{margin-bottom:8px}
+.qr-orig summary{font-size:12.3px;font-weight:700;color:var(--muted);cursor:pointer;padding:4px 0}
+.qr-orig .qr-url{margin-top:4px}
 .url-state{font-size:12.5px;border-radius:10px;padding:8px 11px;margin-bottom:10px;word-break:break-all}
 .url-state.on{background:var(--green-soft);color:#145c33;font-weight:700}
 .url-state.off{background:#fff6df;color:#6b4e00;font-weight:700}
@@ -675,7 +691,9 @@ var QRCodeMini = (function () {
     editingActivity: null,
     rosterText: '',
     apiInput: '',
-    lastQrLink: ''
+    lastQrLink: '',
+    qrShort: null, // { url, source } | { error: true } | null(생성 중)
+    qrShortPending: null
   };
 
   var AREAS = ['자율', '진로', '동아리', '행발'];
@@ -2690,7 +2708,19 @@ var QRCodeMini = (function () {
       return;
     }
     if (act === 't-qr') { openQrModal(); return; }
-    if (act === 'qr-copy-link') { copyText(APP.lastQrLink).then(function (ok) { toast(ok ? '학생 접속 링크를 복사했어요.' : '복사하지 못했어요.'); }); return; }
+    if (act === 'qr-copy-link') { copyText(APP.lastQrLink).then(function (ok) { toast(ok ? '원본 링크를 복사했어요.' : '복사하지 못했어요.'); }); return; }
+    if (act === 'qr-copy-short') {
+      var shortNow = APP.qrShort && APP.qrShort.url;
+      if (!shortNow) { toast('아직 단축 링크가 없어요.'); return; }
+      copyText(shortNow).then(function (ok) { toast(ok ? '단축 링크를 복사했어요.' : '복사하지 못했어요.'); });
+      return;
+    }
+    if (act === 'qr-short-save') { saveManualShortUrl(); return; }
+    if (act === 'qr-short-retry') {
+      if (!APP.lastQrLink) return;
+      APP.qrShort = null; renderQrShortArea(); startShorten(APP.lastQrLink);
+      return;
+    }
     if (act === 'qr-save') { saveQrImage(); return; }
   });
 
@@ -3080,22 +3110,145 @@ var QRCodeMini = (function () {
     });
   }
 
+  /* ---------- 학생 배포용 단축 URL (is.gd → v.gd → tinyurl.com) ---------- */
+  var LS_SHORT_PREFIX = 'an_short_url:';
+  function shortCacheKey() { return LS_SHORT_PREFIX + (APP.apiUrl || '') + '|' + location.origin + location.pathname; }
+  function readShortCache() {
+    try {
+      var v = String(localStorage.getItem(shortCacheKey()) || '').trim();
+      return /^https?:\/\/\S+$/i.test(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function writeShortCache(url) {
+    try { if (url) localStorage.setItem(shortCacheKey(), url); else localStorage.removeItem(shortCacheKey()); } catch (e) {}
+  }
+  function fetchShortText(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false, timer = null, ctrl = null;
+      function finish(err, val) {
+        if (done) return;
+        done = true; if (timer) clearTimeout(timer);
+        if (err) reject(err); else resolve(val);
+      }
+      timer = setTimeout(function () {
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        finish(new Error('timeout'));
+      }, ms || 8000);
+      var opts = { method: 'GET', cache: 'no-store' };
+      try { if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); opts.signal = ctrl.signal; } } catch (e) {}
+      fetch(url, opts).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      }).then(function (txt) { finish(null, txt); }).catch(function (e) { finish(e); });
+    });
+  }
+  function fetchShortFrom(provider, longUrl) {
+    var enc = encodeURIComponent(longUrl);
+    var url = provider.json
+      ? 'https://' + provider.host + '/create.php?format=json&url=' + enc
+      : 'https://' + provider.host + '/api-create.php?url=' + enc;
+    return fetchShortText(url, 8000).then(function (txt) {
+      var out = '';
+      if (provider.json) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) { throw new Error('bad json'); }
+        if (!data || data.errorcode || !data.shorturl) throw new Error('no shorturl');
+        out = String(data.shorturl).trim();
+      } else {
+        out = String(txt || '').trim();
+      }
+      if (!/^https?:\/\/\S+$/i.test(out) || out.length > 120) throw new Error('bad short url');
+      return out;
+    });
+  }
+  function shortenLink(longUrl) {
+    var providers = [
+      { host: 'is.gd', json: true },
+      { host: 'v.gd', json: true },
+      { host: 'tinyurl.com', json: false }
+    ];
+    var i = 0;
+    function next() {
+      if (i >= providers.length) return Promise.reject(new Error('all shorteners failed'));
+      var p = providers[i++];
+      return fetchShortFrom(p, longUrl).catch(function () { return next(); });
+    }
+    return next();
+  }
+  function renderQrShortArea() {
+    var el = document.getElementById('qrShortArea');
+    if (!el) return;
+    var st = APP.qrShort;
+    if (st && st.url) {
+      el.innerHTML = '<div class="qr-short">' +
+        '<div class="qs-label"><span>🔗 단축 링크</span><span class="qs-tag">' + (st.source === 'manual' ? '직접 입력 저장' : (st.source === 'cache' ? '저장된 단축 링크' : '자동 생성')) + '</span></div>' +
+        '<div class="qs-url" id="qrShortUrl">' + esc(st.url) + '</div>' +
+        '<div class="qr-actions"><button type="button" class="btn primary" data-act="qr-copy-short">🔗 단축 링크 복사</button></div>' +
+        '</div>';
+      return;
+    }
+    if (st && st.error) {
+      el.innerHTML = '<div class="qr-short err">' +
+        '<div class="qs-label"><span>🔗 단축 링크</span></div>' +
+        '<div class="qs-url">자동 단축에 실패했어요 (브라우저 제한/네트워크). 원본 링크를 복사하거나 is.gd에서 직접 줄여 붙여 넣을 수 있어요.</div>' +
+        '<div class="qs-input"><input type="text" id="qrShortManual" aria-label="단축 URL 직접 입력" placeholder="단축 URL 직접 입력·저장 (https://is.gd/...)" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" class="btn primary sm" data-act="qr-short-save">저장</button></div>' +
+        '<div class="qr-actions"><button type="button" class="btn ghost sm" data-act="qr-short-retry">🔄 자동 단축 다시 시도</button></div>' +
+        '<p class="hint">직접 입력·저장한 단축 URL은 이 기기에 기억돼 다음부터 바로 표시됩니다.</p>' +
+        '</div>';
+      return;
+    }
+    el.innerHTML = '<div class="qr-short loading">' +
+      '<div class="qs-label"><span>🔗 단축 링크</span></div>' +
+      '<div class="qs-url">⏳ 단축 URL 생성 중...</div></div>';
+  }
+  function startShorten(link) {
+    if (APP.qrShortPending === link) return;
+    APP.qrShortPending = link;
+    shortenLink(link).then(function (shortUrl) {
+      if (APP.qrShortPending === link) APP.qrShortPending = null;
+      writeShortCache(shortUrl);
+      if (APP.lastQrLink !== link) return;
+      APP.qrShort = { url: shortUrl, source: 'auto' };
+      renderQrShortArea();
+    }).catch(function () {
+      if (APP.qrShortPending === link) APP.qrShortPending = null;
+      if (APP.lastQrLink !== link) return;
+      APP.qrShort = { error: true };
+      renderQrShortArea();
+    });
+  }
+  function saveManualShortUrl() {
+    var inp = document.getElementById('qrShortManual');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if (!/^https?:\/\/\S+$/i.test(v)) { toast('https://로 시작하는 단축 주소를 입력해 주세요.'); return; }
+    if (v.length >= String(APP.lastQrLink || '').length) { toast('원본 링크보다 짧은 단축 주소를 넣어 주세요.'); return; }
+    writeShortCache(v);
+    APP.qrShort = { url: v, source: 'manual' };
+    renderQrShortArea();
+    toast('단축 URL을 저장했어요.');
+  }
+
   function openQrModal() {
     if (!APP.apiUrl) { toast('먼저 Apps Script 웹앱 주소를 연결해 주세요.'); return; }
     var base = location.origin + location.pathname;
     var link = base + '?api=' + encodeURIComponent(APP.apiUrl);
     APP.lastQrLink = link;
-    openModal('<div class="modal-panel"><div class="modal-head"><h3>📱 학생 배포용 QR 코드</h3><button type="button" class="modal-x" data-act="modal-close">✕</button></div>' +
+    var cached = readShortCache();
+    APP.qrShort = cached ? { url: cached, source: 'cache' } : null;
+    openModal('<div class="modal-panel" role="dialog" aria-modal="true" aria-label="학생 배포용 QR 코드"><div class="modal-head"><h3>📱 학생 배포용 QR 코드</h3><button type="button" class="modal-x" data-act="modal-close">✕</button></div>' +
       '<div class="qr-wrap"><canvas id="qrCanvas" aria-label="학생 접속 QR 코드"></canvas></div>' +
-      '<p class="qr-url">' + esc(link) + '</p>' +
-      '<div class="qr-actions"><button type="button" class="btn primary" data-act="qr-copy-link">🔗 링크 복사</button><button type="button" class="btn ghost" data-act="qr-save">⬇️ QR 이미지 저장</button></div>' +
-      '<p class="hint">학생이 휴대폰 카메라로 QR을 찍거나 링크를 열면 바로 접속합니다. 교실 화면에 띄워두거나 인쇄해서 나눠 주세요.</p></div>');
+      '<div id="qrShortArea"></div>' +
+      '<div class="qr-actions"><button type="button" class="btn ghost" data-act="qr-copy-link">📋 원본 링크 복사</button><button type="button" class="btn ghost" data-act="qr-save">⬇️ QR 이미지 저장</button></div>' +
+      '<details class="qr-orig"><summary>원본 링크 보기</summary><p class="qr-url">' + esc(link) + '</p></details>' +
+      '<p class="hint">QR 코드는 원본 링크로 그려져 단축 서비스 장애와 관계없이 항상 작동합니다. 학생에게는 짧은 단축 링크를 알려 주거나 QR을 찍게 하세요. 교실 화면에 띄워두거나 인쇄해서 나눠 주세요.</p></div>');
     try {
       QRCodeMini.drawCanvas(document.getElementById('qrCanvas'), link, { width: 360 });
     } catch (e) {
       var wrap = document.querySelector('.qr-wrap');
       if (wrap) wrap.innerHTML = '<p class="hint">QR을 만들지 못했어요: ' + esc(e.message) + '</p>';
     }
+    renderQrShortArea();
+    if (!cached) startShorten(link);
   }
   function saveQrImage() {
     var c = document.getElementById('qrCanvas');
