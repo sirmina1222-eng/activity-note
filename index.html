@@ -1255,6 +1255,14 @@ function buildRegexes() {
   var R = RT.rules;
   RX.hardNeg = R.hardNegative.slice().sort(function (a, b) { return b.length - a.length; });
   RX.aiList = (R.aiCliches || []).slice().sort(function (a, b) { return b.phrase.length - a.phrase.length; });
+  RX.hardForbidden = (R.hardForbidden || []).slice().sort(function (a, b) { return b.length - a.length; });
+  RX.hardForbiddenAlts = {};
+  RX.hardForbidden.forEach(function (w) {
+    for (var hi = 0; hi < (R.aiCliches || []).length; hi++) {
+      var hc = R.aiCliches[hi];
+      if (hc.phrase === w) { RX.hardForbiddenAlts[w] = hc.alts || []; break; }
+    }
+  });
   RX.amp = R.exaggerationCaution.slice().sort(function (a, b) { return b.length - a.length; });
   RX.weak = R.weakWords.slice().sort(function (a, b) { return b.length - a.length; });
   RX.obsWords = ['관찰됨', '관찰되어', '관찰한', '이해함', '이해하고', '이해하며', '이해하는', '이해를 돕', '파악함', '파악하고', '파악하며', '파악하려', '인지함', '인지하고', '인지하며', '보임', '돋보임', '학생임', '기대됨', '공동체'].sort(function (a, b) { return b.length - a.length; });
@@ -1720,11 +1728,32 @@ function guardScan(text, opts) {
   /* 19) 쉼표 수동 확인 */
   var comma = commaCheck(raw);
 
+  /* 19-b) 전면 금지어 — saenggibu_guard.py DEFAULT_FORBIDDEN 55종 1:1 미러 (모든 모드 빨간 차단) */
+  function spanCovered(list, start, end) {
+    for (var ci = 0; ci < list.length; ci++) {
+      var hit = list[ci];
+      if (!hit.match || hit.index < 0) continue;
+      if (hit.index <= start && end <= hit.index + hit.match.length) return true;
+    }
+    return false;
+  }
+  (RX.hardForbidden || []).forEach(function (w) {
+    var idx = raw.indexOf(w);
+    while (idx >= 0) {
+      if (!spanCovered(red, idx, idx + w.length)) {
+        addRed('FORBIDDEN', '금지·상투어(전면 금지): ' + w, idx, w, RX.hardForbiddenAlts[w] || [{ text: '이 말 대신 행동·장면으로 풀어 쓰기' }]);
+      }
+      idx = raw.indexOf(w, idx + w.length);
+    }
+  });
+  // 같은 자리가 이미 빨간 차단이면 노란 주의는 중복 표시하지 않는다.
+  yellow = yellow.filter(function (h) { return !(h.match && h.index >= 0 && spanCovered(red, h.index, h.index + h.match.length)); });
+
   /* 20) 통계 */
   var factScore = 0, evalScore = 0;
   factScore += (raw.match(/\d+(?:\.\d+)?(?:회|번|분|개|명|권|쪽|점|%|시간|일|주|달|학기|년)/g) || []).length * 2;
   factScore += (raw.match(/(?:매일|매주|매월|매번|학기 초|학기 말|학년 말|종례 후|쉬는 시간마다|점심시간마다|직접|만들어|제안했|정리했|기록했|확인했|연습했|실천했|이어 감|거르지 않)/g) || []).length;
-  evalScore += (raw.match(/(?:귀감|신망|신뢰|버팀목|자리 잡|이어짐|드러남|단단|깊음|자람|결이|태도가|성품|사람임)/g) || []).length;
+  evalScore += (raw.match(/(?:신망|버팀목|자리 잡|이어짐|드러남|단단|깊음|자람|결이|태도가|성품|사람임)/g) || []).length;
 
   var bytes = neisBytes(raw);
   return {
@@ -1866,6 +1895,7 @@ var FACT_TO_COMP = {
 
 /* ---------------- 실시간 연상 보조 ---------------- */
 function buildAssist(text, opts) {
+  buildRegexes();
   opts = opts || {};
   var L = RT.lex, R = RT.rules;
   var t = String(text || '');
@@ -1926,7 +1956,12 @@ function buildAssist(text, opts) {
     });
     vocabRaw = kwChips.concat(vocabRaw);
   }
-  nextRaw = dedupeChips(nextRaw); vocabRaw = dedupeChips(vocabRaw); closeRaw = dedupeChips(closeRaw);
+  function noBannedChip(c) {
+    var fw = RX.hardForbidden || [];
+    for (var bi = 0; bi < fw.length; bi++) if (String(c.text || '').indexOf(fw[bi]) >= 0) return false;
+    return true;
+  }
+  nextRaw = dedupeChips(nextRaw).filter(noBannedChip); vocabRaw = dedupeChips(vocabRaw).filter(noBannedChip); closeRaw = dedupeChips(closeRaw).filter(noBannedChip);
   // 현재 슬롯에서 맺음 칩은 4에서 강조
   var nextChips = takeBalanced(demote(withCounts(nextRaw)), 12);
   var vocabChips = takeBalanced(demote(withCounts(vocabRaw)), 12);
@@ -2380,7 +2415,7 @@ function shellHtml() {
       '<div class="aw-menu" id="awMoreMenu">' +
         '<button type="button" class="btn ghost sm aw-menu-btn" data-act="aw-menu-toggle" aria-expanded="false" id="awMoreBtn">⋯ 백업·예시집</button>' +
         '<div class="aw-menu-pop" id="awMorePop" hidden>' +
-          '<div class="aw-card-h" style="margin-bottom:5px">⚙️ 관리 <span class="aw-pill" id="awDataChip">규칙 v1.0</span></div>' +
+          '<div class="aw-card-h" style="margin-bottom:5px">⚙️ 관리 <span class="aw-pill" id="awDataChip">규칙 v1.1</span></div>' +
           '<div class="aw-btnrow" style="margin-top:0">' +
             '<button type="button" class="btn ghost sm" data-act="aw-backup">💾 JSON 백업</button>' +
             '<label class="btn ghost sm aw-filebtn">↩ JSON 복원<input type="file" id="awBackupFile" accept=".json,application/json" hidden></label>' +
@@ -2501,7 +2536,7 @@ function shellHtml() {
   h += '</section>';
   h += '</div>'; // grid
 
-  h += '<div class="aw-foot">기준: 2026학년도 기재요령 · 12-23~24 최신 손맛 기준 · 관찰·이해류·AI 상투어·과장·부정어 추천 칩 0건 · 자동 덮어쓰기 없음(칩은 삽입만) · <code>Code.gs</code> 무변경</div>';
+  h += '<div class="aw-foot">기준: 2026학년도 기재요령 · 12-23~24 최신 손맛 기준 · 12-25 AI 상투어 전면 금지(<code>saenggibu_guard.py</code> 55종 미러) · 관찰·이해류·AI 상투어·과장·부정어 추천 칩 0건 · 자동 덮어쓰기 없음(칩은 삽입만) · <code>Code.gs</code> 무변경</div>';
   h += '</div>'; // wrap
   return h;
 }
