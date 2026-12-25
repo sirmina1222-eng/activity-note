@@ -285,6 +285,69 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .pin-badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
 .pin-badge.ok{background:var(--green-soft);color:var(--green)}
 .pin-badge.no{background:var(--grey-soft);color:#6c7c76}
+/* 명렬 분리 입력(학년·반·번호·이름) · 학급별 공개 */
+.roster-form{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0 12px;background:#f8faf9}
+.roster-form.editing{border-color:#9fd3c2;background:#f1faf6}
+.rf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.rf-head b{font-size:13.5px}
+.rf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rf-grid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.rf-grid input{width:100%;min-width:0;padding:8px 6px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-weight:700;background:#fff;color:var(--ink)}
+.rf-grid input:focus{outline:0;border-color:var(--brand-2)}
+.rf-grid input[type=number]{text-align:center;font-variant-numeric:tabular-nums}
+.rf-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rf-preview{font-size:12.5px;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:4px 10px;line-height:1.4}
+.rf-preview.warn{background:var(--grey-soft);color:var(--muted)}
+.roster-parse-preview{font-size:12.3px;font-weight:700;color:var(--brand-ink);margin-top:6px;line-height:1.5}
+.roster-parse-preview.warn{color:#8a4500}
+.roster-parse-preview .sk{color:var(--red);font-weight:700;display:block;margin-top:2px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.roster-table{width:100%;min-width:760px;border-collapse:collapse;font-size:12.8px}
+.roster-table th{background:var(--brand-soft);color:var(--brand-ink);font-size:11.5px;font-weight:800;padding:7px 8px;text-align:left;white-space:nowrap}
+.roster-table td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.roster-table td.num{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.roster-table td.nm{font-weight:800;white-space:nowrap}
+.roster-table td.sid{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.roster-table td.nt{max-width:190px;font-size:11.8px;color:#7a5200;line-height:1.4;word-break:break-word}
+.roster-table td.act{white-space:nowrap}
+.roster-table td.act .btn.sm{padding:4px 8px;font-size:11.5px;min-height:0;margin:1px}
+.roster-table tr.editing-row{background:#f1faf6}
+.roster-table .nt-empty{color:#a9b6b1}
+.cls-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cls-chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:#fff;color:#66756f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer;line-height:1.3}
+.cls-chip.on{border-color:#7cc9b0;background:#e7f7f0;color:#0f6b4f}
+.cls-chip.on::before{content:"✓ ";font-weight:800}
+.cls-chip.off::before{content:"○ ";font-weight:800}
+.cls-chip:active{transform:scale(.97)}
+.cls-chip .cnt{font-size:11px;font-weight:700;opacity:.75}
+.cls-chip.master{border-style:dashed}
+.vis-seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.vis-seg button{border:0;background:transparent;padding:7px 11px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap}
+.vis-seg button + button{border-left:1px solid var(--line)}
+.vis-seg button.on{background:var(--brand);color:#fff}
+.vis-box{border:1.5px solid var(--line);border-radius:13px;padding:10px 11px;margin:4px 0 10px;background:#fbfdfc}
+.vis-box .vb-title{font-size:13.5px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vis-box .vb-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+.vis-add{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.vis-add input{width:92px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;text-align:center;background:#fff}
+.vis-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}
+.vbadge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.4}
+.vbadge.all{background:var(--green-soft);color:var(--green)}
+.vbadge.none{background:var(--grey-soft);color:#6c7c76}
+.vbadge.cls{background:#e4f2ec;color:#145c33;border:1px solid #bfe3d6}
+.act-class-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px;padding-top:7px;border-top:1px dashed var(--line)}
+.act-class-row .lbl{font-size:11.5px;font-weight:800;color:var(--muted)}
+.act-class-hint{font-size:11.5px;color:var(--muted);font-weight:600}
+.login-mode-switch{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:10px}
+.login-mode-switch button{border:0;background:#fff;padding:7px 12px;font-size:12.8px;font-weight:800;color:var(--muted);cursor:pointer}
+.login-mode-switch button + button{border-left:1px solid var(--line)}
+.login-mode-switch button.on{background:var(--brand);color:#fff}
+.login-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.login-parts label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.login-parts input{width:100%;min-width:0;padding:9px 6px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-weight:800;text-align:center;background:#fff;color:var(--ink)}
+.login-id-preview{margin:8px 0 2px;font-size:12.8px;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);border-radius:999px;padding:5px 11px;display:inline-block;line-height:1.4}
+.login-id-preview.warn{background:var(--grey-soft);color:var(--muted)}
+@media (max-width:420px){.rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .qr-wrap{display:flex;justify-content:center;padding:10px 0 6px}
 .qr-wrap canvas{width:min(270px,72vw);height:auto;image-rendering:pixelated;border-radius:14px;border:1px solid var(--line)}
 .qr-url{font-size:11.5px;word-break:break-all;color:var(--muted);background:#f5f8f7;border-radius:10px;padding:8px 10px;margin:4px 0 10px}
@@ -403,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .aw-pill.bank{background:var(--purple-soft);color:var(--purple)}
 .aw-pill.bad{background:var(--red-soft);color:var(--red)}
 .aw-filebtn{position:relative;overflow:hidden;cursor:pointer}
-.aw-grid{display:grid;grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:12px;align-items:start}
+.aw-grid{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:10px;align-items:start}
 .aw-left,.aw-right{display:flex;flex-direction:column;gap:12px;min-width:0}
 .aw-card{padding:14px 14px 15px}
 .aw-card-h{font-size:13.5px;font-weight:800;color:var(--brand-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -608,6 +671,60 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .aw-loading{padding:26px 16px;text-align:center;font-size:13.5px}
 .aw-loading .e-ico{font-size:30px;margin-bottom:6px}
 .aw-raw>summary::-webkit-details-marker{color:var(--brand-2)}
+/* 2026-12-25 정리: 슬림 1줄 헤더 · 2칸 · 하단 보조 탭 */
+.aw-top.aw-slim{align-items:center;padding:8px 12px;gap:8px;flex-wrap:wrap}
+.aw-hd-l{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1 1 auto}
+.aw-hd-title{font-size:14px;font-weight:800;color:var(--brand-ink);white-space:nowrap}
+.aw-hd-select{min-width:0;font-size:12.3px;font-weight:700;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);height:34px}
+.aw-student-sel{max-width:190px}
+.aw-class-sel{max-width:104px}
+.aw-hd-modes{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.aw-hd-modes .aw-mode{padding:5px 8px;font-size:11.8px;min-height:32px;border-radius:9px}
+.aw-hd-modes .aw-mode.on{box-shadow:none}
+.aw-menu{position:relative}
+.aw-menu-btn{white-space:nowrap}
+.aw-menu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(360px,86vw);background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,35,28,.22);padding:10px 11px}
+.aw-menu-pop[hidden]{display:none}
+.aw-menu-sec{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.aw-edit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.aw-edit-head .aw-active{margin-bottom:0}
+.aw-edit-btns{margin:0}
+.aw-edit-btns .btn.sm{padding:5px 10px;font-size:12px;min-height:32px}
+.aw-edit-card .aw-editor{min-height:200px}
+.aw-edit-card .aw-gauge{margin-top:7px;padding:7px 10px}
+.aw-guard{margin-top:8px;padding:7px 10px;border-radius:12px}
+.aw-guard-head{font-size:12.5px}
+.aw-guard-toggle{border:0;background:var(--grey-soft);color:var(--muted);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:4px;cursor:pointer}
+.aw-tabs{display:flex;gap:4px;background:#e9efec;border-radius:12px;padding:3px;margin-top:10px}
+.aw-tabs button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:9px;font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;cursor:pointer}
+.aw-tabs button.on{background:#fff;color:var(--brand-ink);box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.aw-panel{display:none;margin-top:8px}
+.aw-panel.on{display:block}
+.aw-panel .aw-card{margin-bottom:0}
+.aw-panel .aw-slot{margin-top:0}
+.aw-panel .aw-guard-head{margin-bottom:2px}
+.aw-slot-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.aw-slot-tab{border:1.5px solid #cfe0d9;background:#fff;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:800;color:var(--muted);cursor:pointer}
+.aw-slot-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.aw-tone-chips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}
+.aw-tone-chip{border:1.5px solid #d4e3dd;background:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;color:#48605a;cursor:pointer}
+.aw-tone-chip.on{background:var(--brand-ink);border-color:var(--brand-ink);color:#fff}
+.aw-tone-chip.t-handmat.on{background:#b26a10;border-color:#b26a10}
+.aw-tone-chip.t-seryeon.on{background:var(--blue);border-color:var(--blue)}
+.aw-tone-chip.t-kyoto.on{background:var(--purple);border-color:var(--purple)}
+.aw-kw-details{margin:6px 0 4px;border:1px dashed #cfe0d9;border-radius:10px;padding:5px 8px;background:#fbfdfc}
+.aw-kw-details>summary{font-size:12.2px;font-weight:800;color:var(--brand-ink);cursor:pointer;padding:2px 0}
+.aw-kw-details .aw-kwrow{margin:6px 0 2px}
+.aw-sv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.aw-sv-grid .aw-survey-item{margin-bottom:0;padding:6px 7px;min-height:0;gap:6px}
+.aw-sv-grid .aw-sv-title{font-size:11.8px}
+.aw-sv-grid .aw-sv-meta{font-size:10.5px}
+.aw-sv-grid .aw-survey-item input{width:16px;height:16px;margin-top:2px}
+.aw-compact-memo #awMemo{min-height:70px;font-size:13px}
+.aw-compact-memo .aw-pin-head{margin:7px 0 4px}
+.aw-keyline{margin-bottom:6px;border:1px dashed var(--line);border-radius:10px;padding:3px 8px;background:#fbfdfc}
+.aw-keyline>summary{font-size:11.8px;font-weight:800;color:var(--brand-ink);cursor:pointer;padding:2px 0}
+.aw-keyline .aw-keywarn{margin:4px 0;min-height:0}
 
 @media (max-width:900px){
   .aw-grid{grid-template-columns:1fr}
@@ -615,6 +732,13 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   .aw-left{order:2}
   .aw-right{order:1}
   .aw-zone{margin-left:0}
+}
+@media (max-width:560px){
+  .aw-tabs button{font-size:11.2px;padding:8px 1px}
+  .aw-hd-modes{width:100%}
+  .aw-hd-select{max-width:135px}
+  .aw-class-sel{max-width:92px}
+  .aw-menu-pop{position:fixed;left:8px;right:8px;bottom:10px;top:auto;width:auto;max-height:70vh;overflow:auto}
 }
 @media (max-width:480px){
   .t-tabs button{font-size:12.3px;padding:10px 2px}
@@ -933,7 +1057,8 @@ var state = {
   selSurveys: {}, // "studentId|areaKey" -> { ids: [activityId...], manual: true }
   texts: {}, memos: {}, pins: {}, snapshots: {}, rows: [],
   bankMeta: { count: 0, updatedAt: '', sourceName: '' },
-  showAllBank: false, focusKeyword: '', snapKey: null, diffIdx: null
+  showAllBank: false, focusKeyword: '', snapKey: null, diffIdx: null,
+  awClassFilter: 'all'
 };
 
 var RT = {
@@ -942,7 +1067,8 @@ var RT = {
   examples: [], examplesLower: [], bankItems: [],
   classCounts: {}, classAnalysis: null,
   timers: {}, chipTexts: null, bankOpen: null, searchQ: '',
-  assist: null, guard: null, lastAssistAt: 0, editCount: 0
+  assist: null, guard: null, lastAssistAt: 0, editCount: 0,
+  tab: 'vocab', toneFilter: 'all', slotView: 'auto', menuOpen: false, guardOpen: null
 };
 
 function nowIso() {
@@ -990,6 +1116,7 @@ function loadState() {
     if (Array.isArray(o.rows)) state.rows = o.rows;
     if (o.bankMeta && typeof o.bankMeta === 'object') state.bankMeta = o.bankMeta;
     if (o.focusKeyword) state.focusKeyword = String(o.focusKeyword);
+    if (o.awClassFilter) state.awClassFilter = String(o.awClassFilter);
   } catch (e) {}
 }
 function serializeState() {
@@ -997,7 +1124,8 @@ function serializeState() {
     v: 1, mode: state.mode, activeKey: state.activeKey, activeName: state.activeName,
     selStudentId: state.selStudentId, selActivityId: state.selActivityId,
     selSurveys: state.selSurveys, texts: state.texts, memos: state.memos, pins: state.pins,
-    snapshots: state.snapshots, rows: state.rows, bankMeta: state.bankMeta, focusKeyword: state.focusKeyword
+    snapshots: state.snapshots, rows: state.rows, bankMeta: state.bankMeta, focusKeyword: state.focusKeyword,
+    awClassFilter: state.awClassFilter
   };
 }
 function trimForStorage(obj) {
@@ -1741,7 +1869,8 @@ function buildAssist(text, opts) {
   opts = opts || {};
   var L = RT.lex, R = RT.rules;
   var t = String(text || '');
-  var slot = detectSlot(t);
+  var detectedSlot = detectSlot(t);
+  var slot = (opts.slotOverride && opts.slotOverride >= 1 && opts.slotOverride <= 4) ? Number(opts.slotOverride) : detectedSlot;
   var slotDef = R.slotDefs[slot - 1];
   var lastClause = lastClauseOf(t);
   var focus = opts.focusKeyword != null ? opts.focusKeyword : state.focusKeyword;
@@ -1811,7 +1940,7 @@ function buildAssist(text, opts) {
   var examples = scoreExamples(t, focus, opts.mode || state.mode, 4);
   var kws = extractKeywords(extractSurveyTextForStudent() + ' ' + t + ' ' + focus, 20);
   return {
-    slot: slot, slotDef: slotDef, lastClause: lastClause,
+    slot: slot, detectedSlot: detectedSlot, slotDef: slotDef, lastClause: lastClause,
     factType: ft.factType ? { id: ft.factType.id, name: ft.factType.name } : null,
     transitions: matchedTr.map(function (tr) { return { id: tr.id, label: tr.label }; }),
     next: nextChips, vocab: vocabChips, closing: closeChips, examples: examples, keywords: kws
@@ -1940,6 +2069,17 @@ function snippetScore(s) {
   return sc;
 }
 var KW_TERMS = ('회장 부회장 반장 부반장 서기 부서원 부서장 도우미 멘토 봉사 봉사활동 게시판 분리배출 분리수거 환기 급식 배식 청소 학급회의 학급 규칙 모둠 발표 토의 실험 프로젝트 캠페인 축제 체육대회 스포츠클럽 현장체험학습 독서 진로체험 진로 오답 노트 오답노트 플래너 배드민턴 줄넘기 축구 티볼 농구 안전교육 예방교육 인권 장애이해 약물 흡연 전자담배 디지털 소방 훈련 또래 도서관 상담 전학 전입 봉사자 자치회 대의원회 게임 중독 예방 환경 정화 질서 정리 담당').split(' ');
+function summaryKeywordOk(kw) {
+  var w = String(kw || '').trim();
+  if (w.length < 2) return false;
+  if (/[0-9]/.test(w)) return true;
+  for (var i = 0; i < KW_TERMS.length; i++) if (KW_TERMS[i] === w) return true;
+  // 잡다한 조사·어미·동사형 키워드(예: 읽었다·것이다·알고·좋아하)는 기본 칩에서 제외
+  if (/(?:다|요|며|고|하|해|했|했음|해냄|었다|았다|였다|는다|ㄴ다|이다|아니다|같다|같은|보인다|싶다|없다|있다|있음|없음|으며|이며|이고|되어|되고|해서|하여|하며|하면|하고|지고|지만|는데|인데|기로|기에|므로|도록|면서|으면서|겠|까|나|든|던|함|음|임|됨)$/.test(w)) return false;
+  if (/^(?:것|수|때|등|밖|향|적|간|중|때문|위해|통한|대한|관한|따른|이런|그런|어떤|매우|가장|정말|너무|조금|다시|아주|그냥|계속|자주|항상|늘|많이|잘|더|또|같이|함께|서로|모두|매일|매주|이번|그때)$/.test(w)) return false;
+  if (/^(?:읽|알|좋|싫|있|없|하|되|같|보|느끼|배우|깨닫|생각|말하|참여하|노력하|사용하|이용하|활용하|준비하|정리하|청소하|도와|도움|배려하|존중하|표현하|느낀|변화|시작하|계속하|끝내|마무리하|책임|실천하|지키|챙기|만들|살펴|살피|찾아|해결하|제안하|발표하|조사하|탐구하|기록하|작성하)/.test(w)) return false;
+  return true;
+}
 function extractSummaryKeywords(allCleanText) {
   var counts = {}, order = [];
   function bump(k) { if (!k || k.length < 1) return; if (!counts[k]) { counts[k] = 0; order.push(k); } counts[k]++; }
@@ -1951,12 +2091,12 @@ function extractSummaryKeywords(allCleanText) {
   while ((qm = qre.exec(s))) bump(qm[1].trim());
   // 3) 학교 활동 용어
   KW_TERMS.forEach(function (w) { if (w.length >= 2 && s.indexOf(w) >= 0) bump(w); });
-  // 4) 자주 나온 명사
-  extractKeywords(s, 40).forEach(function (w) { if (counts[w]) counts[w]++; else if (w.length >= 2) { counts[w] = 1; order.push(w); } });
+  // 4) 자주 나온 명사 (동사·어미형 제외)
+  extractKeywords(s, 60).forEach(function (w) { if (!summaryKeywordOk(w)) return; if (counts[w]) counts[w]++; else if (w.length >= 2) { counts[w] = 1; order.push(w); } });
   return order.map(function (k) { return { kw: k, count: counts[k] }; })
-    .filter(function (x) { return x.count >= 1 && x.kw.length >= 1; })
+    .filter(function (x) { return x.count >= 1 && x.kw.length >= 2; })
     .sort(function (a, b) { return b.count - a.count || b.kw.length - a.kw.length; })
-    .slice(0, 16);
+    .slice(0, 12);
 }
 function buildSurveyData(studentId, areaKey) {
   var ids = selectedSurveyIds(studentId, areaKey);
@@ -2199,123 +2339,184 @@ function compositeKeyForStudent(st) {
 }
 
 /* ---------------- 셸 HTML ---------------- */
+function modeBtnOrder(R) {
+  var want = ['jayul', 'jinro', 'dongari', 'haengbal', 'subject_practical', 'subject_essay'];
+  var have = (R && R.modeOrder) || Object.keys(R.modes);
+  var out = want.filter(function (m) { return R.modes[m]; });
+  have.forEach(function (m) { if (out.indexOf(m) < 0 && R.modes[m]) out.push(m); });
+  return out;
+}
+function slotTabButtonsHtml() {
+  var defs = (RT.rules && RT.rules.slotDefs) || [];
+  var h = '<button type="button" class="aw-slot-tab" data-act="aw-slot-tab" data-slot="auto" title="지금 쓰는 위치의 슬롯을 자동으로">자동</button>';
+  defs.forEach(function (d) {
+    h += '<button type="button" class="aw-slot-tab" data-act="aw-slot-tab" data-slot="' + d.id + '" title="' + escHtml(d.desc || '') + '">' + escHtml(d.label) + '</button>';
+  });
+  return h;
+}
+function toneChipsHtml() {
+  var tones = [['all', '전체'], ['handmat', '손맛'], ['seryeon', '세련'], ['kyoto', '교토식']];
+  return tones.map(function (t) {
+    return '<button type="button" class="aw-tone-chip' + (t[0] !== 'all' ? ' t-' + t[0] : '') + '" data-act="aw-tone" data-tone="' + t[0] + '">' + t[1] + '</button>';
+  }).join('');
+}
 function shellHtml() {
   var R = RT.rules, cfg = modeCfg(state.mode);
-  var modeBtns = (R.modeOrder || Object.keys(R.modes)).map(function (m) {
+  var modeBtns = modeBtnOrder(R).map(function (m) {
     var c = R.modes[m];
-    return '<button type="button" class="aw-mode' + (state.mode === m ? ' on' : '') + '" data-act="aw-mode" data-mode="' + m + '">' + escHtml(c.label) + '</button>';
+    return '<button type="button" class="aw-mode' + (state.mode === m ? ' on' : '') + '" data-act="aw-mode" data-mode="' + m + '" title="' + escHtml(c.limitLabel || '') + '">' + escHtml(c.label) + '</button>';
   }).join('');
   var h = '';
   h += '<div class="aw-wrap">';
-  h += '<div class="card aw-top">' +
-    '<div class="aw-top-l"><h2>✍️ 생기부 작성</h2>' +
-    '<p class="aw-sub">설문·원자료를 보며 직접 다듬는 편집기 · <b>기기(localStorage · IndexedDB)에만 저장</b> · 서버 전송 0 · <code>Code.gs</code> 무변경</p></div>' +
-    '<div class="aw-top-r"><span class="aw-pill" id="awDataChip">규칙 v1.0</span>' +
-    '<button type="button" class="btn ghost sm" data-act="aw-backup">💾 JSON 백업</button>' +
-    '<label class="btn ghost sm aw-filebtn">↩ JSON 복원<input type="file" id="awBackupFile" accept=".json,application/json" hidden></label>' +
+
+  /* ===== 상단 슬림 헤더 (1줄) ===== */
+  h += '<div class="card aw-top aw-slim">' +
+    '<div class="aw-top-l aw-hd-l"><span class="aw-hd-title">✍️ 생기부 작성</span>' +
+      '<select id="awClassFilter" class="aw-hd-select aw-class-sel" aria-label="학급 필터"></select>' +
+      '<select id="awStudentSel" class="aw-hd-select aw-student-sel" aria-label="학생 선택"></select>' +
+    '</div>' +
+    '<div class="aw-modes aw-hd-modes" id="awModes">' + modeBtns + '</div>' +
+    '<div class="aw-top-r">' +
+      '<div class="aw-menu" id="awMoreMenu">' +
+        '<button type="button" class="btn ghost sm aw-menu-btn" data-act="aw-menu-toggle" aria-expanded="false" id="awMoreBtn">⋯ 백업·예시집</button>' +
+        '<div class="aw-menu-pop" id="awMorePop" hidden>' +
+          '<div class="aw-card-h" style="margin-bottom:5px">⚙️ 관리 <span class="aw-pill" id="awDataChip">규칙 v1.0</span></div>' +
+          '<div class="aw-btnrow" style="margin-top:0">' +
+            '<button type="button" class="btn ghost sm" data-act="aw-backup">💾 JSON 백업</button>' +
+            '<label class="btn ghost sm aw-filebtn">↩ JSON 복원<input type="file" id="awBackupFile" accept=".json,application/json" hidden></label>' +
+          '</div>' +
+          '<div class="aw-menu-sec">' +
+            '<div class="aw-card-h" style="margin-bottom:4px">📚 내 전체 예시집 불러오기 <span class="aw-bank-badge" id="awBankBadge">0건</span></div>' +
+            '<p class="aw-mini">통합 예시집·행발 모음 같은 <b>.json / .csv</b> 파일을 고르면 이 기기 브라우저(<b>IndexedDB</b>)에만 저장되어 즉시 검색·연상에 쓰입니다. 서버 업로드 0 · 공개 저장소 노출 0.</p>' +
+            '<div class="aw-btnrow"><label class="btn primary sm aw-filebtn">📚 파일 고르기<input type="file" id="awBankFile" accept=".json,.csv,application/json,text/csv" hidden></label>' +
+            '<button type="button" class="btn danger sm" data-act="aw-bank-clear">예시집 비우기</button>' +
+            '<label class="aw-chk"><input type="checkbox" id="awShowAllBank"> 규정 위반 포함 보기</label></div>' +
+            '<div class="aw-bank-search"><input type="text" id="awBankSearch" placeholder="내 예시집 검색 — 예: 분리배출, 중재, 또래 도우미"><button type="button" class="btn soft sm" data-act="aw-bank-search-clear">✕</button></div>' +
+            '<div id="awBankResults" class="aw-bank-results"></div>' +
+          '</div>' +
+          '<p class="aw-mini" style="margin:8px 0 0">🔒 설문 답변·메모·초안은 이 브라우저 밖으로 나가지 않습니다. (localStorage · IndexedDB · 서버 전송 0 · <code>Code.gs</code> 무변경)</p>' +
+        '</div>' +
+      '</div>' +
     '</div></div>';
 
   h += '<div class="aw-grid">';
 
-  /* ===== LEFT ===== */
+  /* ===== LEFT: 근거 · 설문 ===== */
   h += '<aside class="aw-left">';
-  h += '<div class="card aw-card">' +
-    '<div class="aw-card-h">👤 학생 · 영역 연동</div>' +
-    '<label class="field"><span>학생 (activity-note 명렬)</span><select id="awStudentSel"></select></label>' +
-    '<label class="field"><span>복합키 (학년-반-번호-이름)</span><input type="text" id="awKeyInput" placeholder="예: 1-11-01-이름" autocomplete="off"></label>' +
-    '<div class="aw-keywarn" id="awKeyWarn"></div>' +
-    '<div class="aw-prio">우선순위 <b>교사 메모</b> &gt; <b>1인 1역 표</b> &gt; <b>학생 설문</b> · 설문에 쓴 역할이라도 교사가 “실제로 안 했다”고 하면 넣지 않습니다.</div>' +
-    '<div class="aw-safety">🔒 설문 답변·메모·초안은 이 브라우저 밖으로 나가지 않습니다.</div>' +
-    '</div>';
-
+  h += '<div class="card aw-card"><div id="awSummary"></div></div>';
   h += '<div class="card aw-card">' +
     '<div class="aw-card-h">📚 설문 목록 <span class="aw-mini">영역에 맞는 설문은 자동 체크 · 다른 영역도 직접 고를 수 있어요</span></div>' +
-    '<div class="aw-prio" style="margin-bottom:8px">현재 글 영역: <b id="awAreaNow">' + escHtml(cfg.area) + '</b> — 제출한 설문은 학생을 고르면 자동으로 불러옵니다.</div>' +
+    '<div class="aw-prio" style="margin-bottom:6px">현재 글 영역: <b id="awAreaNow">' + escHtml(cfg.area) + '</b> — 제출한 설문은 학생을 고르면 자동으로 불러옵니다.</div>' +
+    '<details class="aw-keyline"><summary>복합키 직접 입력 · 고치기</summary>' +
+      '<label class="field" style="margin-top:6px"><span>복합키 (학년-반-번호-이름)</span><input type="text" id="awKeyInput" placeholder="예: 1-11-01-이름" autocomplete="off"></label>' +
+      '<div class="aw-keywarn" id="awKeyWarn"></div>' +
+      '<div class="aw-prio">우선순위 <b>교사 메모</b> &gt; <b>1인 1역 표</b> &gt; <b>학생 설문</b> · 설문에 쓴 역할이라도 교사가 “실제로 안 했다”고 하면 넣지 않습니다.</div>' +
+    '</details>' +
     '<div id="awSurveyList"></div>' +
-    '</div>';
-
-  h += '<div class="card aw-card">' +
-    '<div id="awSummary"></div>' +
-    '</div>';
-
-  h += '<div class="card aw-card">' +
-    '<div class="aw-card-h">📝 교사 원자료·메모 <span class="aw-mini">담임이 직접 본 사실 최우선</span></div>' +
-    '<textarea id="awMemo" rows="5" placeholder="학생별 교사 관찰 메모·1인 1역·우수 여부·실제로 한 일(하지 않은 일)을 적어 두세요. 설문 답변의 ‘원자료 메모에 추가’로 바로 붙일 수 있습니다."></textarea>' +
+  '</div>';
+  h += '<div class="card aw-card aw-compact-memo">' +
+    '<div class="aw-card-h">📝 교사 메모 · 📌 꼭 넣을 핵심 활동 <span class="aw-mini">담임이 직접 본 사실 최우선</span></div>' +
+    '<textarea id="awMemo" rows="3" placeholder="학생별 교사 관찰 메모·1인 1역·실제로 한 일(하지 않은 일)을 적어 두세요. 설문 ‘원문 펼쳐 보기’의 ‘원자료 메모에 추가’로 바로 붙일 수 있습니다."></textarea>' +
     '<div class="aw-pin-head"><span class="aw-card-h">📌 보존 필수 핵심 활동</span><span class="aw-mini">압축·수정 중 빠지면 노란 경고</span></div>' +
     '<div class="aw-pinrow"><input type="text" id="awPinInput" placeholder="예: 도서관 봉사, 분리배출" maxlength="24"><button type="button" class="btn soft sm" data-act="aw-pin-add-input">추가</button></div>' +
     '<div id="awPinList" class="aw-pins"></div>' +
-    '</div>';
-
-  h += '<div class="card aw-card">' +
-    '<div class="aw-card-h">📚 내 전체 예시집 불러오기 <span class="aw-bank-badge" id="awBankBadge">0건</span></div>' +
-    '<p class="aw-mini">통합 예시집·행발 모음 같은 <b>.json / .csv</b> 파일을 고르면 이 기기 브라우저(<b>IndexedDB</b>)에만 저장되어 즉시 검색·연상에 쓰입니다. 서버 업로드 0 · 공개 저장소 노출 0.</p>' +
-    '<div class="aw-btnrow"><label class="btn primary sm aw-filebtn">📚 파일 고르기<input type="file" id="awBankFile" accept=".json,.csv,application/json,text/csv" hidden></label>' +
-    '<button type="button" class="btn danger sm" data-act="aw-bank-clear">예시집 비우기</button>' +
-    '<label class="aw-chk"><input type="checkbox" id="awShowAllBank"> 규정 위반 포함 보기</label></div>' +
-    '<div class="aw-bank-search"><input type="text" id="awBankSearch" placeholder="내 예시집 검색 — 예: 분리배출, 중재, 또래 도우미"><button type="button" class="btn soft sm" data-act="aw-bank-search-clear">✕</button></div>' +
-    '<div id="awBankResults" class="aw-bank-results"></div>' +
-    '</div>';
+  '</div>';
   h += '</aside>';
 
-  /* ===== RIGHT ===== */
+  /* ===== RIGHT: 작성 · 검수 ===== */
   h += '<section class="aw-right">';
-  h += '<div class="card aw-card aw-edit-card">';
-  h += '<div class="aw-modes" id="awModes">' + modeBtns + '</div>';
-  h += '<div class="aw-active"><span id="awActiveLabel">새 작성</span><span class="aw-mini" id="awAreaNote"></span></div>';
-  h += '<textarea id="awEditor" class="aw-editor" rows="10" placeholder="왼쪽 설문·메모를 보며 직접 작성하세요. 한글이 3바이트, 영문·숫자·공백·줄바꿈이 1바이트입니다."></textarea>';
-  h += '<div class="aw-gauge" id="awGauge">' +
-    '<div class="aw-gauge-top"><span class="aw-gauge-n"><b id="awBytes">0B</b> <span class="aw-slash">/</span> <span id="awLimit">900B</span></span>' +
-    '<span class="aw-gauge-pct" id="awPct">0%</span><span class="aw-zone" id="awZone">자료가 짧아요</span></div>' +
-    '<div class="aw-gauge-bar"><div class="aw-gauge-fill" id="awGaugeFill"></div><div class="aw-gauge-mark" id="awMarkRec"></div><div class="aw-gauge-mark ok" id="awMarkOk"></div></div>' +
-    '<div class="aw-gauge-hint" id="awGaugeHint"></div></div>';
+  h += '<div class="card aw-card aw-edit-card">' +
+    '<div class="aw-edit-head">' +
+      '<div class="aw-active"><span id="awActiveLabel">새 작성</span><span class="aw-mini" id="awAreaNote"></span></div>' +
+      '<div class="aw-btnrow aw-edit-btns">' +
+        '<button type="button" class="btn soft sm" data-act="aw-save-now" id="awSaveNowBtn" title="이 기기(localStorage)에 저장 — 입력 중에도 자동 저장됩니다">💾 저장</button>' +
+        '<button type="button" class="btn ghost sm" data-act="aw-copy-text" title="본문 전체 복사">📋 복사</button>' +
+        '<button type="button" class="btn ghost sm" data-act="aw-snap-now" title="지금 본문을 스냅샷으로 저장">🕘 스냅샷</button>' +
+      '</div>' +
+    '</div>' +
+    '<textarea id="awEditor" class="aw-editor" rows="8" placeholder="왼쪽 설문·메모를 보며 바로 작성하세요. 한글이 3바이트, 영문·숫자·공백·줄바꿈이 1바이트입니다."></textarea>' +
+    '<div class="aw-gauge" id="awGauge">' +
+      '<div class="aw-gauge-top"><span class="aw-gauge-n"><b id="awBytes">0B</b> <span class="aw-slash">/</span> <span id="awLimit">900B</span></span>' +
+      '<span class="aw-gauge-pct" id="awPct">0%</span><span class="aw-zone" id="awZone">자료가 짧아요</span></div>' +
+      '<div class="aw-gauge-bar"><div class="aw-gauge-fill" id="awGaugeFill"></div><div class="aw-gauge-mark" id="awMarkRec"></div><div class="aw-gauge-mark ok" id="awMarkOk"></div></div>' +
+      '<div class="aw-gauge-hint" id="awGaugeHint"></div></div>' +
+    '<div class="aw-guard" id="awGuard">' +
+      '<div class="aw-guard-head"><span>🛡️ 가드레일</span><span class="aw-gcounts" id="awGuardCounts"></span></div>' +
+      '<div id="awGuardList"></div>' +
+      '<div class="aw-stats" id="awStats"></div>' +
+    '</div>' +
+  '</div>';
 
-  h += '<div class="aw-slot" id="awSlotBar">' +
-    '<div class="aw-slot-head"><span class="aw-slot-badge" id="awSlotBadge">① 도입</span><span class="aw-slot-desc" id="awSlotDesc"></span></div>' +
-    '<div class="aw-slot-sub"><span class="aw-mini" id="awSlotClause"></span><span class="aw-focus" id="awFocusChip"></span></div>' +
-    '<div class="aw-chip-group"><div class="aw-chip-title">🔜 이어 쓸 전개 <span class="aw-mini">클릭 → 커서 위치에 삽입(덮어쓰기 없음)</span></div><div id="awChipsNext" class="aw-chips"></div></div>' +
-    '<div class="aw-chip-group"><div class="aw-chip-title">✨ 어울리는 역량·어휘</div><div id="awChipsVocab" class="aw-chips"></div></div>' +
-    '<div class="aw-chip-group"><div class="aw-chip-title">🧩 맺음 어휘</div><div id="awChipsClose" class="aw-chips"></div></div>' +
-    '<div class="aw-chip-group"><div class="aw-chip-title">📖 비슷한 익명 예시 <span class="aw-mini" id="awExCount"></span></div><div id="awExamples" class="aw-exlist"></div></div>' +
-    '</div>';
+  /* 하단 보조 탭 — 한 번에 하나만 표시 */
+  h += '<div class="aw-tabs" role="tablist" aria-label="보조 도구">' +
+    '<button type="button" role="tab" data-act="aw-tab" data-tab="vocab">✨ 어휘 추천</button>' +
+    '<button type="button" role="tab" data-act="aw-tab" data-tab="examples">📖 비슷한 예시</button>' +
+    '<button type="button" role="tab" data-act="aw-tab" data-tab="bulk">📊 34명 일괄(TSV)</button>' +
+    '<button type="button" role="tab" data-act="aw-tab" data-tab="versions">🕒 버전 비교</button>' +
+  '</div>';
 
-  h += '<div class="aw-guard" id="awGuard">' +
-    '<div class="aw-guard-head"><span>🛡️ 실시간 가드레일</span><span class="aw-gcounts" id="awGuardCounts"></span></div>' +
-    '<div id="awGuardList"></div>' +
-    '<div class="aw-stats" id="awStats"></div>' +
-    '</div>';
+  h += '<div class="aw-panel" id="awPanelVocab">' +
+    '<div class="card aw-card"><div class="aw-slot" id="awSlotBar">' +
+      '<div class="aw-slot-head"><span class="aw-slot-badge" id="awSlotBadge">① 도입</span><span class="aw-slot-desc" id="awSlotDesc"></span></div>' +
+      '<div class="aw-slot-sub"><span class="aw-mini" id="awSlotClause"></span><span class="aw-focus" id="awFocusChip"></span></div>' +
+      '<div class="aw-slot-tabs" id="awSlotTabs" role="group" aria-label="4슬롯 전환">' + slotTabButtonsHtml() + '</div>' +
+      '<div class="aw-tone-chips" id="awToneChips" role="group" aria-label="어휘 색 필터">' + toneChipsHtml() + '</div>' +
+      '<div class="aw-chip-group"><div class="aw-chip-title">🔜 이어 쓸 전개 <span class="aw-mini">클릭 → 커서 위치에 삽입(덮어쓰기 없음)</span></div><div id="awChipsNext" class="aw-chips"></div></div>' +
+      '<div class="aw-chip-group"><div class="aw-chip-title">✨ 어울리는 역량·어휘</div><div id="awChipsVocab" class="aw-chips"></div></div>' +
+      '<div class="aw-chip-group"><div class="aw-chip-title">🧩 맺음 어휘</div><div id="awChipsClose" class="aw-chips"></div></div>' +
+    '</div></div>' +
+  '</div>';
 
-  h += '<div class="aw-snap" id="awSnap">' +
-    '<div class="aw-guard-head"><span>🕘 스냅샷 · 수정 전 → 후 Diff · 원클릭 원복</span>' +
-    '<span class="aw-btnrow"><button type="button" class="btn ghost sm" data-act="aw-snap-now">스냅샷 저장</button>' +
-    '<button type="button" class="btn ghost sm" data-act="aw-undo-last">↩ 직전으로</button>' +
-    '<button type="button" class="btn soft sm" data-act="aw-copy-text">📋 본문 복사</button>' +
-    '<button type="button" class="btn primary sm" data-act="aw-copy-tsv">📋 시트용 TSV 복사</button></span></div>' +
-    '<div id="awSnapList" class="aw-snaplist"></div>' +
-    '<div id="awDiff" class="aw-diff"></div>' +
-    '</div>';
-  h += '</div>'; // edit-card
+  h += '<div class="aw-panel" id="awPanelExamples">' +
+    '<div class="card aw-card"><div class="aw-card-h">📖 비슷한 익명 예시 <span class="aw-mini" id="awExCount"></span></div>' +
+    '<div id="awExamples" class="aw-exlist"></div></div>' +
+  '</div>';
+
+  h += '<div class="aw-panel" id="awPanelBulk">' +
+    '<div class="card aw-card aw-bulk" id="awBulk">' +
+      '<div class="aw-card-h">📋 34명 일괄 붙여넣기 · 중복 점검 · 시트용 TSV <span class="aw-mini">구글 시트 두 열(복합키 · 본문)을 그대로 붙여넣기</span></div>' +
+      '<textarea id="awTsvIn" rows="4" placeholder="학년-반-번호-이름[TAB]본문&#10;1-11-01-이름[TAB]학급 회장으로서 매달 학급회의를 ..."></textarea>' +
+      '<div class="aw-btnrow" style="margin-top:8px">' +
+      '<button type="button" class="btn primary sm" data-act="aw-tsv-load">⬇ 붙여넣은 내용 불러오기</button>' +
+      '<button type="button" class="btn ghost sm" data-act="aw-tsv-clear">목록 비우기</button>' +
+      '<button type="button" class="btn soft sm" data-act="aw-bulk-copy">📋 시트용 TSV 복사</button>' +
+      '<span class="aw-mini" id="awTsvWarn"></span></div>' +
+      '<div class="aw-raw-note">📌 <b>RAW 안내</b>: 구글 시트에 붙여넣을 때는 반드시 <b>RAW(원본 값)</b>으로 붙여넣으세요. 문장이 작은따옴표(\')로 시작하면 시트가 이스케이프로 보고 지웁니다.</div>' +
+      '<div id="awBulkSummary" class="aw-bulksum"></div>' +
+      '<div class="aw-tablewrap"><table class="aw-table" id="awBulkTable"></table></div>' +
+      '<div class="aw-bulkgrid"><div><div class="aw-card-h">🔁 반 전체 4어절 중복</div><div id="awBulkOverlaps" class="aw-list"></div></div>' +
+      '<div><div class="aw-card-h">🔚 종결 분포</div><div id="awBulkEndings" class="aw-endlist"></div></div></div>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="aw-panel" id="awPanelVersions">' +
+    '<div class="card aw-card"><div class="aw-snap" id="awSnap" style="margin-top:0">' +
+      '<div class="aw-guard-head"><span>🕘 스냅샷 · 수정 전 → 후 Diff · 원클릭 원복</span>' +
+      '<span class="aw-btnrow"><button type="button" class="btn ghost sm" data-act="aw-undo-last">↩ 직전으로</button>' +
+      '<button type="button" class="btn primary sm" data-act="aw-copy-tsv">📋 시트용 TSV 복사</button></span></div>' +
+      '<div id="awSnapList" class="aw-snaplist"></div>' +
+      '<div id="awDiff" class="aw-diff"></div>' +
+    '</div></div>' +
+  '</div>';
   h += '</section>';
   h += '</div>'; // grid
-
-  /* ===== BULK ===== */
-  h += '<div class="card aw-card aw-bulk" id="awBulk">' +
-    '<div class="aw-card-h">📋 34명 일괄 붙여넣기 · 중복 점검 · 시트용 TSV <span class="aw-mini">구글 시트 두 열(복합키 · 본문)을 그대로 붙여넣기</span></div>' +
-    '<textarea id="awTsvIn" rows="4" placeholder="학년-반-번호-이름[TAB]본문&#10;1-11-01-이름[TAB]학급 회장으로서 매달 학급회의를 ..."></textarea>' +
-    '<div class="aw-btnrow" style="margin-top:8px">' +
-    '<button type="button" class="btn primary sm" data-act="aw-tsv-load">⬇ 붙여넣은 내용 불러오기</button>' +
-    '<button type="button" class="btn ghost sm" data-act="aw-tsv-clear">목록 비우기</button>' +
-    '<button type="button" class="btn soft sm" data-act="aw-bulk-copy">📋 시트용 TSV 복사</button>' +
-    '<span class="aw-mini" id="awTsvWarn"></span></div>' +
-    '<div class="aw-raw-note">📌 <b>RAW 안내</b>: 구글 시트에 붙여넣을 때는 반드시 <b>RAW(원본 값)</b>으로 붙여넣으세요. 문장이 작은따옴표(\')로 시작하면 시트가 이스케이프로 보고 지웁니다.</div>' +
-    '<div id="awBulkSummary" class="aw-bulksum"></div>' +
-    '<div class="aw-tablewrap"><table class="aw-table" id="awBulkTable"></table></div>' +
-    '<div class="aw-bulkgrid"><div><div class="aw-card-h">🔁 반 전체 4어절 중복</div><div id="awBulkOverlaps" class="aw-list"></div></div>' +
-    '<div><div class="aw-card-h">🔚 종결 분포</div><div id="awBulkEndings" class="aw-endlist"></div></div></div>' +
-    '</div>';
 
   h += '<div class="aw-foot">기준: 2026학년도 기재요령 · 12-23~24 최신 손맛 기준 · 관찰·이해류·AI 상투어·과장·부정어 추천 칩 0건 · 자동 덮어쓰기 없음(칩은 삽입만) · <code>Code.gs</code> 무변경</div>';
   h += '</div>'; // wrap
   return h;
+}
+
+/* ---------------- 보조 탭 · 메뉴 표시 상태 ---------------- */
+function applyWriterTab() {
+  var tab = RT.tab || 'vocab';
+  qa('.aw-tabs [data-act="aw-tab"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+  [['vocab', 'Vocab'], ['examples', 'Examples'], ['bulk', 'Bulk'], ['versions', 'Versions']].forEach(function (p) {
+    var el = q('#awPanel' + p[1]);
+    if (el) el.classList.toggle('on', p[0] === tab);
+  });
+  var pop = q('#awMorePop'), btn = q('#awMoreBtn');
+  if (pop) pop.hidden = !RT.menuOpen;
+  if (btn) btn.setAttribute('aria-expanded', RT.menuOpen ? 'true' : 'false');
 }
 
 /* ---------------- 작은 렌더러들 ---------------- */
@@ -2335,11 +2536,48 @@ function renderModes() {
   var cap = q('#awCapLabel');
 }
 
+function rosterClassKeyOf(st) {
+  if (!st) return '';
+  if (st.classKey) return String(st.classKey);
+  var g = st.grade != null ? String(st.grade).replace(/[^0-9]/g, '') : '';
+  var c = st.classNo != null ? String(st.classNo).replace(/[^0-9]/g, '') : '';
+  if (!g || !c) {
+    var sid = String(st.studentId || '').trim();
+    if (/^[0-9]{5}$/.test(sid)) { g = sid.slice(0, 1); c = sid.slice(1, 3); }
+    else if (/^[0-9]{4}$/.test(sid)) { g = sid.slice(0, 1); c = sid.slice(1, 2); }
+  }
+  if (!g || !c) return '';
+  return String(parseInt(g, 10)) + '-' + String(parseInt(c, 10));
+}
 function renderStudentSelect() {
-  var sel = q('#awStudentSel'); if (!sel) return;
   var roster = ctxRoster();
+  var keys = [];
+  roster.forEach(function (st) { var k = rosterClassKeyOf(st); if (k && keys.indexOf(k) < 0) keys.push(k); });
+  keys.sort(function (a, b) { var pa = a.split('-'), pb = b.split('-'); return (parseInt(pa[0], 10) - parseInt(pb[0], 10)) || (parseInt(pa[1], 10) - parseInt(pb[1], 10)); });
+  var cf = state.awClassFilter || 'all';
+  if (cf !== 'all' && keys.indexOf(cf) < 0) { cf = 'all'; state.awClassFilter = 'all'; }
+  var cfSel = q('#awClassFilter');
+  if (cfSel) {
+    cfSel.innerHTML = '<option value="all">전체 학급</option>' + keys.map(function (k) {
+      return '<option value="' + escHtml(k) + '"' + (k === cf ? ' selected' : '') + '>' + escHtml(k) + '</option>';
+    }).join('');
+    cfSel.value = cf;
+  }
+  var sel = q('#awStudentSel'); if (!sel) return;
   var h = '<option value="">— 학생 선택 —</option>';
-  roster.forEach(function (st) {
+  keys.forEach(function (k) {
+    if (cf !== 'all' && k !== cf) return;
+    var group = roster.filter(function (st) { return rosterClassKeyOf(st) === k; });
+    if (!group.length) return;
+    h += '<optgroup label="' + escHtml(k) + '">';
+    group.forEach(function (st) {
+      h += '<option value="' + escHtml(st.studentId) + '"' + (String(state.selStudentId) === String(st.studentId) ? ' selected' : '') + '>' +
+        escHtml(st.studentId + ' ' + st.name) + '</option>';
+    });
+    h += '</optgroup>';
+  });
+  roster.filter(function (st) { return !rosterClassKeyOf(st); }).forEach(function (st) {
+    if (cf !== 'all') return;
     h += '<option value="' + escHtml(st.studentId) + '"' + (String(state.selStudentId) === String(st.studentId) ? ' selected' : '') + '>' +
       escHtml(st.studentId + ' ' + st.name) + '</option>';
   });
@@ -2389,11 +2627,11 @@ function renderSurveyList() {
   if (!sid) h += '<div class="aw-note-box">학생을 선택하면 그 학생이 <b>제출한 설문이 자동 체크</b>되고, 아래 요약 카드가 바로 만들어집니다.</div>';
   h += '<div class="aw-sv-sec cur"><div class="aw-sv-sech"><span class="aw-sv-secnum">1</span> 현재 영역 설문 · ' + escHtml(areaKey) + ' <span class="aw-mini">' + curActs.length + '개 · 제출한 설문 자동 체크</span></div>';
   if (!curActs.length) h += '<div class="aw-note-box small">이 영역(<b>' + escHtml(areaKey) + '</b>)에 등록된 설문이 아직 없습니다. 아래 다른 영역 설문에서 고를 수 있어요.</div>';
-  curActs.forEach(function (a) { h += surveyItemHtml(a, sid, true); });
+  else h += '<div class="aw-sv-grid">' + curActs.map(function (a) { return surveyItemHtml(a, sid, true); }).join('') + '</div>';
   h += '</div>';
   h += '<div class="aw-sv-sec"><div class="aw-sv-sech"><span class="aw-sv-secnum">2</span> 다른 영역 설문 (추가 선택 가능) <span class="aw-mini">' + otherActs.length + '개 · 항상 표시</span></div>';
   if (!otherActs.length) h += '<div class="aw-note-box small">다른 영역에 등록된 설문은 없습니다.</div>';
-  otherActs.forEach(function (a) { h += surveyItemHtml(a, sid, false); });
+  else h += '<div class="aw-sv-grid">' + otherActs.map(function (a) { return surveyItemHtml(a, sid, false); }).join('') + '</div>';
   h += '</div>';
   box.innerHTML = h;
 }
@@ -2436,14 +2674,15 @@ function renderSummary() {
     h += '</div>';
   });
   h += '</div>';
-  h += '<div class="aw-kwrow"><span class="aw-lbl">키워드 칩</span><span class="aw-mini">클릭 → 연상 보조에 반영 · 📌 → 핵심 항목 고정</span><div class="aw-kwchips">';
+  h += '<details class="aw-kw-details" id="awKwDetails"><summary>🔑 키워드 칩 보기 <span class="aw-mini">' + d.keywords.length + '개 · 주요 명사·역량 위주 · 클릭 → 연상 보조 · 📌 → 핵심 고정</span></summary>' +
+    '<div class="aw-kwrow"><span class="aw-lbl">키워드 칩</span><div class="aw-kwchips">';
   if (d.keywords.length) {
     d.keywords.forEach(function (k) {
       h += '<span class="aw-kw-wrap"><button type="button" class="aw-kw" data-act="aw-kw" data-kw="' + escHtml(k.kw) + '" title="연상 보조에 반영">' + escHtml(k.kw) + (k.count > 1 ? ' ×' + k.count : '') + '</button>' +
         '<button type="button" class="aw-kw-pin" data-act="aw-pin-add" data-text="' + escHtml(k.kw) + '" title="핵심 항목 고정">📌</button></span>';
     });
   } else h += '<span class="aw-muted">추출된 키워드가 없습니다.</span>';
-  h += '</div></div>';
+  h += '</div></div></details>';
   // 원문 펼쳐 보기
   var qaTotal = 0; d.raw.forEach(function (r) { qaTotal += r.qa.length; });
   h += '<details class="aw-raw"><summary>📄 원문 펼쳐 보기 <span class="aw-mini">질문 · 답변 ' + qaTotal + '개 (그대로 대조용)</span></summary>';
@@ -2532,14 +2771,24 @@ function refreshSlotAndChips(a) {
   var sc = q('#awSlotClause'); if (sc) sc.textContent = a.lastClause ? ('최근 구절: “' + trimText(a.lastClause, 46) + '”' + (a.factType ? ' · 유형: ' + a.factType.name : '')) : '문장을 쓰기 시작하면 다음 전개를 함께 찾아 드립니다.';
   var fc = q('#awFocusChip');
   if (fc) fc.innerHTML = state.focusKeyword ? '<span class="aw-focus-chip">🔎 집중 키워드: <b>' + escHtml(state.focusKeyword) + '</b><button type="button" data-act="aw-focus-clear" aria-label="집중 키워드 해제">×</button></span>' : '';
-  var nn = q('#awChipsNext'); if (nn) nn.innerHTML = a.next.length ? a.next.map(function (c) { return chipBtn(c); }).join('') : '<span class="aw-muted">제안할 전개가 없습니다.</span>';
-  var vv = q('#awChipsVocab'); if (vv) vv.innerHTML = a.vocab.length ? a.vocab.map(function (c) { return chipBtn(c); }).join('') : '';
-  var cc = q('#awChipsClose'); if (cc) cc.innerHTML = a.closing.length ? a.closing.map(function (c) { return chipBtn(c); }).join('') : '';
+  // 4슬롯 탭 · 색 필터 칩 활성 표시
+  var activeSlot = (RT.slotView && RT.slotView !== 'auto') ? Number(RT.slotView) : a.slot;
+  qa('#awSlotTabs .aw-slot-tab').forEach(function (b) {
+    var v = b.getAttribute('data-slot');
+    b.classList.toggle('on', v === 'auto' ? RT.slotView === 'auto' : String(activeSlot) === v);
+  });
+  var tf = RT.toneFilter || 'all';
+  qa('#awToneChips .aw-tone-chip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tone') === tf); });
+  function pickTone(list) { return tf === 'all' ? list : list.filter(function (c) { return (c.tone || 'handmat') === tf; }); }
+  var nNext = pickTone(a.next), nVocab = pickTone(a.vocab), nClose = pickTone(a.closing);
+  var nn = q('#awChipsNext'); if (nn) nn.innerHTML = nNext.length ? nNext.map(function (c) { return chipBtn(c); }).join('') : '<span class="aw-muted">' + (a.next.length ? '이 색의 전개 어휘가 없습니다.' : '제안할 전개가 없습니다.') + '</span>';
+  var vv = q('#awChipsVocab'); if (vv) vv.innerHTML = nVocab.length ? nVocab.map(function (c) { return chipBtn(c); }).join('') : (a.vocab.length ? '<span class="aw-muted">이 색의 어휘가 없습니다.</span>' : '');
+  var cc = q('#awChipsClose'); if (cc) cc.innerHTML = nClose.length ? nClose.map(function (c) { return chipBtn(c); }).join('') : (a.closing.length ? '<span class="aw-muted">이 색의 맺음 어휘가 없습니다.</span>' : '');
   var ex = q('#awExamples');
   if (ex) {
     ex.innerHTML = a.examples.length ? a.examples.map(function (e) {
       return '<div class="aw-ex"><div class="aw-ex-h"><b>' + escHtml(e.title || ('#' + e.id)) + '</b> <span class="aw-pill area">' + escHtml(e.area || '') + '</span>' + (e.src === 'bank' ? ' <span class="aw-pill bank">내 예시집</span>' : '') + (e.clean === false ? ' <span class="aw-pill bad">규정 주의</span>' : '') + ' <span class="aw-muted">' + neisBytes(e.text) + 'B</span></div><div class="aw-ex-t">' + escHtml(trimText(e.text, 200)) + '</div></div>';
-    }).join('') : '<div class="aw-note-box small">비슷한 예시를 찾지 못했습니다. (‘📚 내 전체 예시집 불러오기’로 예시를 더 넣을 수 있어요)</div>';
+    }).join('') : '<div class="aw-note-box small">비슷한 예시를 찾지 못했습니다. (‘⋯ 백업·예시집’의 예시집 불러오기로 예시를 더 넣을 수 있어요)</div>';
   }
 }
 function hitHtml(h) {
@@ -2558,23 +2807,32 @@ function hitHtml(h) {
 function refreshGuardLive(g) {
   var box = q('#awGuardList'); if (!box) return;
   var html = '';
-  if (!g) { box.innerHTML = '<div class="aw-okbox">문장을 쓰면 여기에 실시간 점검이 나타납니다.</div>'; return; }
-  if (!g.red.length && !g.yellow.length && !g.comma.length) {
-    html += '<div class="aw-okbox">✓ 빨간 차단 · 노란 주의 항목이 없습니다.</div>';
-  }
-  g.red.forEach(function (h) { html += hitHtml(h); });
-  g.yellow.forEach(function (h) { html += hitHtml(h); });
-  if (g.comma.length) {
-    html += '<div class="aw-hit yel aw-comma-box"><span class="aw-hit-bullet">⚠️</span><span class="aw-hit-body"><span class="aw-hit-label">쉼표 뒤 공백 — 수동 확인 ' + g.comma.length + '곳 (일괄 자동 치환 안 함)</span>';
-    g.comma.slice(0, 6).forEach(function (c) { html += '<div class="aw-comma-row">· ' + escHtml(c.label) + ' — <code>' + escHtml(c.sample) + '</code></div>'; });
-    if (g.comma.length > 6) html += '<div class="aw-mini">… ' + (g.comma.length - 6) + '곳 더</div>';
-    html += '</span></div>';
+  var hasIssues = false;
+  if (!g) { html = '<div class="aw-okbox">문장을 쓰면 여기에 실시간 점검이 나타납니다.</div>'; }
+  else {
+    hasIssues = (g.red.length + g.yellow.length + g.comma.length) > 0;
+    if (!hasIssues) html += '<div class="aw-okbox">✓ 빨간 차단 · 노란 주의 항목이 없습니다.</div>';
+    else {
+      g.red.forEach(function (h) { html += hitHtml(h); });
+      g.yellow.forEach(function (h) { html += hitHtml(h); });
+      if (g.comma.length) {
+        html += '<div class="aw-hit yel aw-comma-box"><span class="aw-hit-bullet">⚠️</span><span class="aw-hit-body"><span class="aw-hit-label">쉼표 뒤 공백 — 수동 확인 ' + g.comma.length + '곳 (일괄 자동 치환 안 함)</span>';
+        g.comma.slice(0, 6).forEach(function (c) { html += '<div class="aw-comma-row">· ' + escHtml(c.label) + ' — <code>' + escHtml(c.sample) + '</code></div>'; });
+        if (g.comma.length > 6) html += '<div class="aw-mini">… ' + (g.comma.length - 6) + '곳 더</div>';
+        html += '</span></div>';
+      }
+    }
   }
   box.innerHTML = html;
+  // 이슈가 있을 때만 상세 목록을 펼친다(기본 열림 · 접기 토글 가능). 깨끗하면 한 줄 okbox만.
+  var open = !hasIssues ? true : (RT.guardOpen === null || RT.guardOpen === undefined ? true : !!RT.guardOpen);
+  box.style.display = open ? '' : 'none';
+  var guardEl = q('#awGuard'); if (guardEl) guardEl.classList.toggle('collapsed', hasIssues && !open);
   var gc = q('#awGuardCounts');
-  if (gc) gc.innerHTML = '<span class="aw-cntpill red">빨강 ' + g.red.length + '</span><span class="aw-cntpill yel">노랑 ' + g.yellow.length + '</span><span class="aw-cntpill gray">쉼표 ' + g.comma.length + '</span>';
+  if (gc) gc.innerHTML = (g ? '<span class="aw-cntpill red">빨강 ' + g.red.length + '</span><span class="aw-cntpill yel">노랑 ' + g.yellow.length + '</span><span class="aw-cntpill gray">쉼표 ' + g.comma.length + '</span>' : '') +
+    (hasIssues ? '<button type="button" class="aw-guard-toggle" data-act="aw-guard-toggle">' + (open ? '접기 ▴' : '상세 보기 ▾') + '</button>' : '');
   var st = q('#awStats');
-  if (st) st.textContent = '문장 ' + g.sentences + '개 · 마지막 문장 ' + (g.stats.lastLen || 0) + '자 · 사실 근거 ' + (g.stats.fact || 0) + ' · 평가·맺음 ' + (g.stats.eval || 0) + (g.zone === 'over' ? ' · 한도 초과' : '');
+  if (st) st.textContent = g ? ('문장 ' + g.sentences + '개 · 마지막 문장 ' + (g.stats.lastLen || 0) + '자 · 사실 근거 ' + (g.stats.fact || 0) + ' · 평가·맺음 ' + (g.stats.eval || 0) + (g.zone === 'over' ? ' · 한도 초과' : '')) : '';
 }
 
 function renderSnaps() {
@@ -2701,7 +2959,9 @@ function currentNameFromKey() {
 function runAssistNow() {
   var ed = q('#awEditor');
   var text = ed ? ed.value : currentText();
-  RT.assist = buildAssist(text, { mode: state.mode });
+  var opts = { mode: state.mode };
+  if (RT.slotView && RT.slotView !== 'auto') opts.slotOverride = Number(RT.slotView);
+  RT.assist = buildAssist(text, opts);
   RT.lastAssistAt = Date.now();
   refreshSlotAndChips(RT.assist);
   return RT.assist;
@@ -2744,6 +3004,7 @@ function onEditorInput() {
     for (var i = 0; i < state.rows.length; i++) if (state.rows[i].key === state.activeKey) { state.rows[i].text = text; break; }
   }
   if (RT.deleteBanner && RT.deleteBanner.text !== text) RT.deleteBanner = null;
+  RT.guardOpen = null; // 내용이 바뀌면 이슈 상세를 다시 자동으로 보여 줌
   saveStateSoon();
   RT.editCount++;
   refreshLiveSoon();
@@ -2980,10 +3241,25 @@ function bindEvents() {
   if (!root || root.__awBound) return;
   root.__awBound = true;
   root.addEventListener('click', function (ev) {
+    var inMenu = ev.target && ev.target.closest && ev.target.closest('.aw-menu');
+    if (!inMenu && RT.menuOpen) { RT.menuOpen = false; applyWriterTab(); }
     var el = findAct(ev.target);
     if (!el) return;
     var act = el.getAttribute('data-act');
     if (!act || act.indexOf('aw-') !== 0) return;
+    if (act === 'aw-tab') { ev.preventDefault(); RT.tab = el.getAttribute('data-tab') || 'vocab'; applyWriterTab(); return; }
+    if (act === 'aw-slot-tab') { ev.preventDefault(); RT.slotView = el.getAttribute('data-slot') || 'auto'; saveStateSoon(); runAssistNow(); return; }
+    if (act === 'aw-tone') { ev.preventDefault(); RT.toneFilter = el.getAttribute('data-tone') || 'all'; if (RT.assist) refreshSlotAndChips(RT.assist); else runAssistNow(); return; }
+    if (act === 'aw-menu-toggle') { ev.preventDefault(); RT.menuOpen = !RT.menuOpen; applyWriterTab(); return; }
+    if (act === 'aw-save-now') { ev.preventDefault(); saveStateNow(); toast('이 기기에 저장했어요. (입력 중에도 자동 저장됩니다)'); return; }
+    if (act === 'aw-guard-toggle') {
+      ev.preventDefault();
+      var hi = RT.guard && (RT.guard.red.length + RT.guard.yellow.length + RT.guard.comma.length) > 0;
+      var curOpenG = !hi ? true : (RT.guardOpen === null || RT.guardOpen === undefined ? true : !!RT.guardOpen);
+      RT.guardOpen = !curOpenG;
+      refreshGuardLive(RT.guard);
+      return;
+    }
     if (act === 'aw-chip') { ev.preventDefault(); insertAtCursor(el.getAttribute('data-text') || ''); return; }
     if (act === 'aw-mode') { ev.preventDefault(); switchMode(el.getAttribute('data-mode')); return; }
     if (act === 'aw-snap-now') { ev.preventDefault(); if (pushSnapshot(currentText(), '수동')) { renderSnaps(); renderKeyArea(); toast('스냅샷을 저장했어요.'); } else toast('현재 내용이 가장 최근 스냅샷과 같습니다.'); return; }
@@ -3022,6 +3298,7 @@ function bindEvents() {
   });
   root.addEventListener('change', function (ev) {
     var t = ev.target; if (!t) return;
+    if (t.id === 'awClassFilter') { state.awClassFilter = t.value || 'all'; saveStateSoon(); renderStudentSelect(); return; }
     if (t.id === 'awStudentSel') { switchStudent(t.value); return; }
     if (t.id === 'awBankFile') { handleBankFile(t.files && t.files[0]); t.value = ''; return; }
     if (t.id === 'awBackupFile') { handleRestoreFile(t.files && t.files[0]); t.value = ''; return; }
@@ -3129,7 +3406,12 @@ function startMounted(container) {
   if (state.selStudentId && studentById(state.selStudentId)) autoSelectSurveys(state.selStudentId, areaKeyOfMode(state.mode));
   computeClassCounts(state.rows);
   RT.classAnalysis = state.rows.length ? classAnalyze(state.rows) : null;
+  RT.menuOpen = false; RT.guardOpen = null;
+  if (!RT.tab) RT.tab = 'vocab';
+  if (!RT.slotView) RT.slotView = 'auto';
+  if (!RT.toneFilter) RT.toneFilter = 'all';
   renderShell(); bindEvents(); renderStudentSelect(); refreshAfterSwitch(); refreshSurveyUI(); loadBankIndex();
+  applyWriterTab();
   var sab = q('#awShowAllBank'); if (sab) sab.checked = !!state.showAllBank;
 }
 function mount(container, ctx) {
@@ -3137,6 +3419,8 @@ function mount(container, ctx) {
   RT.ctx = ctx || RT.ctx || { roster: [], activities: [], submissions: [] };
   RT.root = container;
   loadState();
+  // 제출 확인 탭의 학급 필터를 그대로 연동 (전체가 아니면 그 학급 학생만 보여 줌)
+  if (ctx && ctx.classFilter !== undefined) state.awClassFilter = ctx.classFilter || 'all';
   if (RT.dataReady) { startMounted(container); return; }
   renderLoading();
   ensureData().then(function () {
@@ -3151,7 +3435,7 @@ function renderShell() {
   var mem = q('#awMemo'); if (mem) mem.value = currentMemo();
   var ki = q('#awKeyInput'); if (ki) ki.value = state.activeKey || '';
   var sab = q('#awShowAllBank'); if (sab) sab.checked = !!state.showAllBank;
-  var tsi = q('#awTsvIn');
+  applyWriterTab();
 }
 NS.mount = mount;
 NS.unmount = function () { RT.root = null; };
@@ -3191,7 +3475,7 @@ NS.api = {
     sView: 'login',
     sData: { activities: [], submissions: [], notice: '', noticeUpdatedAt: '' },
     sLoading: false,
-    sLogin: { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true },
+    sLogin: newSLogin(),
     sCurrentId: null,
     sDraft: { answers: [], bp: {}, imageBase64: null, imageMime: 'image/jpeg', preview: null },
     sDraftRestored: false,
@@ -3213,6 +3497,9 @@ NS.api = {
     thumbCache: {},
     editingActivity: null,
     rosterText: '',
+    rosterFilter: 'all',
+    rosterForm: { editingId: '', grade: '', classNo: '', number: '', name: '' },
+    tClassFilter: 'all',
     apiInput: '',
     lastQrLink: '',
     qrShort: null, // { url, source } | { error: true } | null(생성 중)
@@ -3919,6 +4206,205 @@ NS.api = {
   function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
   function shortId(s) { return String(s || ''); }
 
+  /* ============ 명렬(학년·반·번호)·학급 공개 도우미 ============ */
+  function newSLogin() {
+    return { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true, mode: 'id', grade: '', classNo: '', number: '' };
+  }
+  function digitsOnly(v) { return String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, ''); }
+  function pad2(v) { var s = digitsOnly(v); return s.length >= 2 ? s : ('0' + s).slice(-2); }
+  function normalizePartNum(v) { var d = digitsOnly(v); if (!d) return ''; var n = parseInt(d, 10); return isNaN(n) ? '' : String(n); }
+  /** 학번 → 학년·반·번호 추론: 11101(5자리)→1/11/1, 1101(4자리)→1/1/1 */
+  function parseStudentIdParts(studentId) {
+    var s = String(studentId || '').trim();
+    if (!/^[0-9]{3,6}$/.test(s)) return { grade: '', classNo: '', number: '' };
+    var g, c, n;
+    if (s.length === 5) { g = s.slice(0, 1); c = s.slice(1, 3); n = s.slice(3, 5); }
+    else if (s.length === 4) { g = s.slice(0, 1); c = s.slice(1, 2); n = s.slice(2, 4); }
+    else if (s.length === 3) { g = s.slice(0, 1); c = s.slice(1, 2); n = s.slice(2, 3); }
+    else { g = s.slice(0, 1); c = s.slice(1, 3); n = s.slice(3); }
+    var cn = normalizePartNum(c), nn = normalizePartNum(n);
+    return { grade: normalizePartNum(g), classNo: cn === '0' ? '' : cn, number: nn === '0' ? '' : nn };
+  }
+  /** 학번 자동 생성: 학년 + 2자리 반 + 2자리 번호 (1·11·1 → 11101, 1·6·5 → 10605) */
+  function makeStudentId(grade, classNo, number) {
+    var g = normalizePartNum(grade), c = normalizePartNum(classNo), n = normalizePartNum(number);
+    if (!g || !c || !n) return '';
+    if (c.length > 2 || n.length > 2) return '';
+    return g + pad2(c) + pad2(n);
+  }
+  function classKeyOf(grade, classNo) {
+    var g = normalizePartNum(grade), c = normalizePartNum(classNo);
+    if (!g || !c) return '';
+    return g + '-' + c;
+  }
+  function normalizeClassKey(raw) {
+    var m = String(raw === null || raw === undefined ? '' : raw).trim().match(/^([0-9]+)\s*[-–—]\s*([0-9]+)$/);
+    if (!m) return '';
+    var g = normalizePartNum(m[1]), c = normalizePartNum(m[2]);
+    return (g && c) ? (g + '-' + c) : '';
+  }
+  function normalizeClassKeys(list) {
+    var arr = list;
+    if (typeof arr === 'string') arr = arr.split(/[,;\s]+/);
+    if (!Array.isArray(arr)) arr = [];
+    var seen = {}, out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var k = normalizeClassKey(arr[i]);
+      if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+    }
+    out.sort(function (a, b) {
+      var pa = a.split('-'), pb = b.split('-');
+      return (parseInt(pa[0], 10) - parseInt(pb[0], 10)) || (parseInt(pa[1], 10) - parseInt(pb[1], 10));
+    });
+    return out;
+  }
+  /** 명렬 학생 객체에 학년·반·번호·학급 키를 항상 채워 넣는다(구버전 응답 호환). */
+  function normalizeRosterStudent(s) {
+    var o = Object.assign({}, s || {});
+    var p = parseStudentIdParts(o.studentId);
+    o.grade = normalizePartNum(o.grade) || normalizePartNum(p.grade);
+    o.classNo = normalizePartNum(o.classNo) || normalizePartNum(p.classNo);
+    o.number = normalizePartNum(o.number) || normalizePartNum(p.number);
+    o.classKey = classKeyOf(o.grade, o.classNo);
+    return o;
+  }
+  function rosterClassList(roster) {
+    var keys = [];
+    (roster || []).forEach(function (s) { var k = normalizeRosterStudent(s).classKey; if (k) keys.push(k); });
+    return normalizeClassKeys(keys);
+  }
+  function knownClassKeys(extra) {
+    var keys = rosterClassList(APP.tData && APP.tData.roster ? APP.tData.roster : []);
+    return normalizeClassKeys(keys.concat(extra || []));
+  }
+  function studentClassLabel(studentId) {
+    var p = parseStudentIdParts(studentId);
+    return (p.grade && p.classNo && p.number) ? (p.grade + '학년 ' + p.classNo + '반 ' + p.number + '번') : '';
+  }
+  /** 명렬 붙여넣기 텍스트 파싱 — ① 학년·반·번호·이름 4열 ② 학번·이름 2열(하위 호환). Code.gs parseRosterEntries_ 와 동일 규칙. */
+  function parseRosterText(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var entries = [], skipped = [];
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i], line = raw.trim();
+      if (!line) continue;
+      var cells;
+      if (raw.indexOf('\t') >= 0) cells = raw.split('\t').map(function (s) { return s.trim(); });
+      else if (line.indexOf(',') >= 0) cells = line.split(',').map(function (s) { return s.trim(); });
+      else cells = line.split(/\s+/);
+      while (cells.length && cells[cells.length - 1] === '') cells.pop();
+      if (!cells.length) continue;
+      var low = cells.map(function (c) { return String(c || '').trim().toLowerCase(); });
+      var hasNameH = low.some(function (c) { return /^(이름|성명|name|학생명)$/.test(c); });
+      var hasNumH = low.some(function (c) { return /^(학년|반|번호|학번|grade|class|number|no\.?|#)$/.test(c); });
+      if (hasNameH && hasNumH) continue;
+      if (/^(학번|번호|no\.?|#)$/.test(low[0]) && /^(이름|성명|name)$/.test(low[1] || '')) continue;
+      if (cells.length >= 4 && digitsOnly(cells[0]) && digitsOnly(cells[1]) && digitsOnly(cells[2])) {
+        var grade = normalizePartNum(cells[0]), classNo = normalizePartNum(cells[1]), number = normalizePartNum(cells[2]);
+        var name4 = cells.slice(3).join(' ').trim();
+        var sid4 = makeStudentId(grade, classNo, number);
+        if (!grade || !classNo || !number || !name4) { skipped.push({ line: i + 1, text: line, reason: '학년·반·번호·이름을 모두 확인해 주세요.' }); continue; }
+        if (!sid4) { skipped.push({ line: i + 1, text: line, reason: '반·번호는 숫자 두 자리까지 입력할 수 있습니다.' }); continue; }
+        entries.push({ studentId: sid4, grade: grade, classNo: classNo, number: number, name: name4 });
+        continue;
+      }
+      var studentId, name2, m;
+      if (cells.length >= 2) { studentId = cells[0].trim(); name2 = cells.slice(1).join(' ').trim(); }
+      else if ((m = line.match(/^(\S+)\s+(.+)$/))) { studentId = m[1].trim(); name2 = m[2].trim(); }
+      else { skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' }); continue; }
+      if (!studentId || !name2) { skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' }); continue; }
+      if (/^(학번|번호|no\.?|#)$/i.test(studentId) || /^(이름|성명|name)$/i.test(name2)) continue;
+      if (/^[0-9]{1,2}$/.test(studentId) || !/[^0-9\s]/.test(name2)) {
+        skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' });
+        continue;
+      }
+      var p2 = parseStudentIdParts(studentId);
+      entries.push({ studentId: studentId, grade: normalizePartNum(p2.grade), classNo: normalizePartNum(p2.classNo), number: normalizePartNum(p2.number), name: name2 });
+    }
+    return { entries: entries, skipped: skipped };
+  }
+  /** 활동의 공개 상태를 항상 { visibilityMode, visibility, classes } 형태로 돌려준다. */
+  function normalizeActivityVis(act) {
+    var a = act || {};
+    if (a.visibilityMode === 'all') return { visibilityMode: 'all', visibility: '공개', classes: [] };
+    if (a.visibilityMode === 'none') return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+    if (a.visibilityMode === 'classes') {
+      var keys = normalizeClassKeys(a.classes || []);
+      if (keys.length) return { visibilityMode: 'classes', visibility: '공개', classes: keys };
+      return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+    }
+    if (String(a.visibility || '').trim() === '숨김') return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+    var k2 = normalizeClassKeys(a.classes || []);
+    if (k2.length) return { visibilityMode: 'classes', visibility: '공개', classes: k2 };
+    return { visibilityMode: 'all', visibility: '공개', classes: [] };
+  }
+  function isActivityVisibleToClass(act, classKey) {
+    var v = normalizeActivityVis(act);
+    if (v.visibilityMode === 'all') return true;
+    if (v.visibilityMode === 'classes') {
+      var k = normalizeClassKey(classKey);
+      return !!k && v.classes.indexOf(k) >= 0;
+    }
+    return false;
+  }
+  function activityVisSummary(act) {
+    var v = normalizeActivityVis(act);
+    if (v.visibilityMode === 'all') return '전체 공개';
+    if (v.visibilityMode === 'none') return '전체 숨김';
+    return v.classes.join(', ') + ' 공개';
+  }
+  function updateStudentIdPreview() {
+    var pv = document.getElementById('sIdPreview');
+    if (!pv || !APP.sLogin) return;
+    var made = makeStudentId(APP.sLogin.grade, APP.sLogin.classNo, APP.sLogin.number);
+    pv.textContent = made ? ('학번 ' + made + ' · ' + studentClassLabel(made)) : '학년·반·번호를 입력하면 학번이 자동으로 만들어져요.';
+    pv.classList.toggle('warn', !made);
+  }
+  function updateRosterFormFromDom() {
+    var f = APP.rosterForm;
+    var g = document.getElementById('rfGrade'), c = document.getElementById('rfClass'), n = document.getElementById('rfNum'), nm = document.getElementById('rfName');
+    if (g) f.grade = g.value;
+    if (c) f.classNo = c.value;
+    if (n) f.number = n.value;
+    if (nm) f.name = nm.value;
+  }
+  function updateRosterFormPreview() {
+    var pv = document.getElementById('rfPreview');
+    if (!pv || !APP.rosterForm) return;
+    var f = APP.rosterForm;
+    var g = normalizePartNum(f.grade), c = normalizePartNum(f.classNo), n = normalizePartNum(f.number);
+    var made = makeStudentId(g, c, n);
+    if (made) {
+      pv.textContent = '학번 ' + made + ' · ' + g + '학년 ' + c + '반 ' + n + '번 · 학급 ' + g + '-' + c;
+      pv.classList.remove('warn');
+    } else if (g && c && !n) {
+      pv.textContent = '학급 ' + g + '-' + c + ' · 번호를 입력하면 학번이 만들어져요.';
+      pv.classList.add('warn');
+    } else if (!g && !c && !n) {
+      pv.textContent = '학년·반·번호를 입력하면 학번이 자동으로 만들어져요.';
+      pv.classList.add('warn');
+    } else {
+      pv.textContent = '학년·반·번호를 모두 입력해 주세요. (반·번호는 두 자리까지)';
+      pv.classList.add('warn');
+    }
+  }
+  function updateRosterParsePreview() {
+    var el2 = document.getElementById('rosterParsePreview');
+    if (!el2) return;
+    var text = (APP.rosterText || '').trim();
+    if (!text) { el2.innerHTML = ''; el2.classList.remove('warn'); return; }
+    var r = parseRosterText(text);
+    if (!r.entries.length && !r.skipped.length) { el2.innerHTML = ''; el2.classList.remove('warn'); return; }
+    var counts = {};
+    r.entries.forEach(function (e) { var k = e.grade && e.classNo ? (e.grade + '-' + e.classNo) : ''; if (k) counts[k] = (counts[k] || 0) + 1; });
+    var keys = Object.keys(counts).sort();
+    var parts = keys.map(function (k) { return k + ' ' + counts[k] + '명'; }).join(' · ');
+    var h = '✅ ' + r.entries.length + '명 인식' + (parts ? ' (' + esc(parts) + ')' : '');
+    if (r.skipped.length) h += '<span class="sk">⚠ 건너뛴 줄 ' + r.skipped.length + '개: ' + esc(r.skipped.slice(0, 3).map(function (s) { return s.line + '번째(' + s.reason + ')'; }).join(', ')) + (r.skipped.length > 3 ? ' …' : '') + '</span>';
+    el2.innerHTML = h;
+    el2.classList.toggle('warn', !!r.skipped.length);
+  }
+
   /* ============ 행동 선택형 문항 도우미 ============ */
   function qClean(q) { return String(q || '').replace(/\s*\[\[behavior-picker\]\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
   function isBehaviorPicker(q) { return String(q || '').indexOf(BEHAVIOR_MARK) >= 0; }
@@ -4553,13 +5039,23 @@ NS.api = {
     return '<div class="demo-bar">🧪 <b>미리보기(데모) 모드</b> — 실제로 저장되지 않아요. ' +
       (who === 'teacher'
         ? '선생님 화면 [명렬·설정]에서 Apps Script 웹앱 주소를 연결하면 바로 실사용할 수 있습니다. · 데모 교사 PIN: <b>123456</b>'
-        : '데모 학생 계정: <b>10101 홍길동</b> ~ <b>10106 한미란</b> · PIN은 아무 숫자 4자리(처음 입력한 값으로 등록)') +
+        : '데모 학생 계정: <b>10101 홍길동</b> ~ <b>10106 한미란</b>(1-1) · <b>11101 홍길순</b> ~ <b>11103 박철수</b>(1-11) · PIN은 아무 숫자 4자리(처음 입력한 값으로 등록)') +
       '</div>';
   }
 
   function renderStudentLogin() {
     var s = APP.sLogin;
     if (s.step === 1) {
+      var byParts = s.mode === 'parts';
+      var partsId = makeStudentId(s.grade, s.classNo, s.number);
+      var idField = byParts
+        ? '<div class="login-parts">' +
+            '<label><span>학년</span><input type="number" id="sGrade" inputmode="numeric" min="1" max="6" autocomplete="off" placeholder="1" value="' + esc(s.grade) + '"></label>' +
+            '<label><span>반</span><input type="number" id="sClass" inputmode="numeric" min="1" max="30" autocomplete="off" placeholder="11" value="' + esc(s.classNo) + '"></label>' +
+            '<label><span>번호</span><input type="number" id="sNum" inputmode="numeric" min="1" max="99" autocomplete="off" placeholder="1" value="' + esc(s.number) + '"></label>' +
+          '</div>' +
+          '<div class="login-id-preview' + (partsId ? '' : ' warn') + '" id="sIdPreview">' + (partsId ? '학번 ' + esc(partsId) + ' · ' + esc(studentClassLabel(partsId)) : '학년·반·번호를 입력하면 학번이 자동으로 만들어져요.') + '</div>'
+        : '<label class="field"><span>학번</span><input type="text" id="sId" inputmode="numeric" autocomplete="off" placeholder="예: 10101" value="' + esc(s.studentId) + '"></label>';
       return '' +
         '<div class="card hero">' +
           '<div class="hero-ico">📝</div>' +
@@ -4568,11 +5064,15 @@ NS.api = {
         '</div>' +
         '<form class="card form-card" id="sLoginForm">' +
           '<div class="step-title">① 학번과 이름을 입력하세요</div>' +
-          '<label class="field"><span>학번</span><input type="text" id="sId" inputmode="numeric" autocomplete="off" placeholder="예: 10101" value="' + esc(s.studentId) + '"></label>' +
+          '<div class="login-mode-switch" role="group" aria-label="학번 입력 방식">' +
+            '<button type="button" class="' + (!byParts ? 'on' : '') + '" data-act="s-login-mode" data-mode="id">학번으로 입력</button>' +
+            '<button type="button" class="' + (byParts ? 'on' : '') + '" data-act="s-login-mode" data-mode="parts">학년·반·번호로 입력</button>' +
+          '</div>' +
+          idField +
           '<label class="field"><span>이름</span><input type="text" id="sName" autocomplete="off" placeholder="예: 홍길동" value="' + esc(s.name) + '"></label>' +
           (s.err ? '<p class="err-text">' + esc(s.err) + '</p>' : '') +
           '<button type="submit" class="btn primary lg full">다음</button>' +
-          '<p class="hint" style="margin-top:10px">선생님이 등록한 학번·이름과 같아야 합니다.</p>' +
+          '<p class="hint" style="margin-top:10px">선생님이 등록한 학번·이름과 같아야 합니다. 학번은 <b>학년 + 2자리 반 + 2자리 번호</b>로 만들어져요(예: 1학년 11반 1번 → 11101).</p>' +
         '</form>';
     }
     var isNew = !!s.firstTime && s.allowNewStudentPin !== false;
@@ -4611,7 +5111,7 @@ NS.api = {
     var html = '' +
       '<div class="page-head">' +
         '<div><h1>안녕하세요, ' + esc(session.name) + '님 👋</h1>' +
-        '<p class="sub">' + esc(session.studentId) + ' · 참여할 수 있는 활동 ' + acts.length + '개</p></div>' +
+        '<p class="sub">' + (studentClassLabel(session.studentId) ? esc(studentClassLabel(session.studentId)) + ' · ' : '') + esc(session.studentId) + ' · 참여할 수 있는 활동 ' + acts.length + '개</p></div>' +
         '<div class="btn-row"><button type="button" class="btn ghost sm" data-act="s-refresh" title="새로고침">↻</button><button type="button" class="btn ghost sm" data-act="s-logout">로그아웃</button></div>' +
       '</div>';
     html += renderStudentNoticeBoard();
@@ -4819,8 +5319,8 @@ NS.api = {
     html += '<div class="t-tabs">' +
       '<button type="button" class="' + (APP.tTab === 'submissions' ? 'on' : '') + '" data-act="t-tab" data-tab="submissions">📋 제출 확인</button>' +
       '<button type="button" class="' + (APP.tTab === 'activities' ? 'on' : '') + '" data-act="t-tab" data-tab="activities">🗂️ 활동 관리</button>' +
-      '<button type="button" class="' + (APP.tTab === 'settings' ? 'on' : '') + '" data-act="t-tab" data-tab="settings">⚙️ 명렬·설정</button>' +
       '<button type="button" class="' + (APP.tTab === 'writer' ? 'on' : '') + '" data-act="t-tab" data-tab="writer">✍️ 생기부 작성</button>' +
+      '<button type="button" class="' + (APP.tTab === 'settings' ? 'on' : '') + '" data-act="t-tab" data-tab="settings">⚙️ 명렬·설정</button>' +
     '</div>';
     if (APP.tLoading) return html + '<div class="card loading-box"><span class="spinner dark"></span> 불러오는 중...</div>';
     if (APP.tTab === 'activities') return html + renderTeacherActivities();
@@ -4932,8 +5432,11 @@ NS.api = {
     APP.tActivityId = acts[0].id;
     return acts[0];
   }
+  function teacherClassFilterActive() { return (APP.tClassFilter && APP.tClassFilter !== 'all') ? APP.tClassFilter : ''; }
   function teacherRows(activityId) {
-    var roster = APP.tData.roster || [];
+    var roster = (APP.tData.roster || []).map(normalizeRosterStudent);
+    var cf = teacherClassFilterActive();
+    if (cf) roster = roster.filter(function (st) { return st.classKey === cf; });
     var subs = (APP.tData.submissions || []).filter(function (s) { return s.activityId === activityId; });
     var byStu = {};
     subs.forEach(function (s) { byStu[s.studentId] = s; });
@@ -4976,6 +5479,8 @@ NS.api = {
       return '<div class="card empty"><div class="e-ico">🗂️</div>아직 등록된 활동이 없어요.<br><button type="button" class="btn primary" style="margin-top:12px" data-act="t-tab" data-tab="activities">첫 활동 만들기</button></div>';
     }
     var act = teacherCurrentActivity();
+    var classKeys = rosterClassList(APP.tData.roster || []);
+    if (APP.tClassFilter !== 'all' && classKeys.indexOf(APP.tClassFilter) < 0) APP.tClassFilter = 'all';
     var rows = teacherRows(act.id);
     var c = teacherCounts(rows);
     var filtered = filterTeacherRows(rows);
@@ -4983,8 +5488,20 @@ NS.api = {
 
     var html = '<div class="sel-row"><select id="tActSel" aria-label="활동 선택">' +
       acts.map(function (a) {
-        return '<option value="' + esc(a.id) + '"' + (a.id === act.id ? ' selected' : '') + '>' + esc(a.date) + ' · ' + esc(a.title) + (a.visibility === '숨김' ? ' (숨김)' : '') + '</option>';
+        var av = normalizeActivityVis(a);
+        var vt = av.visibilityMode === 'none' ? ' (숨김)' : (av.visibilityMode === 'classes' ? ' (' + av.classes.join(',') + ' 공개)' : '');
+        return '<option value="' + esc(a.id) + '"' + (a.id === act.id ? ' selected' : '') + '>' + esc(a.date) + ' · ' + esc(a.title) + esc(vt) + '</option>';
       }).join('') + '</select></div>';
+    if (teacherClassFilterActive() && !isActivityVisibleToClass(act, APP.tClassFilter)) {
+      html += '<div class="banner yellow">⚠️ 이 활동은 <b>' + esc(APP.tClassFilter) + '</b> 학급에 공개되지 않았어요. 학생 화면에 보이지 않습니다.</div>';
+    }
+    if (classKeys.length) {
+      html += '<div class="filter-row" id="classFilters"><span class="filter-label">학급</span>' +
+        '<button type="button" class="fchip' + (APP.tClassFilter === 'all' ? ' on' : '') + '" data-act="t-fclass" data-val="all">전체</button>' +
+        classKeys.map(function (k) {
+          return '<button type="button" class="fchip' + (APP.tClassFilter === k ? ' on' : '') + '" data-act="t-fclass" data-val="' + esc(k) + '">' + esc(k) + '</button>';
+        }).join('') + '</div>';
+    }
 
     html += '<div class="stat-grid">' +
       statCard('all', '전체', c.total, f.status === 'all' && f.review === 'all') +
@@ -5032,7 +5549,7 @@ NS.api = {
     var hasNotice = !!(stu.notice && String(stu.notice).trim());
     var noticeBtn = '<button type="button" class="btn ' + (hasNotice ? 'soft' : 'ghost') + ' sm" data-act="notice-edit" data-sid="' + esc(stu.studentId) + '">📢 전달사항' + (hasNotice ? ' ✓' : '') + '</button>';
     var h = '<article class="card s-card c-' + st + '" data-card="' + esc(stu.studentId) + '">' +
-      '<div class="s-head"><div class="who"><span class="stu-name">' + esc(stu.name) + '</span><span class="stu-id">' + esc(stu.studentId) + '</span></div>' +
+      '<div class="s-head"><div class="who"><span class="stu-name">' + esc(stu.name) + '</span><span class="stu-id">' + esc(stu.studentId) + (studentClassLabel(stu.studentId) ? ' · ' + esc(studentClassLabel(stu.studentId)) : '') + '</span></div>' +
       '<div class="s-head-r">' + (hasNotice ? '<span class="chip notice-chip" title="선생님 전달사항이 있어요">📢 전달사항</span>' : '') + '<span class="badge ' + info.cls + '">' + info.label + '</span></div></div>';
 
     if (st === 'unsubmitted') {
@@ -5096,6 +5613,7 @@ NS.api = {
     if (APP.editingActivity) return renderActivityForm();
     var acts = teacherActivityList();
     var subs = APP.tData.submissions || [];
+    var rosterCls = rosterClassList(APP.tData.roster || []);
     var html = '<div class="list-bar"><span class="cnt">등록된 활동 ' + acts.length + '개</span>' +
       '<button type="button" class="btn primary sm" data-act="t-new-activity">＋ 새 활동 만들기</button></div>';
     if (!acts.length) {
@@ -5106,10 +5624,29 @@ NS.api = {
       var actSubs = subs.filter(function (s) { return s.activityId === a.id; });
       var absent = actSubs.filter(function (s) { return s.participation === '불참'; }).length;
       var joined = actSubs.filter(function (s) { return s.participation !== '불참' && (hasContent(s) || SUBMITTED_STATES[stateByStatus(s.status)]); }).length;
-      html += '<article class="card act-list-item">' +
-        '<div class="top"><span class="chip area">' + esc(a.area) + '</span>' + (a.visibility === '숨김' ? '<span class="badge b-unsubmitted">숨김</span>' : '<span class="badge b-done">공개</span>') + '</div>' +
+      var av = normalizeActivityVis(a);
+      var badge = av.visibilityMode === 'all' ? '<span class="vbadge all">전체 공개</span>'
+        : (av.visibilityMode === 'none' ? '<span class="vbadge none">전체 숨김</span>'
+        : av.classes.map(function (k) { return '<span class="vbadge cls">' + esc(k) + ' 공개</span>'; }).join(''));
+      var clsList = normalizeClassKeys(rosterCls.concat(av.classes));
+      var classRow;
+      if (clsList.length) {
+        classRow = '<div class="act-class-row"><span class="lbl">학급별 공개</span><div class="cls-chips">' +
+          clsList.map(function (k) {
+            var on = isActivityVisibleToClass(a, k);
+            return '<button type="button" class="cls-chip ' + (on ? 'on' : 'off') + '" data-act="t-toggle-class" data-aid="' + esc(a.id) + '" data-cls="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(k) + (on ? ' 숨기기' : ' 공개하기') + '">' + esc(k) + '</button>';
+          }).join('') +
+          '<button type="button" class="cls-chip master" data-act="t-toggle-all-class" data-aid="' + esc(a.id) + '" title="모든 학급에 공개/숨김 전환">' + (av.visibilityMode === 'all' ? '전체 숨김' : '전체 공개') + '</button>' +
+          '</div></div>';
+      } else {
+        classRow = '<div class="act-class-row"><span class="act-class-hint">명렬을 등록하거나 활동 수정에서 학급 태그를 추가하면 학급별로 바로 켜고 끌 수 있어요.</span>' +
+          '<button type="button" class="cls-chip master" data-act="t-toggle-all-class" data-aid="' + esc(a.id) + '">' + (av.visibilityMode === 'all' ? '전체 숨김' : '전체 공개') + '</button></div>';
+      }
+      html += '<article class="card act-list-item" data-activity="' + esc(a.id) + '">' +
+        '<div class="top"><div class="cls-chips"><span class="chip area">' + esc(a.area) + '</span>' + badge + '</div></div>' +
         '<h3>' + esc(a.title) + '</h3>' +
         '<p class="meta">📅 ' + esc(fmtDate(a.date)) + ' · 질문 ' + (a.questions || []).length + '개 · 참여 ' + joined + '명' + (absent ? ' · 불참 ' + absent + '명' : '') + '</p>' +
+        classRow +
         '<div class="btn-row">' +
           '<button type="button" class="btn soft sm" data-act="t-open-subs" data-aid="' + esc(a.id) + '">📋 제출 확인</button>' +
           '<button type="button" class="btn ghost sm" data-act="t-edit-activity" data-aid="' + esc(a.id) + '">수정</button>' +
@@ -5117,6 +5654,40 @@ NS.api = {
         '</div></article>';
     });
     return html;
+  }
+
+  function activityVisibilityBoxHtml(e) {
+    var visMode = e.visibilityMode === 'none' || e.visibilityMode === 'classes' ? e.visibilityMode : 'all';
+    var visCls = normalizeClassKeys(e.classes || []);
+    var clsList = normalizeClassKeys(knownClassKeys(visCls));
+    var h = '<div class="vis-box" id="afVisBox">' +
+      '<div class="vb-title"><span>🏫 학급별 공개 설정</span>' +
+        '<div class="vis-seg" role="group" aria-label="학급별 공개 설정">' +
+          '<button type="button" class="' + (visMode === 'all' ? 'on' : '') + '" data-act="af-vismode" data-val="all">전체 공개</button>' +
+          '<button type="button" class="' + (visMode === 'classes' ? 'on' : '') + '" data-act="af-vismode" data-val="classes">학급별 선택 공개</button>' +
+          '<button type="button" class="' + (visMode === 'none' ? 'on' : '') + '" data-act="af-vismode" data-val="none">전체 숨김</button>' +
+        '</div></div>';
+    if (visMode === 'all') {
+      h += '<div class="vb-desc">모든 학급 학생에게 공개합니다. 아래 학급 칩을 누르면 그 학급만 빼고 공개할 수도 있어요. (바로 학급별 공개 모드로 바뀝니다)</div>';
+    } else if (visMode === 'none') {
+      h += '<div class="vb-desc">어떤 학급 학생에게도 보이지 않습니다. (작성 중인 활동에 좋아요) 아래 학급 칩을 누르면 그 학급에만 공개돼요.</div>';
+    } else {
+      h += '<div class="vb-desc">✓ 표시한 학급 학생에게만 이 활동이 보입니다. 명렬에 아직 없는 학급도 아래에서 직접 추가할 수 있어요.</div>';
+    }
+    if (clsList.length) {
+      h += '<div class="vis-meta"><div class="cls-chips">' + clsList.map(function (k) {
+        var on = visMode === 'all' || (visMode === 'classes' && visCls.indexOf(k) >= 0);
+        return '<button type="button" class="cls-chip ' + (on ? 'on' : 'off') + '" data-act="af-toggle-class" data-cls="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(k) + '</button>';
+      }).join('') + '</div></div>';
+    } else if (visMode === 'classes') {
+      h += '<div class="vb-desc"><b>명렬에 등록된 학급이 없습니다.</b> 아래에서 학급 태그를 직접 추가하세요(예: 1-12).</div>';
+    }
+    h += '<div class="vis-add"><input type="text" id="afClassAdd" inputmode="numeric" placeholder="1-12" aria-label="학급 태그 추가" autocomplete="off"><button type="button" class="btn ghost sm" data-act="af-add-class">＋ 학급 추가</button></div>' +
+      '<div class="vb-desc">' + (visMode === 'classes'
+        ? ('지금 공개 학급: ' + (visCls.length ? '<b>' + esc(visCls.join(', ')) + '</b>' : '<b>없음</b>') + (visCls.length ? '' : ' — 이대로 저장하면 전체 숨김으로 저장됩니다.'))
+        : '학급별로 따로 공개하려면 학급 칩을 누르거나 위에서 <b>학급별 선택 공개</b>를 고르세요.') + '</div>' +
+      '</div>';
+    return h;
   }
 
   function renderActivityForm() {
@@ -5139,8 +5710,7 @@ NS.api = {
       '<label class="field"><span>영역</span><select id="afArea">' + AREAS.map(function (a) { return '<option value="' + a + '"' + (e.area === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>활동 제목</span><input type="text" id="afTitle" placeholder="예: 흡연예방교육 참여 소감" value="' + esc(e.title) + '"></label>' +
       '<label class="field"><span>안내문 (학생 화면에 표시)</span><textarea id="afGuide" rows="3" placeholder="활동 안내와 작성할 때의 유의점을 적어 주세요.">' + esc(e.guide) + '</textarea></label>' +
-      '<div class="switch-line"><div><div class="sl-t">학생 화면에 공개</div><div class="sl-s">끄면 학생 목록에 보이지 않아요(작성 중인 활동).</div></div>' +
-        '<label class="switch"><input type="checkbox" id="afPublic"' + (e.visibility !== '숨김' ? ' checked' : '') + '><span class="sl"></span></label></div>';
+      activityVisibilityBoxHtml(e);
 
     html += '<div class="section-title" style="margin-top:4px"><h3 style="font-size:14.5px">질문 목록</h3><span class="hint">학생은 질문마다 답을 씁니다</span></div>';
     e.questions.forEach(function (q, i) {
@@ -5162,7 +5732,6 @@ NS.api = {
     var ar = document.getElementById('afArea'); if (ar) e.area = ar.value;
     var t = document.getElementById('afTitle'); if (t) e.title = t.value;
     var g = document.getElementById('afGuide'); if (g) e.guide = g.value;
-    var p = document.getElementById('afPublic'); if (p) e.visibility = p.checked ? '공개' : '숨김';
     $all('textarea[data-qidx]').forEach(function (ta) {
       var v = ta.value;
       if (ta.getAttribute('data-bp')) v = String(v).replace(/\s*\[\[behavior-picker\]\]\s*/g, ' ').trim() + ' ' + BEHAVIOR_MARK;
@@ -5210,26 +5779,61 @@ NS.api = {
       '<li>위 칸에 붙여넣고 <b>저장 · 연결 테스트</b> → 다시 로그인하면 실제 서버와 연결됩니다</li></ol>' +
     '</div>';
 
-    // 학생 명렬
-    html += '<div class="card"><div class="section-title"><h3>👥 학생 명렬</h3><span class="chip">등록 ' + roster.length + '명</span></div>' +
-      '<label class="field"><span>명렬 일괄 붙여넣기 (한 줄에 한 명 · "10101 홍길동" 또는 "번호 이름")</span>' +
-      '<textarea id="rosterInput" rows="5" placeholder="10101 홍길동&#10;10102 김철수&#10;10103 이영희" spellcheck="false">' + esc(APP.rosterText) + '</textarea></label>' +
+    // 학생 명렬 — 학년·반·번호·이름 분리 입력 · 일괄 붙여넣기 · 학급 필터
+    var rf = APP.rosterForm || { editingId: '', grade: '', classNo: '', number: '', name: '' };
+    var editingStu = rf.editingId ? roster.filter(function (s) { return s.studentId === rf.editingId; })[0] : null;
+    var classList = rosterClassList(roster);
+    if (APP.rosterFilter !== 'all' && classList.indexOf(APP.rosterFilter) < 0) APP.rosterFilter = 'all';
+    var shownRoster = roster.filter(function (s) {
+      return APP.rosterFilter === 'all' || normalizeRosterStudent(s).classKey === APP.rosterFilter;
+    });
+    html += '<div class="card" id="rosterCard"><div class="section-title"><h3>👥 학생 명렬</h3><span class="chip">등록 ' + roster.length + '명' + (classList.length ? ' · 학급 ' + classList.join(', ') : '') + '</span></div>' +
+      '<div class="roster-form' + (editingStu ? ' editing' : '') + '" id="rosterForm">' +
+        '<div class="rf-head"><b>' + (editingStu ? '✏️ ' + esc(editingStu.name) + ' (' + esc(editingStu.studentId) + ') 수정' : '➕ 학생 1명 추가') + '</b>' +
+          (editingStu ? '<button type="button" class="btn ghost sm" data-act="rf-cancel">수정 취소</button>' : '') + '</div>' +
+        '<div class="rf-grid">' +
+          '<label><span>학년</span><input type="number" id="rfGrade" inputmode="numeric" min="1" max="6" placeholder="1" value="' + esc(rf.grade) + '"></label>' +
+          '<label><span>반</span><input type="number" id="rfClass" inputmode="numeric" min="1" max="30" placeholder="11" value="' + esc(rf.classNo) + '"></label>' +
+          '<label><span>번호</span><input type="number" id="rfNum" inputmode="numeric" min="1" max="99" placeholder="1" value="' + esc(rf.number) + '"></label>' +
+          '<label><span>이름</span><input type="text" id="rfName" autocomplete="off" placeholder="홍길동" value="' + esc(rf.name) + '"></label>' +
+        '</div>' +
+        '<div class="rf-foot"><span class="rf-preview" id="rfPreview"></span><div class="btn-row"><button type="button" class="btn primary sm" data-act="rf-save" id="rfSaveBtn">' + (editingStu ? '수정 저장' : '학생 추가') + '</button></div></div>' +
+        (editingStu ? '<p class="hint" style="margin-top:6px">학번이 바뀌면 그 학생의 <b>PIN은 초기화</b>되고 기존 제출 기록은 새 학번으로 옮겨집니다. (이름만 고치면 학번과 PIN은 그대로)</p>' : '') +
+      '</div>' +
+      '<label class="field"><span>명렬 일괄 붙여넣기 — <b>학년 · 반 · 번호 · 이름</b> 4열 (탭·쉼표·공백 구분) 또는 기존 <b>학번 · 이름</b> 2열</span>' +
+      '<textarea id="rosterInput" rows="5" placeholder="학년&#9;반&#9;번호&#9;이름&#10;1&#9;11&#9;1&#9;홍길동&#10;1&#9;11&#9;2&#9;김철수&#10;1&#9;6&#9;5&#9;이영희" spellcheck="false">' + esc(APP.rosterText) + '</textarea></label>' +
+      '<div class="roster-parse-preview" id="rosterParsePreview"></div>' +
       '<div class="btn-row"><button type="button" class="btn primary sm" data-act="roster-import">명렬 등록 · 추가</button></div>' +
-      '<p class="hint" style="margin-top:8px">이미 있는 학번은 이름만 최신으로 바뀌고 PIN은 그대로 유지됩니다. 첫 글자 머리글(학번/이름) 줄은 자동으로 건너뜁니다.</p>';
+      '<p class="hint" style="margin-top:8px">학번은 <b>학년 + 2자리 반 + 2자리 번호</b>로 자동 생성됩니다(1학년 11반 1번 → 11101, 1학년 6반 5번 → 10605). 기존 학번·이름 2열도 그대로 동작하며 이미 있는 학번은 이름·학년·반·번호만 최신으로 바뀌고 PIN은 유지됩니다. 머리글 줄은 자동으로 건너뜁니다.</p>';
     if (roster.length) {
-      html += '<div class="roster-list">';
-      roster.forEach(function (s) {
+      html += '<div class="filter-row" id="rosterFilters" style="margin-top:10px"><span class="filter-label">학급 필터</span>' +
+        '<button type="button" class="fchip' + (APP.rosterFilter === 'all' ? ' on' : '') + '" data-act="roster-filter" data-val="all">전체 ' + roster.length + '</button>' +
+        classList.map(function (k) {
+          var n = roster.filter(function (s) { return normalizeRosterStudent(s).classKey === k; }).length;
+          return '<button type="button" class="fchip' + (APP.rosterFilter === k ? ' on' : '') + '" data-act="roster-filter" data-val="' + esc(k) + '">' + esc(k) + ' ' + n + '</button>';
+        }).join('') + '</div>';
+      html += '<div class="list-bar"><span class="cnt">' + (APP.rosterFilter === 'all' ? '전체 ' : esc(APP.rosterFilter) + ' ') + shownRoster.length + '명 표시</span></div>';
+      html += '<div class="table-scroll"><table class="roster-table"><thead><tr><th>학년</th><th>반</th><th>번호</th><th>이름</th><th>학번</th><th>PIN</th><th>전달사항</th><th>관리</th></tr></thead><tbody>';
+      shownRoster.forEach(function (s0) {
+        var s = normalizeRosterStudent(s0);
         var hasN = !!(s.notice && String(s.notice).trim());
-        html += '<div class="roster-row" data-roster="' + esc(s.studentId) + '"><span class="rn">' + esc(s.name) + '</span><span class="rid">' + esc(s.studentId) + '</span>' +
-          '<span class="pin-badge ' + (s.pinRegistered ? 'ok' : 'no') + '">' + (s.pinRegistered ? 'PIN 등록됨' : 'PIN 미등록') + '</span>' +
-          '<span class="spacer"></span>' +
-          '<button type="button" class="btn ' + (hasN ? 'soft' : 'ghost') + ' sm" data-act="notice-edit" data-sid="' + esc(s.studentId) + '">📢 전달사항' + (hasN ? ' ✓' : '') + '</button>' +
-          (s.pinRegistered ? '<button type="button" class="btn ghost sm" data-act="roster-resetpin" data-sid="' + esc(s.studentId) + '" data-name="' + esc(s.name) + '">PIN 초기화</button>' : '') +
-          '<button type="button" class="btn danger sm" data-act="roster-del" data-sid="' + esc(s.studentId) + '" data-name="' + esc(s.name) + '">삭제</button>' +
-          (hasN ? '<div class="notice-mini" data-notice="' + esc(s.studentId) + '">📢 ' + esc(noticePreview(s.notice, 90)) + (s.noticeUpdatedAt ? ' · <span class="muted">' + esc(fmtDateTime(s.noticeUpdatedAt)) + ' 수정</span>' : '') + '</div>' : '') +
-        '</div>';
+        var isEd = rf.editingId === s.studentId;
+        html += '<tr data-roster="' + esc(s.studentId) + '"' + (isEd ? ' class="editing-row"' : '') + '>' +
+          '<td class="num">' + esc(s.grade || '-') + '</td>' +
+          '<td class="num">' + esc(s.classNo || '-') + '</td>' +
+          '<td class="num">' + esc(s.number || '-') + '</td>' +
+          '<td class="nm">' + esc(s.name) + '</td>' +
+          '<td class="sid">' + esc(s.studentId) + '</td>' +
+          '<td><span class="pin-badge ' + (s.pinRegistered ? 'ok' : 'no') + '">' + (s.pinRegistered ? 'PIN 등록됨' : 'PIN 미등록') + '</span></td>' +
+          '<td class="nt">' + (hasN ? '📢 ' + esc(noticePreview(s.notice, 40)) + (s.noticeUpdatedAt ? ' <span class="muted">(' + esc(fmtDateTime(s.noticeUpdatedAt)) + ')</span>' : '') : '<span class="nt-empty">—</span>') + '</td>' +
+          '<td class="act">' +
+            '<button type="button" class="btn ' + (isEd ? 'primary' : 'ghost') + ' sm" data-act="rf-edit" data-sid="' + esc(s.studentId) + '">' + (isEd ? '수정 중' : '수정') + '</button>' +
+            '<button type="button" class="btn ' + (hasN ? 'soft' : 'ghost') + ' sm" data-act="notice-edit" data-sid="' + esc(s.studentId) + '">📢 전달사항' + (hasN ? ' ✓' : '') + '</button>' +
+            (s.pinRegistered ? '<button type="button" class="btn ghost sm" data-act="roster-resetpin" data-sid="' + esc(s.studentId) + '" data-name="' + esc(s.name) + '">PIN 초기화</button>' : '') +
+            '<button type="button" class="btn danger sm" data-act="roster-del" data-sid="' + esc(s.studentId) + '" data-name="' + esc(s.name) + '">삭제</button>' +
+          '</td></tr>';
       });
-      html += '</div>';
+      html += '</tbody></table></div>';
     }
     html += '</div>';
 
@@ -5362,6 +5966,31 @@ NS.api = {
     }
 
     /* ---------- 학생 ---------- */
+    if (act === 's-login-mode') {
+      if (!APP.sLogin || APP.sLogin.step !== 1) return;
+      var curIdEl = document.getElementById('sId'); if (curIdEl) APP.sLogin.studentId = curIdEl.value.trim();
+      var curNameEl = document.getElementById('sName'); if (curNameEl) APP.sLogin.name = curNameEl.value;
+      if (APP.sLogin.mode === 'parts') {
+        var gEl = document.getElementById('sGrade'), cEl = document.getElementById('sClass'), nEl = document.getElementById('sNum');
+        if (gEl) APP.sLogin.grade = gEl.value;
+        if (cEl) APP.sLogin.classNo = cEl.value;
+        if (nEl) APP.sLogin.number = nEl.value;
+      }
+      var nextMode = el.getAttribute('data-mode') === 'parts' ? 'parts' : 'id';
+      if (nextMode === 'parts') {
+        if (!normalizePartNum(APP.sLogin.grade) && !normalizePartNum(APP.sLogin.classNo) && !normalizePartNum(APP.sLogin.number)) {
+          var pp = parseStudentIdParts(APP.sLogin.studentId);
+          if (pp.grade && pp.classNo && pp.number) { APP.sLogin.grade = pp.grade; APP.sLogin.classNo = pp.classNo; APP.sLogin.number = pp.number; }
+        }
+      } else {
+        var madeId = makeStudentId(APP.sLogin.grade, APP.sLogin.classNo, APP.sLogin.number);
+        if (madeId) APP.sLogin.studentId = madeId;
+      }
+      APP.sLogin.mode = nextMode; APP.sLogin.err = '';
+      render(false);
+      var focusEl = document.getElementById(nextMode === 'parts' ? 'sGrade' : 'sId'); if (focusEl) { try { focusEl.focus(); } catch (e) {} }
+      return;
+    }
     if (act === 's-login-back') { APP.sLogin.step = 1; APP.sLogin.err = ''; render(false); return; }
     if (act === 's-login-first') { APP.sLogin.firstTime = true; APP.sLogin.err = ''; render(false); var fp = document.getElementById('sPin'); if (fp) fp.focus(); return; }
     if (act === 's-login-existing') { APP.sLogin.firstTime = false; APP.sLogin.err = ''; render(false); var ep = document.getElementById('sPin'); if (ep) ep.focus(); return; }
@@ -5378,7 +6007,7 @@ NS.api = {
     }
     if (act === 's-logout') {
       APP.studentSession = null; APP.sView = 'login'; clearStudentSession();
-      APP.sLogin = { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true };
+      APP.sLogin = newSLogin();
       APP.sData = { activities: [], submissions: [], notice: '', noticeUpdatedAt: '' };
       render(false); window.scrollTo(0, 0); return;
     }
@@ -5390,7 +6019,7 @@ NS.api = {
     if (act === 's-zoom') { var c = APP.sImageCache[(currentStudentRec() || {}).recordId]; if (c) openImageModal(c, '내가 첨부한 사진'); return; }
 
     /* ---------- 교사 ---------- */
-    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [], settings: { allowNewStudentPin: true } }; APP.editingActivity = null; APP.tLoginErr = ''; APP.tPinChangeErr = ''; render(false); window.scrollTo(0, 0); refreshTeacherPinStatus(); return; }
+    if (act === 't-logout') { APP.teacherToken = null; clearTeacherSession(); APP.tData = { roster: [], activities: [], submissions: [], settings: { allowNewStudentPin: true } }; APP.editingActivity = null; APP.tLoginErr = ''; APP.tPinChangeErr = ''; APP.tClassFilter = 'all'; APP.rosterFilter = 'all'; APP.rosterForm = { editingId: '', grade: '', classNo: '', number: '', name: '' }; render(false); window.scrollTo(0, 0); refreshTeacherPinStatus(); return; }
     if (act === 't-refresh') { loadTeacherData(true); return; }
     if (act === 't-tab') { APP.tTab = el.getAttribute('data-tab'); APP.editingActivity = null; render(false); window.scrollTo(0, 0); return; }
     if (act === 't-stat') {
@@ -5398,6 +6027,9 @@ NS.api = {
     }
     if (act === 't-fstatus') { APP.tFilters.status = el.getAttribute('data-val'); APP.tFilters.review = 'all'; render(); return; }
     if (act === 't-freview') { APP.tFilters.review = el.getAttribute('data-val'); render(); return; }
+    if (act === 't-fclass') { APP.tClassFilter = el.getAttribute('data-val') || 'all'; render(); return; }
+    if (act === 't-toggle-class') { toggleActivityClassFlow(el.getAttribute('data-aid'), el.getAttribute('data-cls')); return; }
+    if (act === 't-toggle-all-class') { toggleActivityAllFlow(el.getAttribute('data-aid')); return; }
     if (act === 't-absent') { setParticipationFlow(el.getAttribute('data-sid'), '불참'); return; }
     if (act === 't-participant') { setParticipationFlow(el.getAttribute('data-sid'), '참여대상'); return; }
     if (act === 't-annot') { saveAnnotationFlow(el.getAttribute('data-rid'), el.getAttribute('data-status'), el); return; }
@@ -5410,12 +6042,13 @@ NS.api = {
     if (act === 'notice-clear') { clearStudentNoticeFlow(el.getAttribute('data-sid')); return; }
 
     // 활동 관리
-    if (act === 't-new-activity') { APP.editingActivity = { id: '', date: todayISO(), area: '자율', title: '', guide: '', visibility: '공개', questions: [''] }; render(false); window.scrollTo(0, 0); return; }
+    if (act === 't-new-activity') { APP.editingActivity = { id: '', date: todayISO(), area: '자율', title: '', guide: '', visibility: '공개', visibilityMode: 'all', classes: [], questions: [''] }; render(false); window.scrollTo(0, 0); return; }
     if (act === 't-edit-activity') {
       var aid = el.getAttribute('data-aid');
       var a = (APP.tData.activities || []).filter(function (x) { return x.id === aid; })[0];
       if (!a) return;
-      APP.editingActivity = { id: a.id, date: a.date, area: a.area, title: a.title, guide: a.guide || '', visibility: a.visibility || '공개', questions: (a.questions || []).slice() };
+      var av0 = normalizeActivityVis(a);
+      APP.editingActivity = { id: a.id, date: a.date, area: a.area, title: a.title, guide: a.guide || '', visibility: av0.visibility, visibilityMode: av0.visibilityMode, classes: av0.classes.slice(), questions: (a.questions || []).slice() };
       if (!APP.editingActivity.questions.length) APP.editingActivity.questions = [''];
       render(false); window.scrollTo(0, 0); return;
     }
@@ -5444,9 +6077,16 @@ NS.api = {
       return;
     }
     if (act === 'af-template') { loadTemplateIntoForm(el.getAttribute('data-tpl')); return; }
+    if (act === 'af-vismode') { afSetVisMode(el.getAttribute('data-val')); return; }
+    if (act === 'af-toggle-class') { afToggleClassFlow(el.getAttribute('data-cls')); return; }
+    if (act === 'af-add-class') { afAddClassFlow(); return; }
     if (act === 'af-save') { saveActivityFlow(el); return; }
 
     // 명렬·설정
+    if (act === 'roster-filter') { APP.rosterFilter = el.getAttribute('data-val') || 'all'; render(); return; }
+    if (act === 'rf-edit') { startRosterEdit(el.getAttribute('data-sid')); return; }
+    if (act === 'rf-cancel') { APP.rosterForm = { editingId: '', grade: '', classNo: '', number: '', name: '' }; render(); return; }
+    if (act === 'rf-save') { saveRosterFlow(el); return; }
     if (act === 'roster-import') { importRosterFlow(el); return; }
     if (act === 'roster-resetpin') {
       var sid = el.getAttribute('data-sid'), sname = el.getAttribute('data-name');
@@ -5523,7 +6163,22 @@ NS.api = {
     var t = ev.target;
     if (!t) return;
     if (t.getAttribute && t.getAttribute('data-comment-rid')) APP.tDrafts[t.getAttribute('data-comment-rid')] = t.value;
-    if (t.id === 'rosterInput') APP.rosterText = t.value;
+    if (t.id === 'rosterInput') { APP.rosterText = t.value; updateRosterParsePreview(); }
+    if (t.id === 'sId' && APP.sLogin) APP.sLogin.studentId = t.value;
+    if (t.id === 'sGrade' || t.id === 'sClass' || t.id === 'sNum') {
+      if (!APP.sLogin) return;
+      if (t.id === 'sGrade') APP.sLogin.grade = t.value;
+      if (t.id === 'sClass') APP.sLogin.classNo = t.value;
+      if (t.id === 'sNum') APP.sLogin.number = t.value;
+      updateStudentIdPreview();
+      return;
+    }
+    if (t.id === 'rfGrade' || t.id === 'rfClass' || t.id === 'rfNum' || t.id === 'rfName') {
+      updateRosterFormFromDom();
+      updateRosterFormPreview();
+      return;
+    }
+    if (t.id === 'afClassAdd') return;
     if (t.id === 'apiUrlInput') APP.apiInput = t.value;
     if (t.id === 'noticeInput') { APP.tNoticeDraft = t.value; updateNoticeCount(); }
     if (t.getAttribute && t.getAttribute('data-bp-custom') !== null) { bpInputOther(Number(t.getAttribute('data-bp-custom')), t.value); return; }
@@ -5545,6 +6200,17 @@ NS.api = {
     if (ev.key === 'Enter' && t && t.getAttribute && t.getAttribute('data-bp-custom') !== null) {
       ev.preventDefault();
       bpAddOther(Number(t.getAttribute('data-bp-custom')));
+      return;
+    }
+    if (ev.key === 'Enter' && t && t.id === 'afClassAdd') {
+      ev.preventDefault();
+      afAddClassFlow();
+      return;
+    }
+    if (ev.key === 'Enter' && t && (t.id === 'rfGrade' || t.id === 'rfClass' || t.id === 'rfNum' || t.id === 'rfName')) {
+      ev.preventDefault();
+      saveRosterFlow(document.getElementById('rfSaveBtn'));
+      return;
     }
   });
 
@@ -5554,8 +6220,17 @@ NS.api = {
     if (!f || !f.id) return;
     ev.preventDefault();
     if (f.id === 'sLoginForm') {
-      var sid = ($('#sId') || {}).value ? $('#sId').value.trim() : '';
       var sname = $('#sName').value.trim();
+      var sid = '';
+      if (APP.sLogin.mode === 'parts') {
+        APP.sLogin.grade = ($('#sGrade') || {}).value || '';
+        APP.sLogin.classNo = ($('#sClass') || {}).value || '';
+        APP.sLogin.number = ($('#sNum') || {}).value || '';
+        sid = makeStudentId(APP.sLogin.grade, APP.sLogin.classNo, APP.sLogin.number);
+        if (!sid) { APP.sLogin.err = '학년·반·번호를 모두 입력해 주세요.'; APP.sLogin.name = sname; render(); return; }
+      } else {
+        sid = ($('#sId') || {}).value ? $('#sId').value.trim() : '';
+      }
       if (!sid || !sname) { APP.sLogin.err = '학번과 이름을 모두 입력해 주세요.'; APP.sLogin.studentId = sid; APP.sLogin.name = sname; render(); return; }
       APP.sLogin.studentId = sid; APP.sLogin.name = sname; APP.sLogin.err = '';
       apiCall('studentCheck', { studentId: sid, name: sname }).then(function (res) {
@@ -5581,7 +6256,7 @@ NS.api = {
       apiCall('studentAuth', { studentId: APP.sLogin.studentId, name: APP.sLogin.name, pin: pin }).then(function (res) {
         if (!res.ok) { APP.sLogin.err = res.error || '로그인하지 못했어요.'; render(); return; }
         if (res.firstTime) toast('처음 접속 PIN을 등록했어요. 다음부터 이 PIN으로 로그인하세요. 🔐');
-        APP.sLogin = { step: 1, studentId: '', name: '', err: '', firstTime: false, allowNewStudentPin: true };
+        APP.sLogin = newSLogin();
         APP.sData.notice = res.notice || '';
         APP.sData.noticeUpdatedAt = res.noticeUpdatedAt || '';
         initStudentSession({ token: res.token, studentId: res.student.studentId, name: res.student.name });
@@ -5839,17 +6514,168 @@ NS.api = {
     if (!e.title.trim()) { toast('활동 제목을 입력해 주세요.'); return; }
     var qs = e.questions.map(function (q) { return (q || '').trim(); }).filter(function (q) { return q; });
     if (!qs.length) { toast('질문을 한 개 이상 입력해 주세요.'); return; }
+    var visMode = e.visibilityMode === 'none' || e.visibilityMode === 'classes' ? e.visibilityMode : 'all';
+    var visCls = visMode === 'classes' ? normalizeClassKeys(e.classes || []) : [];
+    if (visMode === 'classes' && !visCls.length) { toast('공개할 학급을 한 개 이상 선택하거나 학급 태그를 추가해 주세요.'); return; }
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 저장 중...';
-    apiCall('saveActivity', { token: APP.teacherToken, activity: { id: e.id || '', date: e.date, area: e.area, title: e.title.trim(), guide: (e.guide || '').trim(), questions: qs, visibility: e.visibility } }).then(function (res) {
+    apiCall('saveActivity', { token: APP.teacherToken, activity: {
+      id: e.id || '', date: e.date, area: e.area, title: e.title.trim(), guide: (e.guide || '').trim(), questions: qs,
+      visibility: visMode === 'none' ? '숨김' : '공개', visibilityMode: visMode, classes: visCls
+    } }).then(function (res) {
       if (handleAuthError(res, 'teacher')) return;
       if (!res.ok) { toast(res.error || '저장하지 못했어요.'); btn.disabled = false; render(); return; }
-      toast(e.id ? '활동을 수정했어요.' : '새 활동을 등록했어요.');
+      toast((e.id ? '활동을 수정했어요.' : '새 활동을 등록했어요.') + ' (' + activityVisSummary(res.activity) + ')');
       APP.editingActivity = null;
       APP.tData.activities = APP.tData.activities.filter(function (a) { return a.id !== res.activity.id; });
       APP.tData.activities.push(res.activity);
       APP.tData.activities = sortActivities(APP.tData.activities);
       loadTeacherData(false);
     }).catch(function (err) { toast(err.message); btn.disabled = false; render(); });
+  }
+
+  /* ---------- 활동 폼: 학급별 공개 설정 ---------- */
+  function afSetVisMode(val) {
+    var e = APP.editingActivity;
+    if (!e) return;
+    syncActivityForm();
+    if (val === 'classes') {
+      var keys = normalizeClassKeys(e.classes || []);
+      if (!keys.length) keys = rosterClassList(APP.tData.roster || []);
+      e.classes = keys;
+      e.visibilityMode = 'classes';
+    } else {
+      e.visibilityMode = val === 'none' ? 'none' : 'all';
+    }
+    render();
+  }
+  function afToggleClassFlow(className) {
+    var e = APP.editingActivity;
+    if (!e) return;
+    syncActivityForm();
+    var k = normalizeClassKey(String(className || '').replace(/\s+/g, ''));
+    if (!k) return;
+    var cur = e.visibilityMode === 'none' || e.visibilityMode === 'classes' ? e.visibilityMode : 'all';
+    var clsList = normalizeClassKeys(knownClassKeys(e.classes || []));
+    var onSet = {};
+    if (cur === 'all') clsList.forEach(function (x) { onSet[x] = 1; });
+    else if (cur === 'classes') (e.classes || []).forEach(function (x) { var kk = normalizeClassKey(x); if (kk) onSet[kk] = 1; });
+    if (onSet[k]) delete onSet[k]; else onSet[k] = 1;
+    var keys = normalizeClassKeys(Object.keys(onSet));
+    e.classes = keys;
+    e.visibilityMode = keys.length ? 'classes' : 'none';
+    render();
+  }
+  function afAddClassFlow() {
+    var e = APP.editingActivity;
+    if (!e) return;
+    syncActivityForm();
+    var inp = document.getElementById('afClassAdd');
+    var raw = inp ? inp.value.trim() : '';
+    if (!raw) { toast('추가할 학급 태그를 입력해 주세요. (예: 1-12)'); return; }
+    var k = normalizeClassKey(raw.replace(/\s+/g, ''));
+    if (!k) { toast("학급 태그는 '학년-반' 형식으로 입력해 주세요. 예: 1-12"); return; }
+    e.classes = normalizeClassKeys((e.classes || []).concat([k]));
+    e.visibilityMode = 'classes';
+    render();
+    toast(k + ' 학급 태그를 추가했어요.');
+  }
+
+  /* ---------- 활동 목록 카드: 학급별 원클릭 공개/숨김 ---------- */
+  function saveActivityVisibilityFlow(activityId, vis, okMsg) {
+    var target = null;
+    (APP.tData.activities || []).forEach(function (a) { if (a.id === activityId) target = a; });
+    if (!target) return;
+    var prev = { visibilityMode: target.visibilityMode, visibility: target.visibility, classes: (target.classes || []).slice() };
+    target.visibilityMode = vis.visibilityMode; target.visibility = vis.visibility; target.classes = (vis.classes || []).slice();
+    render();
+    apiCall('setActivityVisibility', { token: APP.teacherToken, activityId: activityId, visibilityMode: vis.visibilityMode, classes: vis.classes || [] }).then(function (res) {
+      if (handleAuthError(res, 'teacher')) return;
+      if (!res.ok) {
+        target.visibilityMode = prev.visibilityMode; target.visibility = prev.visibility; target.classes = prev.classes;
+        toast(res.error || '공개 설정을 바꾸지 못했어요.'); loadTeacherData(false); return;
+      }
+      if (res.activity) {
+        target.visibility = res.activity.visibility;
+        target.visibilityMode = res.activity.visibilityMode;
+        target.classes = res.activity.classes || [];
+      }
+      toast(okMsg || ('공개 설정을 바꿨어요 · ' + activityVisSummary(target)));
+      render();
+    }).catch(function (e) {
+      target.visibilityMode = prev.visibilityMode; target.visibility = prev.visibility; target.classes = prev.classes;
+      toast(e.message || '공개 설정을 바꾸지 못했어요.'); render();
+    });
+  }
+  function toggleActivityClassFlow(activityId, classKey) {
+    var a = (APP.tData.activities || []).filter(function (x) { return x.id === activityId; })[0];
+    if (!a) return;
+    var vis = normalizeActivityVis(a);
+    var clsAll = normalizeClassKeys(rosterClassList(APP.tData.roster || []).concat(vis.classes));
+    var k = normalizeClassKey(String(classKey || '').replace(/\s+/g, ''));
+    if (!k) return;
+    var onSet = {};
+    if (vis.visibilityMode === 'all') clsAll.forEach(function (x) { onSet[x] = 1; });
+    else if (vis.visibilityMode === 'classes') vis.classes.forEach(function (x) { onSet[x] = 1; });
+    var wasOn = !!onSet[k];
+    if (wasOn) delete onSet[k]; else onSet[k] = 1;
+    var nextKeys = normalizeClassKeys(Object.keys(onSet));
+    var nextVis;
+    if (!nextKeys.length) nextVis = { visibilityMode: 'none', visibility: '숨김', classes: [] };
+    else if (clsAll.length && nextKeys.length === clsAll.length && clsAll.every(function (x) { return onSet[x]; })) nextVis = { visibilityMode: 'all', visibility: '공개', classes: [] };
+    else nextVis = { visibilityMode: 'classes', visibility: '공개', classes: nextKeys };
+    saveActivityVisibilityFlow(activityId, nextVis, k + (wasOn ? ' 학급에 숨겼어요.' : ' 학급에 공개했어요.'));
+  }
+  function toggleActivityAllFlow(activityId) {
+    var a = (APP.tData.activities || []).filter(function (x) { return x.id === activityId; })[0];
+    if (!a) return;
+    var vis = normalizeActivityVis(a);
+    var nextVis = vis.visibilityMode === 'all'
+      ? { visibilityMode: 'none', visibility: '숨김', classes: [] }
+      : { visibilityMode: 'all', visibility: '공개', classes: [] };
+    saveActivityVisibilityFlow(activityId, nextVis, nextVis.visibilityMode === 'all' ? '모든 학급에 공개했어요.' : '모든 학급에서 숨겼어요.');
+  }
+
+  /* ---------- 명렬 분리 입력(추가·수정) ---------- */
+  function startRosterEdit(studentId) {
+    var stu = findRosterStudent(studentId);
+    if (!stu) { toast('학생 정보를 찾을 수 없어요.'); return; }
+    var s = normalizeRosterStudent(stu);
+    APP.rosterForm = { editingId: s.studentId, grade: s.grade, classNo: s.classNo, number: s.number, name: s.name };
+    APP.rosterFilter = 'all';
+    render();
+    var box = document.getElementById('rosterForm');
+    if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    var inp = document.getElementById('rfGrade'); if (inp) { try { inp.focus(); } catch (e) {} }
+  }
+  function saveRosterFlow(btn) {
+    updateRosterFormFromDom();
+    var f = APP.rosterForm || {};
+    var g = normalizePartNum(f.grade), c = normalizePartNum(f.classNo), n = normalizePartNum(f.number);
+    var name = String(f.name || '').trim();
+    if (!g || !c || !n) { toast('학년·반·번호를 모두 입력해 주세요.'); return; }
+    if (c.length > 2 || n.length > 2) { toast('반·번호는 숫자 두 자리까지 입력할 수 있어요.'); return; }
+    if (!name) { toast('이름을 입력해 주세요.'); return; }
+    var madeId = makeStudentId(g, c, n);
+    if (!madeId) { toast('학년·반·번호를 확인해 주세요.'); return; }
+    var doSave = function () {
+      var payload = { token: APP.teacherToken, originalStudentId: f.editingId || '', grade: g, classNo: c, number: n, name: name, studentId: madeId };
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 저장 중...'; }
+      apiCall('saveRoster', payload).then(function (res) {
+        if (handleAuthError(res, 'teacher')) return;
+        if (!res.ok) { toast(res.error || '명렬을 저장하지 못했어요.'); if (btn) { btn.disabled = false; render(); } return; }
+        var who = res.student ? res.student.name + ' (' + res.student.studentId + ')' : name;
+        var msg = res.added ? (who + ' 학생을 추가했어요.') : (res.pinReset ? (who + ' 정보를 수정했어요. 학번이 바뀌어 PIN은 초기화됩니다 — 학생이 다시 등록해야 해요.') : (who + ' 정보를 수정했어요.'));
+        toast(msg);
+        APP.rosterForm = { editingId: '', grade: '', classNo: '', number: '', name: '' };
+        APP.rosterFilter = 'all';
+        loadTeacherData(false);
+      }).catch(function (err) { toast(err.message || '명렬을 저장하지 못했어요.'); if (btn) { btn.disabled = false; render(); } });
+    };
+    if (f.editingId && f.editingId !== madeId) {
+      confirmDialog({ title: '학번 변경', message: '학번이 ' + f.editingId + ' → ' + madeId + '(으)로 바뀝니다.\n학번이 바뀌면 그 학생의 PIN은 초기화되고 기존 제출 기록은 새 학번으로 옮겨집니다. 계속할까요?', okLabel: '변경', danger: true }).then(function (yes) { if (yes) doSave(); });
+      return;
+    }
+    doSave();
   }
 
   function importRosterFlow(btn) {
@@ -5861,7 +6687,7 @@ NS.api = {
       if (handleAuthError(res, 'teacher')) return;
       if (!res.ok) { toast(res.error || '등록하지 못했어요.'); btn.disabled = false; render(); return; }
       APP.rosterText = '';
-      toast('명렬 등록 완료 — 새로 추가 ' + res.added + '명' + (res.updated ? ', 이름 수정 ' + res.updated + '명' : '') + ' (전체 ' + res.total + '명)');
+      toast('명렬 등록 완료 — 새로 추가 ' + res.added + '명' + (res.updated ? ', 수정 ' + res.updated + '명' : '') + (res.skipped ? ', 건너뜀 ' + res.skipped + '줄' : '') + ' (전체 ' + res.total + '명)');
       loadTeacherData(false);
     }).catch(function (err) { toast(err.message); btn.disabled = false; render(); });
   }
@@ -6132,6 +6958,7 @@ NS.api = {
     if (APP.role === 'teacher' && APP.teacherToken && APP.tTab === 'writer' && window.ANWriter && window.ANWriter.mount) {
       window.ANWriter.mount(document.getElementById('awRoot'), {
         roster: APP.tData.roster || [], activities: APP.tData.activities || [], submissions: APP.tData.submissions || [],
+        classFilter: APP.tClassFilter || 'all',
         toast: toast, copyText: copyText
       });
     }
@@ -6140,6 +6967,10 @@ NS.api = {
     }
     if (APP.role === 'teacher' && APP.teacherToken && APP.tTab === 'activities' && APP.editingActivity) {
       autoGrowActivityForm();
+    }
+    if (APP.role === 'teacher' && APP.teacherToken && APP.tTab === 'settings') {
+      updateRosterFormPreview();
+      updateRosterParsePreview();
     }
     // 학생 화면: 저장된 사진이 있고 캐시에 없으면 자동 로드
     if (APP.role === 'student' && APP.studentSession && APP.sView === 'activity' && APP.sCurrentId) {
@@ -6162,7 +6993,7 @@ NS.api = {
           '교육을 듣기 전과 후, 흡연·전자담배에 대한 나의 생각은 어떻게 달라졌나요?',
           '앞으로 나와 친구들을 위해 어떤 실천을 하겠습니까? (구체적인 행동으로)'
         ],
-        visibility: '공개', createdAt: '2026-12-15 09:10:00'
+        visibility: '공개', visibilityMode: 'all', classes: [], createdAt: '2026-12-15 09:10:00'
       };
       var act2 = {
         id: 'ACT-20261210-0002', date: '2026-12-10', area: '진로', title: '진로 독서 기록',
@@ -6172,18 +7003,22 @@ NS.api = {
           '책에서 가장 인상 깊었던 내용이나 구절은 무엇인가요?',
           '앞으로 진로를 위해 해 보고 싶은 구체적인 행동은 무엇인가요?'
         ],
-        visibility: '공개', createdAt: '2026-12-10 13:20:00'
+        visibility: '공개', visibilityMode: 'all', classes: [], createdAt: '2026-12-10 13:20:00'
       };
       // 10101 홍길동에게만 예시 전달사항을 넣어 둠(데모에서 보드 미리보기용 · 나머지는 빈 값 → 보드 숨김)
+      // 데모 명렬: 1-1(10101~10106) · 1-11(11101~11103) — 학급별 공개 연습용
       var roster = [
-        { studentId: '10101', name: '홍길동', pinRegistered: false, registeredAt: '',
+        { studentId: '10101', name: '홍길동', grade: '1', classNo: '1', number: '1', pinRegistered: false, registeredAt: '',
           notice: '지난 흡연예방교육 소감에서 전자담배의 위험성을 자기 말로 정리한 점이 인상적이었어.\n이번 글에서는 기억에 남는 사실·수치를 하나 더 넣고, 실천 계획은 "언제, 어디서, 어떻게" 할지 구체적인 행동으로 적어 보자.',
           noticeUpdatedAt: '2026-12-21 14:30:00' },
-        { studentId: '10102', name: '김철수', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
-        { studentId: '10103', name: '이영희', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
-        { studentId: '10104', name: '박민수', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
-        { studentId: '10105', name: '최영수', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
-        { studentId: '10106', name: '한미란', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' }
+        { studentId: '10102', name: '김철수', grade: '1', classNo: '1', number: '2', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '10103', name: '이영희', grade: '1', classNo: '1', number: '3', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '10104', name: '박민수', grade: '1', classNo: '1', number: '4', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '10105', name: '최영수', grade: '1', classNo: '1', number: '5', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '10106', name: '한미란', grade: '1', classNo: '1', number: '6', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '11101', name: '홍길순', grade: '1', classNo: '11', number: '1', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '11102', name: '김영희', grade: '1', classNo: '11', number: '2', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' },
+        { studentId: '11103', name: '박철수', grade: '1', classNo: '11', number: '3', pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' }
       ];
       var submissions = [
         { recordId: 'REC-DEMO1', activityId: act1.id, activityDate: act1.date, activityTitle: act1.title, studentId: '10101', name: '홍길동',
@@ -6292,19 +7127,25 @@ NS.api = {
         if (action === 'studentGetData') {
           var sid = String(p.token || '').replace('demo-s-', '');
           if (String(p.token || '').indexOf('demo-s-') !== 0) return err('로그인이 필요합니다.', 'AUTH');
-          var acts = s.activities.filter(function (a) { return a.visibility !== '숨김'; }).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
           var rs1 = s.roster.filter(function (x) { return x.studentId === sid; })[0];
+          var rs1n = rs1 ? normalizeRosterStudent(rs1) : null;
+          var myCls = rs1n ? rs1n.classKey : '';
+          // ★ 서버와 동일: 이 학생의 학급에 공개된 활동만 반환
+          var acts = s.activities.filter(function (a) { return isActivityVisibleToClass(a, myCls); }).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
           // ★ 본인 전달사항만 반환
-          return { ok: true, student: { studentId: sid }, notice: rs1 ? String(rs1.notice || '') : '', noticeUpdatedAt: rs1 ? String(rs1.noticeUpdatedAt || '') : '', activities: deepCopy(acts), submissions: s.submissions.filter(function (r) { return r.studentId === sid; }).map(stuRec) };
+          return { ok: true, student: { studentId: sid, grade: rs1n ? rs1n.grade : '', classNo: rs1n ? rs1n.classNo : '', number: rs1n ? rs1n.number : '', classKey: myCls }, notice: rs1 ? String(rs1.notice || '') : '', noticeUpdatedAt: rs1 ? String(rs1.noticeUpdatedAt || '') : '', activities: deepCopy(acts), submissions: s.submissions.filter(function (r) { return r.studentId === sid; }).map(stuRec) };
         }
         if (action === 'studentSubmit') {
           var sid2 = String(p.token || '').replace('demo-s-', '');
           if (String(p.token || '').indexOf('demo-s-') !== 0) return err('로그인이 필요합니다.', 'AUTH');
           var a2 = actById(p.activityId);
           if (!a2) return err('활동을 찾을 수 없습니다.', 'NOT_FOUND');
+          var stu0 = s.roster.filter(function (x) { return x.studentId === sid2 })[0];
+          var stu0n = stu0 ? normalizeRosterStudent(stu0) : null;
+          if (!isActivityVisibleToClass(a2, stu0n ? stu0n.classKey : '')) return err('현재 제출할 수 없는 활동입니다.', 'CLOSED');
           var answers = (p.answers || []).map(function (x, i) { return { q: String(x.q || a2.questions[i] || ''), a: String(x.a || '').trim() }; }).filter(function (x) { return x.a; });
           if (!answers.length) return err('답변을 한 개 이상 작성해 주세요.', 'INPUT');
-          var stu = s.roster.filter(function (x) { return x.studentId === sid2 })[0];
+          var stu = stu0;
           var rec = s.submissions.filter(function (r) { return r.activityId === a2.id && r.studentId === sid2 })[0];
           var prevStatus = rec ? rec.status : '';
           var newStatus = (prevStatus === '보완요청' || prevStatus === '완료' || prevStatus === '재제출') ? '재제출' : '제출';
@@ -6353,7 +7194,8 @@ NS.api = {
           return Object.assign({ ok: true, token: 'demo-t', defaultPin: false, needsSixDigitPin: false }, zeroMeta);
         }
         if (action === 'teacherGetAll') {
-          return { ok: true, roster: deepCopy(s.roster), activities: deepCopy(s.activities).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), submissions: s.submissions.map(pubRec), settings: { allowNewStudentPin: s.allowNewStudentPin !== false } };
+          var clsAll = normalizeClassKeys(s.roster.map(function (x) { return normalizeRosterStudent(x).classKey; }));
+          return { ok: true, roster: deepCopy(s.roster), activities: deepCopy(s.activities).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), submissions: s.submissions.map(pubRec), classes: clsAll, settings: { allowNewStudentPin: s.allowNewStudentPin !== false } };
         }
         if (action === 'setSettings') {
           if (p.allowNewStudentPin !== undefined) s.allowNewStudentPin = !!p.allowNewStudentPin;
@@ -6363,16 +7205,27 @@ NS.api = {
           var a3 = p.activity || {};
           var qs = (a3.questions || []).map(function (q) { return String(q || '').trim(); }).filter(Boolean);
           if (!/^\d{4}-\d{2}-\d{2}$/.test(a3.date || '') || !String(a3.title || '').trim() || !qs.length) return err('날짜·제목·질문을 확인해 주세요.', 'INPUT');
+          var dv = normalizeActivityVis(a3);
           if (a3.id) {
             var ex = actById(a3.id);
             if (!ex) return err('활동을 찾을 수 없습니다.', 'NOT_FOUND');
-            ex.date = a3.date; ex.area = a3.area; ex.title = a3.title.trim(); ex.guide = a3.guide || ''; ex.questions = qs; ex.visibility = a3.visibility === '숨김' ? '숨김' : '공개';
+            ex.date = a3.date; ex.area = a3.area; ex.title = a3.title.trim(); ex.guide = a3.guide || ''; ex.questions = qs;
+            ex.visibility = dv.visibility; ex.visibilityMode = dv.visibilityMode; ex.classes = dv.classes.slice();
             s.submissions.forEach(function (r) { if (r.activityId === ex.id) { r.activityDate = ex.date; r.activityTitle = ex.title; } });
             return { ok: true, activity: deepCopy(ex) };
           }
-          var na = { id: nextId('ACT-' + a3.date.replace(/-/g, '') + '-'), date: a3.date, area: a3.area || '자율', title: a3.title.trim(), guide: a3.guide || '', questions: qs, visibility: a3.visibility === '숨김' ? '숨김' : '공개', createdAt: now() };
+          var na = { id: nextId('ACT-' + a3.date.replace(/-/g, '') + '-'), date: a3.date, area: a3.area || '자율', title: a3.title.trim(), guide: a3.guide || '', questions: qs, visibility: dv.visibility, visibilityMode: dv.visibilityMode, classes: dv.classes.slice(), createdAt: now() };
           s.activities.push(na);
           return { ok: true, activity: deepCopy(na) };
+        }
+        if (action === 'setActivityVisibility') {
+          var va = actById(p.activityId);
+          if (!va) return err('활동을 찾을 수 없습니다.', 'NOT_FOUND');
+          var modeV = String(p.visibilityMode || p.mode || '').trim();
+          if (modeV !== 'all' && modeV !== 'none' && modeV !== 'classes') return err('공개 설정 값이 올바르지 않습니다.', 'INPUT');
+          var dv2 = normalizeActivityVis({ visibilityMode: modeV, classes: p.classes || [] });
+          va.visibility = dv2.visibility; va.visibilityMode = dv2.visibilityMode; va.classes = dv2.classes.slice();
+          return { ok: true, activity: deepCopy(va) };
         }
         if (action === 'deleteActivity') {
           var delAct = actById(p.activityId);
@@ -6383,20 +7236,53 @@ NS.api = {
           return { ok: true, deletedSubmissions: before - s.submissions.length };
         }
         if (action === 'importRoster') {
-          var lines = String(p.text || '').split(/\r?\n/), added = 0, updated = 0;
-          lines.forEach(function (line) {
-            line = line.trim(); if (!line) return;
-            var parts = line.split(/[\t,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
-            if (parts.length < 2) { var m = line.match(/^(\S+)\s+(.+)$/); if (!m) return; parts = [m[1], m[2]]; }
-            var id = parts[0], nm = parts.slice(1).join(' ').trim();
-            if (!id || !nm || /^(학번|번호)$/.test(id)) return;
-            var ex = s.roster.filter(function (x) { return x.studentId === id })[0];
-            if (ex) { if (ex.name !== nm) { ex.name = nm; updated++; } }
-            else { s.roster.push({ studentId: id, name: nm, pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' }); added++; }
+          var parsedR = parseRosterText(String(p.text || ''));
+          var added = 0, updated = 0;
+          parsedR.entries.forEach(function (en) {
+            var ex = s.roster.filter(function (x) { return x.studentId === en.studentId })[0];
+            if (ex) {
+              if (ex.name !== en.name || normalizePartNum(ex.grade) !== en.grade || normalizePartNum(ex.classNo) !== en.classNo || normalizePartNum(ex.number) !== en.number) {
+                ex.name = en.name; ex.grade = en.grade || ex.grade; ex.classNo = en.classNo || ex.classNo; ex.number = en.number || ex.number; updated++;
+              }
+            } else {
+              s.roster.push({ studentId: en.studentId, name: en.name, grade: en.grade, classNo: en.classNo, number: en.number, pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' }); added++;
+            }
           });
-          if (!added && !updated) return err('등록할 학생이 없습니다. "10101 홍길동" 형식으로 입력해 주세요.', 'INPUT');
+          if (!added && !updated) return err('등록할 학생이 없습니다. "학년 반 번호 이름"(예: 1 11 1 홍길동) 또는 "10101 홍길동" 형식으로 입력해 주세요.', 'INPUT');
           s.roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
-          return { ok: true, added: added, updated: updated, total: s.roster.length };
+          return { ok: true, added: added, updated: updated, total: s.roster.length, skipped: parsedR.skipped.length };
+        }
+        if (action === 'saveRoster') {
+          var origId = String(p.originalStudentId || '').trim();
+          var nmR = String(p.name || '').trim();
+          var gR = normalizePartNum(p.grade), cR = normalizePartNum(p.classNo), nR = normalizePartNum(p.number);
+          if (!gR || !cR || !nR) return err('학년·반·번호를 모두 입력해 주세요.', 'INPUT');
+          var madeR = makeStudentId(gR, cR, nR);
+          if (!madeR) return err('학년·반·번호를 확인해 주세요. (반·번호는 숫자 두 자리까지)', 'INPUT');
+          if (!nmR) return err('이름을 입력해 주세요.', 'INPUT');
+          var targetStu = origId ? s.roster.filter(function (x) { return x.studentId === origId })[0] : null;
+          if (origId && !targetStu) return err('수정할 학생을 명렬에서 찾을 수 없습니다.', 'NOT_FOUND');
+          var finalId = madeR;
+          if (origId) {
+            var op = parseStudentIdParts(origId);
+            if (op.grade === gR && op.classNo === cR && op.number === nR) finalId = origId;
+          }
+          var dupR = s.roster.filter(function (x) { return x.studentId === finalId && (!targetStu || x !== targetStu); })[0];
+          if (dupR) return err('이미 등록된 학번(' + finalId + ')입니다.', 'DUPLICATE');
+          if (targetStu) {
+            var idCh = finalId !== origId;
+            targetStu.studentId = finalId; targetStu.name = nmR; targetStu.grade = gR; targetStu.classNo = cR; targetStu.number = nR;
+            if (idCh) {
+              targetStu.pinRegistered = false; targetStu.registeredAt = ''; delete s.pins[origId];
+              s.submissions.forEach(function (r) { if (r.studentId === origId) { r.studentId = finalId; r.name = nmR; } });
+            }
+            s.roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
+            return { ok: true, added: false, updated: true, pinReset: idCh, student: normalizeRosterStudent(targetStu) };
+          }
+          var newStu = { studentId: finalId, name: nmR, grade: gR, classNo: cR, number: nR, pinRegistered: false, registeredAt: '', notice: '', noticeUpdatedAt: '' };
+          s.roster.push(newStu);
+          s.roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
+          return { ok: true, added: true, updated: false, pinReset: false, student: normalizeRosterStudent(newStu) };
         }
         if (action === 'deleteStudent') {
           s.roster = s.roster.filter(function (x) { return x.studentId !== p.studentId; });

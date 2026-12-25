@@ -33,9 +33,10 @@ const CONFIG = {
   TZ: 'Asia/Seoul'
 };
 
-const ROSTER_HEADERS = ['학번', '이름', 'PIN해시', '등록일시', '전달사항', '전달수정일시'];
+// ※ 새 열(학년·반·번호 / 공개학급)은 항상 기존 열 뒤에 덧붙입니다(기존 열 위치·데이터 유지).
+const ROSTER_HEADERS = ['학번', '이름', 'PIN해시', '등록일시', '전달사항', '전달수정일시', '학년', '반', '번호'];
 const NOTICE_MAX = 300;            // 선생님 전달사항(학생별) 최대 글자 수
-const ACTIVITY_HEADERS = ['활동ID', '활동일', '영역', '활동제목', '안내문', '질문JSON', '공개여부', '생성일시'];
+const ACTIVITY_HEADERS = ['활동ID', '활동일', '영역', '활동제목', '안내문', '질문JSON', '공개여부', '생성일시', '공개학급'];
 const SUBMISSION_HEADERS = ['기록ID', '활동ID', '활동일', '활동제목', '학번', '이름', '답변JSON', '답변요약텍스트',
   '첨부이미지URL', 'Drive파일ID', '상태', '교사주석', '수정일시', '참여여부', '검토여부', '검토일시'];
 
@@ -106,8 +107,10 @@ function route_(action, params) {
       case 'teacherGetAll': return teacherGetAll_(params);
       case 'setSettings': return setSettings_(params);
       case 'saveActivity': return saveActivity_(params);
+      case 'setActivityVisibility': return setActivityVisibility_(params);
       case 'deleteActivity': return deleteActivity_(params);
       case 'importRoster': return importRoster_(params);
+      case 'saveRoster': return saveRoster_(params);
       case 'deleteStudent': return deleteStudent_(params);
       case 'resetPin': return resetPin_(params);
       case 'saveStudentNotice': return saveStudentNotice_(params);
@@ -447,6 +450,152 @@ function rowFromHeaders_(headers, map) {
   return headers.map(function (h) { return map[h] !== undefined && map[h] !== null ? String(map[h]) : ''; });
 }
 
+/* ============================ 명렬(학년·반·번호)·학급 유틸 ============================ */
+
+function digitsOnly_(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, '');
+}
+function pad2_(v) {
+  const s = digitsOnly_(v);
+  return s.length >= 2 ? s : ('0' + s).slice(-2);
+}
+/** 숫자 부분 정규화: '01'·'1번'·'11반' → '1'·'1'·'11' (빈 값은 '') */
+function normalizePartNum_(v) {
+  const d = digitsOnly_(v);
+  if (!d) return '';
+  const n = parseInt(d, 10);
+  return isNaN(n) ? '' : String(n);
+}
+/** 학번에서 학년·반·번호 추론: 11101(5자리)→1/11/1, 1101(4자리)→1/1/1, 101(3자리)→1/0/1 */
+function parseStudentIdParts_(studentId) {
+  const s = String(studentId || '').trim();
+  if (!/^[0-9]{3,6}$/.test(s)) return { grade: '', classNo: '', number: '' };
+  let g, c, n;
+  if (s.length === 5) { g = s.slice(0, 1); c = s.slice(1, 3); n = s.slice(3, 5); }
+  else if (s.length === 4) { g = s.slice(0, 1); c = s.slice(1, 2); n = s.slice(2, 4); }
+  else if (s.length === 3) { g = s.slice(0, 1); c = s.slice(1, 2); n = s.slice(2, 3); }
+  else { g = s.slice(0, 1); c = s.slice(1, 3); n = s.slice(3); } // 6자리: 학년1 + 반2 + 번호나머지
+  const cn = normalizePartNum_(c), nn = normalizePartNum_(n);
+  return { grade: normalizePartNum_(g), classNo: cn === '0' ? '' : cn, number: nn === '0' ? '' : nn };
+}
+/** 학번 자동 생성: 학년 + 2자리 반 + 2자리 번호 (1·11·1 → 11101, 1·6·5 → 10605) */
+function makeStudentId_(grade, classNo, number) {
+  const g = normalizePartNum_(grade), c = normalizePartNum_(classNo), n = normalizePartNum_(number);
+  if (!g || !c || !n) return '';
+  if (c.length > 2 || n.length > 2) return '';
+  return g + pad2_(c) + pad2_(n);
+}
+/** 학급 키: 학년-반 (예: 1-11, 1-6) */
+function rosterClassKey_(grade, classNo) {
+  const g = normalizePartNum_(grade), c = normalizePartNum_(classNo);
+  if (!g || !c) return '';
+  return g + '-' + c;
+}
+function normalizeClassKey_(raw) {
+  const m = String(raw === null || raw === undefined ? '' : raw).trim().match(/^([0-9]+)\s*[-–—]\s*([0-9]+)$/);
+  if (!m) return '';
+  const g = normalizePartNum_(m[1]), c = normalizePartNum_(m[2]);
+  return (g && c) ? (g + '-' + c) : '';
+}
+function normalizeClassKeys_(list) {
+  let arr = list;
+  if (typeof arr === 'string') arr = arr.split(/[,;\s]+/);
+  if (!Array.isArray(arr)) arr = [];
+  const seen = {}, out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const k = normalizeClassKey_(arr[i]);
+    if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+  }
+  out.sort(function (a, b) {
+    const pa = a.split('-'), pb = b.split('-');
+    return (parseInt(pa[0], 10) - parseInt(pb[0], 10)) || (parseInt(pa[1], 10) - parseInt(pb[1], 10));
+  });
+  return out;
+}
+
+/** 명렬 시트 행 → { studentId, grade, classNo, number, classKey, name, ... }
+ *  학년·반·번호 열이 없거나 비어 있으면 학번에서 자동으로 추론(기존 데이터 100% 호환). */
+function normalizeRosterRow_(d) {
+  const studentId = cellStr_(d['학번']).trim();
+  const parsed = parseStudentIdParts_(studentId);
+  const grade = normalizePartNum_(d['학년']) || normalizePartNum_(parsed.grade);
+  const classNo = normalizePartNum_(d['반']) || normalizePartNum_(parsed.classNo);
+  const number = normalizePartNum_(d['번호']) || normalizePartNum_(parsed.number);
+  const n = rosterNotice_(d);
+  return {
+    studentId: studentId,
+    grade: grade, classNo: classNo, number: number,
+    classKey: rosterClassKey_(grade, classNo),
+    name: cellStr_(d['이름']).trim(),
+    pinRegistered: !!cellStr_(d['PIN해시']).trim(),
+    registeredAt: cellStr_(d['등록일시']),
+    notice: n.notice,
+    noticeUpdatedAt: n.noticeUpdatedAt
+  };
+}
+
+/** 활동 공개 상태 — 공개여부('공개'/'숨김') + 공개학급('전체'/'숨김'/'1-6,1-11'/빈 값)
+ *  기존 행처럼 공개학급이 비어 있으면 공개여부만으로 판정(하위 호환).
+ *  공개여부가 '숨김'이면 학급 값과 관계없이 전체 숨김. */
+function parseActivityVisibility_(visibilityRaw, classCellRaw) {
+  const visibility = cellStr_(visibilityRaw).trim() === '숨김' ? '숨김' : '공개';
+  const cell = cellStr_(classCellRaw).trim();
+  if (visibility === '숨김') return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+  if (!cell || cell === '전체') return { visibilityMode: 'all', visibility: '공개', classes: [] };
+  if (cell === '숨김' || cell === '없음') return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+  const keys = normalizeClassKeys_(cell);
+  if (!keys.length) return { visibilityMode: 'all', visibility: '공개', classes: [] };
+  return { visibilityMode: 'classes', visibility: '공개', classes: keys };
+}
+function activityClassCell_(mode, classes) {
+  if (mode === 'none') return '숨김';
+  if (mode === 'classes') {
+    const keys = normalizeClassKeys_(classes);
+    return keys.length ? keys.join(',') : '숨김';
+  }
+  return '전체';
+}
+/** 저장 요청의 공개 설정 정규화 (visibilityMode: all|none|classes, classes: ['1-6','1-11']) */
+function normalizeActivityVisibilityInput_(a) {
+  const src = a || {};
+  let mode = String(src.visibilityMode || '').trim();
+  let classes = normalizeClassKeys_(src.classes || src.publicClasses || src.classKeys || []);
+  if (mode !== 'all' && mode !== 'none' && mode !== 'classes') {
+    // 구버전 요청 호환: visibility('숨김') + classes 배열
+    const vis = cellStr_(src.visibility).trim() === '숨김' ? '숨김' : '공개';
+    mode = vis === '숨김' ? 'none' : (classes.length ? 'classes' : 'all');
+  }
+  if (mode === 'classes' && !classes.length) mode = 'none';
+  return {
+    visibilityMode: mode,
+    visibility: mode === 'none' ? '숨김' : '공개',
+    classes: mode === 'classes' ? classes : [],
+    classCell: activityClassCell_(mode, classes)
+  };
+}
+/** 활동 객체(normalizeActivity_ 결과·구버전 객체 모두) → 공개 상태 */
+function activityVisibilityOf_(act) {
+  if (!act) return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+  if (act.visibilityMode === 'all') return { visibilityMode: 'all', visibility: '공개', classes: [] };
+  if (act.visibilityMode === 'none') return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+  if (act.visibilityMode === 'classes') {
+    const keys = normalizeClassKeys_(act.classes || []);
+    if (keys.length) return { visibilityMode: 'classes', visibility: '공개', classes: keys };
+    return { visibilityMode: 'none', visibility: '숨김', classes: [] };
+  }
+  return parseActivityVisibility_(act.visibility, (act.classes || []).join(','));
+}
+/** 서버 측 접근 제어: 이 활동이 해당 학급(학년-반)에 공개되었는가 */
+function isActivityVisibleToClass_(act, classKey) {
+  const v = activityVisibilityOf_(act);
+  if (v.visibilityMode === 'all') return true;
+  if (v.visibilityMode === 'classes') {
+    const key = normalizeClassKey_(classKey);
+    return !!key && v.classes.indexOf(key) >= 0;
+  }
+  return false;
+}
+
 /** 휴지통으로 이동(복구 30일 가능) */
 function trashFile_(fileId) {
   if (!fileId) return;
@@ -481,6 +630,7 @@ function normalizeActivity_(row) {
       questions = parsed.map(function (q) { return typeof q === 'string' ? q : cellStr_(q && q.q); }).filter(function (q) { return q; });
     }
   } catch (err) { questions = []; }
+  const vis = parseActivityVisibility_(d['공개여부'], d['공개학급']);
   return {
     id: cellStr_(d['활동ID']),
     date: dateStr_(d['활동일']),
@@ -488,7 +638,9 @@ function normalizeActivity_(row) {
     title: cellStr_(d['활동제목']),
     guide: cellStr_(d['안내문']),
     questions: questions,
-    visibility: cellStr_(d['공개여부']) === '숨김' ? '숨김' : '공개',
+    visibility: vis.visibility,
+    visibilityMode: vis.visibilityMode,
+    classes: vis.classes,
     createdAt: cellStr_(d['생성일시'])
   };
 }
@@ -548,9 +700,9 @@ function rosterNotice_(d) {
   return { notice: cellStr_(d['전달사항']).trim(), noticeUpdatedAt: cellStr_(d['전달수정일시']) };
 }
 
-/** 명렬 시트에 '전달사항'·'전달수정일시' 열이 없으면 머리글만 덧붙여 자동 업그레이드(기존 행·열은 그대로) */
-function ensureRosterNoticeCols_(t) {
-  const need = ['전달사항', '전달수정일시'];
+/** 명렬 시트에 '전달사항'·'전달수정일시'·'학년'·'반'·'번호' 열이 없으면 머리글만 뒤에 덧붙여 자동 업그레이드(기존 행·열은 그대로) */
+function ensureRosterCols_(t) {
+  const need = ['전달사항', '전달수정일시', '학년', '반', '번호'];
   const missing = need.filter(function (h) { return headerIndex_(t.headers, h) < 0; });
   if (missing.length) {
     const col = Math.max(t.headers.length, t.sheet.getLastColumn()) + 1;
@@ -562,6 +714,21 @@ function ensureRosterNoticeCols_(t) {
     t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
   }
   ['학번', '이름', 'PIN해시'].forEach(function (h) { findCol_(t.headers, h); });
+  return t;
+}
+/** 구버전 이름(전달사항 열 업그레이드) 호환 */
+function ensureRosterNoticeCols_(t) { return ensureRosterCols_(t); }
+
+/** 활동목록 시트에 '공개학급' 열이 없으면 머리글만 뒤에 덧붙임(기존 행은 빈 값 → 공개여부로 판정) */
+function ensureActivityCols_(t) {
+  if (headerIndex_(t.headers, '공개학급') < 0) {
+    const col = Math.max(t.headers.length, t.sheet.getLastColumn()) + 1;
+    const rg = t.sheet.getRange(1, col);
+    rg.setNumberFormat('@');
+    rg.setValue('공개학급');
+    t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+  }
+  findCol_(t.headers, '활동ID');
   return t;
 }
 
@@ -701,17 +868,24 @@ function studentAuth_(p) {
 function studentGetData_(p) {
   const sess = verifyToken_(p.token, 's');
   const sid = String(sess.sid);
-  const activities = readActivities_().filter(function (a) { return a.visibility !== '숨김'; });
+  // ★ 서버 측 접근 제어: 로그인한 학생의 학급(학년-반)에 공개된 활동만 반환
+  const rosterRow = findRosterRow_(sid).row;
+  const me = rosterRow ? normalizeRosterRow_(rosterRow.data) : null;
+  const myClassKey = me ? me.classKey : '';
+  const activities = readActivities_().filter(function (a) { return isActivityVisibleToClass_(a, myClassKey); });
   const t = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
   // ★ 서버 측 데이터 격리: 토큰의 학번과 일치하는 기록만 반환
   const mine = t.rows.map(normalizeRecord_)
     .filter(function (r) { return r.studentId === sid; })
     .map(studentRecord_);
   // ★ 서버 측 격리: 토큰의 학번과 일치하는 본인 전달사항만 반환
-  const rosterRow = findRosterRow_(sid).row;
   const myNotice = rosterRow ? rosterNotice_(rosterRow.data) : { notice: '', noticeUpdatedAt: '' };
   return ok_({
-    student: { studentId: sid },
+    student: {
+      studentId: sid,
+      grade: me ? me.grade : '', classNo: me ? me.classNo : '', number: me ? me.number : '',
+      classKey: myClassKey
+    },
     notice: myNotice.notice,
     noticeUpdatedAt: myNotice.noticeUpdatedAt,
     activities: activities.map(function (a) {
@@ -726,7 +900,11 @@ function studentSubmit_(p) {
   const sid = String(sess.sid);
   const act = getActivityById_(p.activityId);
   if (!act) return err_('활동을 찾을 수 없습니다.', 'NOT_FOUND');
-  if (act.visibility === '숨김') return err_('현재 제출할 수 없는 활동입니다.', 'CLOSED');
+  // ★ 서버 측 접근 제어: 이 학생의 학급에 공개(숨김 아님)된 활동만 제출 허용
+  const roster = findRosterRow_(sid);
+  const me = roster.row ? normalizeRosterRow_(roster.row.data) : null;
+  const myClassKey = me ? me.classKey : '';
+  if (!isActivityVisibleToClass_(act, myClassKey)) return err_('현재 제출할 수 없는 활동입니다.', 'CLOSED');
 
   const inAnswers = Array.isArray(p.answers) ? p.answers : [];
   const answers = inAnswers.map(function (a, i) {
@@ -738,8 +916,7 @@ function studentSubmit_(p) {
   if (!answers.length) return err_('답변을 한 개 이상 작성해 주세요.', 'INPUT');
 
   // 명렬에서 이름 확인
-  const roster = findRosterRow_(sid);
-  const myName = roster.row ? cellStr_(roster.row.data['이름']).trim() : cellStr_(p.name || '').trim();
+  const myName = me ? me.name : cellStr_(p.name || '').trim();
   if (!myName) return err_('명렬에서 학생 정보를 찾을 수 없습니다.', 'AUTH');
 
   const lock = lockOrFail_();
@@ -900,19 +1077,9 @@ function teacherChangePin_(p) {
 function teacherGetAll_(p) {
   verifyToken_(p.token, 't');
   const rt = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
-  const roster = rt.rows.map(function (r) {
-    const d = r.data;
-    const n = rosterNotice_(d);
-    return {
-      studentId: cellStr_(d['학번']).trim(),
-      name: cellStr_(d['이름']).trim(),
-      pinRegistered: !!cellStr_(d['PIN해시']).trim(),
-      registeredAt: cellStr_(d['등록일시']),
-      notice: n.notice,
-      noticeUpdatedAt: n.noticeUpdatedAt
-    };
-  }).filter(function (s) { return s.studentId; });
+  const roster = rt.rows.map(function (r) { return normalizeRosterRow_(r.data); }).filter(function (s) { return s.studentId; });
   roster.sort(function (a, b) { return a.studentId.localeCompare(b.studentId, 'ko', { numeric: true }); });
+  const classKeys = normalizeClassKeys_(roster.map(function (s) { return s.classKey; }).filter(function (k) { return k; }));
 
   const activities = readActivities_();
   const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
@@ -920,7 +1087,7 @@ function teacherGetAll_(p) {
     .filter(function (r) { return r.activityId && r.studentId; })
     .map(function (r) { const o = Object.assign({}, r); delete o.imageUrl; return o; });
 
-  return ok_({ roster: roster, activities: activities, submissions: submissions, settings: settingsObj_() });
+  return ok_({ roster: roster, activities: activities, submissions: submissions, classes: classKeys, settings: settingsObj_() });
 }
 
 /** 교사 설정 저장 (교사 토큰 필수) — 학생 새 PIN 등록 허용/잠금 등 */
@@ -943,7 +1110,7 @@ function saveActivity_(p) {
   const date = String(a.date || '').trim();
   const title = String(a.title || '').trim();
   const area = AREAS.indexOf(String(a.area || '')) >= 0 ? String(a.area) : '자율';
-  const visibility = String(a.visibility) === '숨김' ? '숨김' : '공개';
+  const vis = normalizeActivityVisibilityInput_(a);
   const guide = String(a.guide || '').trim();
   const questions = cleanQuestions_(a.questions);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err_('활동 날짜를 선택해 주세요.', 'INPUT');
@@ -952,13 +1119,15 @@ function saveActivity_(p) {
 
   const lock = lockOrFail_();
   try {
-    const t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+    let t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+    t = ensureActivityCols_(t);
     if (a.id) {
       for (let i = 0; i < t.rows.length; i++) {
         if (cellStr_(t.rows[i].data['활동ID']) === String(a.id)) {
           const next = Object.assign({}, t.rows[i].data, {
             '활동일': date, '영역': area, '활동제목': title, '안내문': guide,
-            '질문JSON': JSON.stringify(questions), '공개여부': visibility
+            '질문JSON': JSON.stringify(questions),
+            '공개여부': vis.visibility, '공개학급': vis.classCell
           });
           writeRowText_(t.sheet, t.rows[i].rowIndex, rowFromHeaders_(t.headers, next));
           // 제출기록의 활동일·활동제목 캐시도 함께 갱신
@@ -977,10 +1146,34 @@ function saveActivity_(p) {
     const id = randId_('ACT-' + date.replace(/-/g, '') + '-', 4);
     const row = {
       '활동ID': id, '활동일': date, '영역': area, '활동제목': title, '안내문': guide,
-      '질문JSON': JSON.stringify(questions), '공개여부': visibility, '생성일시': nowStr_()
+      '질문JSON': JSON.stringify(questions), '공개여부': vis.visibility, '생성일시': nowStr_(),
+      '공개학급': vis.classCell
     };
     appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
     return ok_({ activity: normalizeActivity_({ data: row }) });
+  } finally { lock.releaseLock(); }
+}
+
+/** 활동의 학급별 공개 설정만 빠르게 변경 (활동 목록 카드의 원클릭 토글) */
+function setActivityVisibility_(p) {
+  verifyToken_(p.token, 't');
+  const id = String(p.activityId || p.id || '').trim();
+  if (!id) return err_('공개 설정을 바꿀 활동을 지정해 주세요.', 'INPUT');
+  const mode = String(p.visibilityMode || p.mode || '').trim();
+  if (mode !== 'all' && mode !== 'none' && mode !== 'classes') return err_('공개 설정 값이 올바르지 않습니다.', 'INPUT');
+  const vis = normalizeActivityVisibilityInput_({ visibilityMode: mode, classes: p.classes || [] });
+  const lock = lockOrFail_();
+  try {
+    let t = readTable_(CONFIG.ACTIVITY_SHEET, ACTIVITY_HEADERS);
+    t = ensureActivityCols_(t);
+    for (let i = 0; i < t.rows.length; i++) {
+      if (cellStr_(t.rows[i].data['활동ID']) === id) {
+        const next = Object.assign({}, t.rows[i].data, { '공개여부': vis.visibility, '공개학급': vis.classCell });
+        writeRowText_(t.sheet, t.rows[i].rowIndex, rowFromHeaders_(t.headers, next));
+        return ok_({ activity: normalizeActivity_({ data: next }) });
+      }
+    }
+    return err_('활동을 찾을 수 없습니다.', 'NOT_FOUND');
   } finally { lock.releaseLock(); }
 }
 
@@ -1012,54 +1205,188 @@ function deleteActivity_(p) {
   } finally { lock.releaseLock(); }
 }
 
+/** 명렬 한 줄 파싱 — ① 학년\t반\t번호\t이름 4열(탭·쉼표·공백) ② 학번\t이름 2열(하위 호환) */
+function parseRosterEntries_(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const entries = [];
+  const skipped = [];
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const line = rawLine.trim();
+    if (!line) continue;
+    let cells;
+    if (rawLine.indexOf('\t') >= 0) cells = rawLine.split('\t').map(function (s) { return s.trim(); });
+    else if (line.indexOf(',') >= 0) cells = line.split(',').map(function (s) { return s.trim(); });
+    else cells = line.split(/\s+/);
+    while (cells.length && cells[cells.length - 1] === '') cells.pop();
+    if (!cells.length) continue;
+    // 머리글 줄 건너뛰기 (학년·반·번호·이름 / 학번·이름 / grade·class·number·name)
+    const low = cells.map(function (c) { return String(c || '').trim().toLowerCase(); });
+    const hasNameH = low.some(function (c) { return /^(이름|성명|name|학생명)$/.test(c); });
+    const hasNumH = low.some(function (c) { return /^(학년|반|번호|학번|grade|class|number|no\.?|#)$/.test(c); });
+    if (hasNameH && hasNumH) continue;
+    if (/^(학번|번호|no\.?|#)$/.test(low[0]) && /^(이름|성명|name)$/.test(low[1] || '')) continue;
+
+    // ① 4열: 학년 / 반 / 번호 / 이름
+    if (cells.length >= 4 && digitsOnly_(cells[0]) && digitsOnly_(cells[1]) && digitsOnly_(cells[2])) {
+      const grade = normalizePartNum_(cells[0]);
+      const classNo = normalizePartNum_(cells[1]);
+      const number = normalizePartNum_(cells[2]);
+      const name4 = cells.slice(3).join(' ').trim();
+      const sid4 = makeStudentId_(grade, classNo, number);
+      if (!grade || !classNo || !number || !name4) {
+        skipped.push({ line: i + 1, text: line, reason: '학년·반·번호·이름을 모두 확인해 주세요.' });
+        continue;
+      }
+      if (!sid4) {
+        skipped.push({ line: i + 1, text: line, reason: '반·번호는 숫자 두 자리까지 입력할 수 있습니다.' });
+        continue;
+      }
+      entries.push({ studentId: sid4, grade: grade, classNo: classNo, number: number, name: name4 });
+      continue;
+    }
+
+    // ② 2열(하위 호환): 학번 / 이름
+    let studentId, name2;
+    if (cells.length >= 2) { studentId = cells[0].trim(); name2 = cells.slice(1).join(' ').trim(); }
+    else {
+      const m = line.match(/^(\S+)\s+(.+)$/);
+      if (!m) { skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' }); continue; }
+      studentId = m[1].trim(); name2 = m[2].trim();
+    }
+    if (!studentId || !name2) { skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' }); continue; }
+    if (/^(학번|번호|no\.?|#)$/i.test(studentId) || /^(이름|성명|name)$/i.test(name2)) continue;
+    // 1~2자리 숫자 '학번'이나 숫자만 있는 '이름'은 학생 줄이 아님(예: 학년·반만 붙여넣은 "1 11")
+    if (/^[0-9]{1,2}$/.test(studentId) || !/[^0-9\s]/.test(name2)) {
+      skipped.push({ line: i + 1, text: line, reason: '학번과 이름을 확인해 주세요.' });
+      continue;
+    }
+    const parsed2 = parseStudentIdParts_(studentId);
+    entries.push({
+      studentId: studentId,
+      grade: normalizePartNum_(parsed2.grade),
+      classNo: normalizePartNum_(parsed2.classNo),
+      number: normalizePartNum_(parsed2.number),
+      name: name2
+    });
+  }
+  return { entries: entries, skipped: skipped };
+}
+
 function importRoster_(p) {
   verifyToken_(p.token, 't');
-  const text = String(p.text || '');
-  const lines = text.split(/\r?\n/);
-  const entries = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-    let parts = line.split(/[\t,]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
-    if (parts.length < 2) {
-      const m = line.match(/^(\S+)\s+(.+)$/);
-      if (!m) continue;
-      parts = [m[1].trim(), m[2].trim()];
-    }
-    const studentId = parts[0];
-    const name = parts.slice(1).join(' ').trim();
-    if (!studentId || !name) continue;
-    if (/^(학번|번호|no\.?|#)$/i.test(studentId) || /^(이름|성명|name)$/i.test(name)) continue; // 머리글 무시
-    entries.push({ studentId: studentId, name: name });
-  }
-  if (!entries.length) return err_('등록할 학생이 없습니다. "10101 홍길동" 형식으로 한 줄에 한 명씩 입력해 주세요.', 'INPUT');
+  const parsed = parseRosterEntries_(String(p.text || ''));
+  const entries = parsed.entries;
+  if (!entries.length) return err_('등록할 학생이 없습니다. "학년\t반\t번호\t이름"(예: 1 11 1 홍길동) 또는 "10101 홍길동" 형식으로 한 줄에 한 명씩 입력해 주세요.', 'INPUT');
 
   const lock = lockOrFail_();
   try {
-    const t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
-    const idCol = findCol_(t.headers, '학번');
-    const nameCol = findCol_(t.headers, '이름');
+    let t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+    t = ensureRosterCols_(t);
     const map = {};
     for (let i = 0; i < t.rows.length; i++) map[cellStr_(t.rows[i].data['학번']).trim()] = t.rows[i];
 
     let added = 0, updated = 0;
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
-      if (map[e.studentId]) {
-        const cur = map[e.studentId];
-        if (cellStr_(cur.data['이름']).trim() !== e.name) {
-          const rg = t.sheet.getRange(cur.rowIndex, nameCol + 1);
-          rg.setNumberFormat('@'); rg.setValue(e.name);
+      const cur = map[e.studentId];
+      if (cur) {
+        const next = Object.assign({}, cur.data, {
+          '이름': e.name,
+          '학년': e.grade || cellStr_(cur.data['학년']),
+          '반': e.classNo || cellStr_(cur.data['반']),
+          '번호': e.number || cellStr_(cur.data['번호'])
+        });
+        const changed = ['이름', '학년', '반', '번호'].some(function (h) {
+          return cellStr_(cur.data[h]).trim() !== cellStr_(next[h]).trim();
+        });
+        if (changed) {
+          writeRowText_(t.sheet, cur.rowIndex, rowFromHeaders_(t.headers, next));
+          cur.data = next;
           updated++;
         }
       } else {
-        const row = { '학번': e.studentId, '이름': e.name, 'PIN해시': '', '등록일시': '' };
+        const row = { '학번': e.studentId, '이름': e.name, 'PIN해시': '', '등록일시': '', '학년': e.grade, '반': e.classNo, '번호': e.number };
         const idx = appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
         map[e.studentId] = { rowIndex: idx, data: row };
         added++;
       }
     }
-    return ok_({ added: added, updated: updated, total: Object.keys(map).length });
+    return ok_({ added: added, updated: updated, total: Object.keys(map).length, skipped: parsed.skipped.length });
+  } finally { lock.releaseLock(); }
+}
+
+/** 학생 1명 추가·수정 — 학년·반·번호·이름을 받아 학번을 정규화해 저장한다.
+ *  · 수정 시 학년·반·번호를 바꾸지 않았으면 기존 학번(4자리 등)을 그대로 유지
+ *  · 학번이 바뀌면 PIN 해시를 초기화하고(해시가 학번에 묶여 있음) 그 학생의 제출기록 학번·이름도 함께 이전 */
+function saveRoster_(p) {
+  verifyToken_(p.token, 't');
+  const originalId = String(p.originalStudentId || '').trim();
+  const name = String(p.name || '').trim();
+  let grade = normalizePartNum_(p.grade);
+  let classNo = normalizePartNum_(p.classNo);
+  let number = normalizePartNum_(p.number);
+  let studentId = String(p.studentId || '').trim();
+
+  if (!grade || !classNo || !number) {
+    const source = studentId || originalId;
+    const parsed = parseStudentIdParts_(source);
+    if (!parsed.grade || !parsed.classNo || !parsed.number) {
+      return err_('학년·반·번호를 모두 입력해 주세요.', 'INPUT');
+    }
+    if (!grade) grade = normalizePartNum_(parsed.grade);
+    if (!classNo) classNo = normalizePartNum_(parsed.classNo);
+    if (!number) number = normalizePartNum_(parsed.number);
+  }
+  const madeId = makeStudentId_(grade, classNo, number);
+  if (!madeId) return err_('학년·반·번호를 확인해 주세요. (반·번호는 숫자 두 자리까지)', 'INPUT');
+  if (originalId) {
+    const orig = parseStudentIdParts_(originalId);
+    const sameParts = orig.grade === grade && orig.classNo === classNo && orig.number === number;
+    studentId = sameParts ? originalId : madeId;
+  } else {
+    studentId = madeId;
+  }
+  if (!name) return err_('이름을 입력해 주세요.', 'INPUT');
+
+  const lock = lockOrFail_();
+  try {
+    let t = readTable_(CONFIG.ROSTER_SHEET, ROSTER_HEADERS);
+    t = ensureRosterCols_(t);
+
+    let target = null, dup = null;
+    for (let i = 0; i < t.rows.length; i++) {
+      const sid = cellStr_(t.rows[i].data['학번']).trim();
+      if (originalId && sid === originalId) target = t.rows[i];
+      if (sid === studentId) dup = t.rows[i];
+    }
+    if (originalId && !target) return err_('수정할 학생을 명렬에서 찾을 수 없습니다.', 'NOT_FOUND');
+    if (!originalId && dup) return err_('이미 등록된 학번(' + studentId + ')입니다. 기존 학생을 수정하거나 다른 번호를 입력해 주세요.', 'DUPLICATE');
+    if (originalId && dup && dup.rowIndex !== target.rowIndex) return err_('이미 다른 학생이 쓰는 학번(' + studentId + ')입니다.', 'DUPLICATE');
+
+    if (target) {
+      const idChanged = studentId !== originalId;
+      const next = Object.assign({}, target.data, { '학번': studentId, '이름': name, '학년': grade, '반': classNo, '번호': number });
+      if (idChanged) { next['PIN해시'] = ''; next['등록일시'] = ''; }
+      writeRowText_(t.sheet, target.rowIndex, rowFromHeaders_(t.headers, next));
+      if (idChanged) {
+        const st = readTable_(CONFIG.SUBMISSION_SHEET, SUBMISSION_HEADERS);
+        for (let j = 0; j < st.rows.length; j++) {
+          const d = st.rows[j].data;
+          if (cellStr_(d['학번']).trim() === originalId) {
+            const upd = Object.assign({}, d, { '학번': studentId, '이름': name });
+            writeRowText_(st.sheet, st.rows[j].rowIndex, rowFromHeaders_(st.headers, upd));
+          }
+        }
+        clearPinFail_('pin:' + originalId);
+        clearPinFail_('pin:' + studentId);
+      }
+      return ok_({ added: false, updated: true, pinReset: idChanged, student: normalizeRosterRow_(next) });
+    }
+
+    const row = { '학번': studentId, '이름': name, 'PIN해시': '', '등록일시': '', '학년': grade, '반': classNo, '번호': number };
+    appendRowText_(t.sheet, rowFromHeaders_(t.headers, row));
+    return ok_({ added: true, updated: false, pinReset: false, student: normalizeRosterRow_(row) });
   } finally { lock.releaseLock(); }
 }
 
@@ -1265,23 +1592,28 @@ function setupSheets() {
   styleSheet_(roster, CONFIG.ROSTER_SHEET, [
     { header: '학번', width: 100 }, { header: '이름', width: 120 },
     { header: 'PIN해시', width: 300 }, { header: '등록일시', width: 170 },
-    { header: '전달사항', width: 300 }, { header: '전달수정일시', width: 170 }
+    { header: '전달사항', width: 300 }, { header: '전달수정일시', width: 170 },
+    { header: '학년', width: 60 }, { header: '반', width: 60 }, { header: '번호', width: 60 }
   ], [
-    { header: '학번', values: null }, { header: '이름', values: null },
-    { header: 'PIN해시', values: null, note: '학생이 처음 설정한 PIN의 해시값입니다. 직접 수정하지 마세요. (PIN 초기화: 웹앱 > 명렬·설정)' },
+    { header: '학번', values: null, note: '학년+2자리 반+2자리 번호로 자동 생성된 학번입니다(예: 1학년 11반 1번 → 11101). 학생 로그인에 쓰입니다.' },
+    { header: '이름', values: null }, { header: 'PIN해시', values: null, note: '학생이 처음 설정한 PIN의 해시값입니다. 직접 수정하지 마세요. (PIN 초기화: 웹앱 > 명렬·설정)' },
     { header: '등록일시', values: null },
     { header: '전달사항', values: null, note: '학생별 선생님 전달사항(최대 300자). 학생 화면 맨 위에 표시됩니다. 웹앱 [선생님 > 전달사항]에서 편집하세요.' },
-    { header: '전달수정일시', values: null, note: '전달사항을 마지막으로 저장한 일시 (자동 기록)' }
+    { header: '전달수정일시', values: null, note: '전달사항을 마지막으로 저장한 일시 (자동 기록)' },
+    { header: '학년', values: null, note: '학년(숫자). 비어 있으면 학번에서 자동으로 추론합니다.' },
+    { header: '반', values: null, note: '반(숫자). 비어 있으면 학번에서 자동으로 추론합니다.' },
+    { header: '번호', values: null, note: '번호(숫자). 비어 있으면 학번에서 자동으로 추론합니다.' }
   ]);
 
   styleSheet_(acts, CONFIG.ACTIVITY_SHEET, [
     { header: '활동ID', width: 170 }, { header: '활동일', width: 110 }, { header: '영역', width: 80 },
     { header: '활동제목', width: 240 }, { header: '안내문', width: 300 }, { header: '질문JSON', width: 340 },
-    { header: '공개여부', width: 90 }, { header: '생성일시', width: 170 }
+    { header: '공개여부', width: 90 }, { header: '생성일시', width: 170 }, { header: '공개학급', width: 140 }
   ], [
     { header: '영역', values: AREAS }, { header: '공개여부', values: VISIBILITIES },
     { header: '활동일', values: null, note: 'YYYY-MM-DD 형식' },
-    { header: '질문JSON', values: null, note: '["질문1","질문2", ...] 형태 — 웹앱 [활동 관리]에서 편집하는 것을 권장' }
+    { header: '질문JSON', values: null, note: '["질문1","질문2", ...] 형태 — 웹앱 [활동 관리]에서 편집하는 것을 권장' },
+    { header: '공개학급', values: null, note: '전체 = 모든 학급 공개 / 숨김 = 전체 숨김 / 1-6,1-11 = 쉼표로 구분한 학급만 공개. 비워 두면 공개여부만 따릅니다(기존 행 호환).' }
   ]);
 
   styleSheet_(subs, CONFIG.SUBMISSION_SHEET, [
