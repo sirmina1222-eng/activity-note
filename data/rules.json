@@ -1,9 +1,9 @@
 {
  "meta": {
   "name": "생기부 작성 가드레일 규칙",
-  "version": "1.1.0",
-  "updatedAt": "2026-12-25",
-  "basis": "2026학년도 기재요령 + 2026-12-23~24 손맛 기준 + 2026-12-25 AI 상투어 전면 금지(saenggibu_guard.py DEFAULT_FORBIDDEN 55종 미러)",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-26",
+  "basis": "2026학년도 기재요령 + 2026-12-23~24 손맛 기준 + 2026-12-25 AI 상투어 전면 금지(saenggibu_guard.py DEFAULT_FORBIDDEN 55종 미러) + 2026-12-26 영역별 금지어 예외(행발에서만 '보여 줌' 허용 · 나머지 54종·타 영역은 전면 금지 · saenggibu_guard.py HAENGBAL_ALLOWED_FORBIDDEN 1:1 미러)",
   "privacy": "학생 실명·학번·학교명·교사명·시트 ID 0건 (규칙·어휘·앵커 예시만 수록)",
   "sources": [
    "2026학년도 학교생활기록부 기재요령(고등학교) — 행발 300자/900B, 창체·세특 500자/1,500B",
@@ -12,7 +12,8 @@
    "행발 작성 프롬프트 (따뜻한 교사 시선 · 교토식 화법 · 우선순위 교사 메모 > 1인 1역 표 > 학생 설문)",
    "표현 4단계 정리 (종결어미·평가서술어·관형어) — 어휘 풀만 발췌·필터링",
    "8대 검토 기준(12-24) · 실수·충돌 사례 재발 방지 규칙",
-   "saenggibu_guard.py DEFAULT_FORBIDDEN 55종 1:1 미러 — 2026-12-25 AI 상투어 전면 금지"
+   "saenggibu_guard.py DEFAULT_FORBIDDEN 55종 1:1 미러 — 2026-12-25 AI 상투어 전면 금지",
+   "saenggibu_guard.py HAENGBAL_ALLOWED_FORBIDDEN 1:1 미러 — 2026-12-26 행발(행동특성 및 종합의견)에서만 '보여 줌' 허용, 자율·진로·동아리·교과세특과 나머지 54종은 전면 금지"
   ]
  },
  "priority": [
@@ -550,6 +551,15 @@
   "적극적으로 참여",
   "성실하게 임"
  ],
+ "haengbalAllowedForbidden": [
+  "보여 줌"
+ ],
+ "forbiddenAreaNotes": {
+  "mirror": "saenggibu_guard.py 1:1 미러",
+  "haengbalAllowed": "행발 예외: ‘보여 줌’ 허용 (자율·진로·동아리·교과세특은 금지)",
+  "restForbidden": "나머지 54종(원만한·성숙한·학생임 등)은 전 영역 금지",
+  "otherAreaAllForbidden": "자율·진로·동아리·교과세특은 55종 전부 금지 (‘보여 줌’ 포함)"
+ },
  "aiCliches": [
   {
    "phrase": "신뢰를 형성함",

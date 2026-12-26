@@ -609,15 +609,24 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .aw-cntpill.red{background:var(--red-soft);color:var(--red)}
 .aw-cntpill.yel{background:#fff4d6;color:#8a5a00}
 .aw-cntpill.gray{background:var(--grey-soft);color:var(--muted)}
+.aw-cntpill.ok{background:var(--green-soft);color:#145c33}
+.aw-rule-note{margin-top:7px;border-radius:10px;background:#f4f9f7;border:1px solid #dcebe4;padding:7px 9px;font-size:12px;line-height:1.6;color:#2f463e}
+.aw-rule-note .rn-line{display:block}
+.aw-rule-note .rn-now{display:block;margin-top:3px;font-weight:800}
+.aw-rule-note .rn-now.on-exempt{color:#145c33}
+.aw-rule-note .rn-now.on-block{color:#9a2323}
+.aw-rule-note code{background:#fff;border:1px solid #d6e3dd;border-radius:5px;padding:0 4px;font-size:11.5px}
 .aw-okbox{margin-top:7px;border-radius:10px;background:var(--green-soft);border:1px solid #b9e2c8;color:#145c33;padding:8px 10px;font-size:12.5px;font-weight:700}
 .aw-hit{display:flex;gap:7px;border-radius:11px;padding:7px 9px;margin-top:6px;font-size:12.4px;line-height:1.5;border:1px solid}
 .aw-hit.red{background:var(--red-soft);border-color:var(--red-line)}
 .aw-hit.yel{background:#fff8e6;border-color:#f0dea2}
+.aw-hit.ok{background:var(--green-soft);border-color:#b9e2c8}
 .aw-hit-bullet{flex:none}
 .aw-hit-body{min-width:0}
 .aw-hit-label{font-weight:800}
 .aw-hit.red .aw-hit-label{color:#9a2323}
 .aw-hit.yel .aw-hit-label{color:#7a5200}
+.aw-hit.ok .aw-hit-label{color:#145c33}
 .aw-hit-match{font-weight:800;background:#fff;border-radius:5px;padding:0 4px;border:1px solid rgba(0,0,0,.08)}
 .aw-hit-alts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .aw-alt{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfdcd6;background:#fff;border-radius:9px;padding:3px 6px 3px 4px;font-size:11.8px;font-weight:700}
@@ -1256,6 +1265,10 @@ function buildRegexes() {
   RX.hardNeg = R.hardNegative.slice().sort(function (a, b) { return b.length - a.length; });
   RX.aiList = (R.aiCliches || []).slice().sort(function (a, b) { return b.phrase.length - a.phrase.length; });
   RX.hardForbidden = (R.hardForbidden || []).slice().sort(function (a, b) { return b.length - a.length; });
+  /* 2026-12-26 영역별 예외 — saenggibu_guard.py HAENGBAL_ALLOWED_FORBIDDEN 1:1 미러 (행발에서만 허용, 타 영역은 빨간 차단) */
+  RX.haengbalAllowed = (R.haengbalAllowedForbidden || ['보여 줌']).slice();
+  RX.haengbalAllowedSet = {};
+  RX.haengbalAllowed.forEach(function (w) { RX.haengbalAllowedSet[w] = 1; });
   RX.hardForbiddenAlts = {};
   RX.hardForbidden.forEach(function (w) {
     for (var hi = 0; hi < (R.aiCliches || []).length; hi++) {
@@ -1397,7 +1410,12 @@ function guardScan(text, opts) {
   var cfg = modeCfg(mode);
   var kind = cfg.kind;
   var raw = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  var red = [], yellow = [], redSeen = {}, yelSeen = {};
+  var red = [], yellow = [], redSeen = {}, yelSeen = {}, exempt = [], exemptSeen = {};
+  function addExempt(code, label, index, match) {
+    var k = code + '|' + match + '|' + index;
+    if (exemptSeen[k]) return; exemptSeen[k] = 1;
+    exempt.push({ code: code, level: 'ok', label: label, index: index, match: match, alts: [] });
+  }
   function addRed(code, label, index, match, alts) {
     var k = code + '|' + match + '|' + index;
     if (redSeen[k]) return; redSeen[k] = 1;
@@ -1409,8 +1427,9 @@ function guardScan(text, opts) {
     pushHit(yellow, code, 'yellow', label, index, match, alts);
   }
   if (!raw.trim()) {
-    return { bytes: 0, chars: 0, limit: cfg.limit, zone: 'short', red: [], yellow: [], sentences: 0, stats: {}, comma: [], keyOk: true };
+    return { bytes: 0, chars: 0, limit: cfg.limit, zone: 'short', red: [], yellow: [], exempt: [], sentences: 0, stats: {}, comma: [], keyOk: true };
   }
+  var isHaengbalArea = (mode === 'haengbal' || cfg.kind === 'haengbal' || cfg.area === '행발');
   var sents = splitSentences(raw);
   function sentenceAt(idx) {
     for (var i = sents.length - 1; i >= 0; i--) if (idx >= sents[i].index) return sents[i];
@@ -1728,7 +1747,9 @@ function guardScan(text, opts) {
   /* 19) 쉼표 수동 확인 */
   var comma = commaCheck(raw);
 
-  /* 19-b) 전면 금지어 — saenggibu_guard.py DEFAULT_FORBIDDEN 55종 1:1 미러 (모든 모드 빨간 차단) */
+  /* 19-b) 전면 금지어 — saenggibu_guard.py DEFAULT_FORBIDDEN 55종 1:1 미러
+     · 행발(행동특성 및 종합의견): HAENGBAL_ALLOWED_FORBIDDEN('보여 줌')만 허용(빨간 차단 해제 · 통과 안내), 나머지 54종은 그대로 빨간 차단
+     · 자율·진로·동아리·교과세특: 55종 전부 빨간 차단('보여 줌' 포함) */
   function spanCovered(list, start, end) {
     for (var ci = 0; ci < list.length; ci++) {
       var hit = list[ci];
@@ -1738,10 +1759,16 @@ function guardScan(text, opts) {
     return false;
   }
   (RX.hardForbidden || []).forEach(function (w) {
+    var exceptHere = isHaengbalArea && !!RX.haengbalAllowedSet[w];
     var idx = raw.indexOf(w);
     while (idx >= 0) {
-      if (!spanCovered(red, idx, idx + w.length)) {
-        addRed('FORBIDDEN', '금지·상투어(전면 금지): ' + w, idx, w, RX.hardForbiddenAlts[w] || [{ text: '이 말 대신 행동·장면으로 풀어 쓰기' }]);
+      if (exceptHere) {
+        addExempt('FORBIDDEN_HAENGBAL_OK', '행발 예외 허용: ‘' + w + '’ — 행발에서만 허용 · 자율·진로·동아리·교과세특은 금지', idx, w);
+      } else if (!spanCovered(red, idx, idx + w.length)) {
+        var fLabel = RX.haengbalAllowedSet[w]
+          ? '금지·상투어(행발 외 전면 금지): ' + w + ' — 자율·진로·동아리·교과세특은 빨간 차단'
+          : '금지·상투어(전면 금지): ' + w;
+        addRed('FORBIDDEN', fLabel, idx, w, RX.hardForbiddenAlts[w] || [{ text: '이 말 대신 행동·장면으로 풀어 쓰기' }]);
       }
       idx = raw.indexOf(w, idx + w.length);
     }
@@ -1759,7 +1786,8 @@ function guardScan(text, opts) {
   return {
     bytes: bytes, chars: raw.length, limit: cfg.limit, zone: zoneOf(bytes, cfg),
     red: red.sort(function (a, b) { return (a.index < 0 ? 1e9 : a.index) - (b.index < 0 ? 1e9 : b.index); }),
-    yellow: yellow, sentences: sents.length, paragraphCount: sents.length,
+    yellow: yellow, exempt: exempt, area: cfg.area, haengbalArea: isHaengbalArea,
+    sentences: sents.length, paragraphCount: sents.length,
     stats: { fact: factScore, eval: evalScore, bias: biasCounts, lastLen: sents.length ? sents[sents.length - 1].text.length : 0 },
     comma: comma, ends: endKeys
   };
@@ -2415,7 +2443,7 @@ function shellHtml() {
       '<div class="aw-menu" id="awMoreMenu">' +
         '<button type="button" class="btn ghost sm aw-menu-btn" data-act="aw-menu-toggle" aria-expanded="false" id="awMoreBtn">⋯ 백업·예시집</button>' +
         '<div class="aw-menu-pop" id="awMorePop" hidden>' +
-          '<div class="aw-card-h" style="margin-bottom:5px">⚙️ 관리 <span class="aw-pill" id="awDataChip">규칙 v1.1</span></div>' +
+          '<div class="aw-card-h" style="margin-bottom:5px">⚙️ 관리 <span class="aw-pill" id="awDataChip">규칙 v1.2</span></div>' +
           '<div class="aw-btnrow" style="margin-top:0">' +
             '<button type="button" class="btn ghost sm" data-act="aw-backup">💾 JSON 백업</button>' +
             '<label class="btn ghost sm aw-filebtn">↩ JSON 복원<input type="file" id="awBackupFile" accept=".json,application/json" hidden></label>' +
@@ -2477,6 +2505,7 @@ function shellHtml() {
       '<div class="aw-gauge-hint" id="awGaugeHint"></div></div>' +
     '<div class="aw-guard" id="awGuard">' +
       '<div class="aw-guard-head"><span>🛡️ 가드레일</span><span class="aw-gcounts" id="awGuardCounts"></span></div>' +
+      '<div class="aw-rule-note" id="awForbiddenNote" role="note" aria-label="영역별 금지어 규칙"></div>' +
       '<div id="awGuardList"></div>' +
       '<div class="aw-stats" id="awStats"></div>' +
     '</div>' +
@@ -2536,7 +2565,7 @@ function shellHtml() {
   h += '</section>';
   h += '</div>'; // grid
 
-  h += '<div class="aw-foot">기준: 2026학년도 기재요령 · 12-23~24 최신 손맛 기준 · 12-25 AI 상투어 전면 금지(<code>saenggibu_guard.py</code> 55종 미러) · 관찰·이해류·AI 상투어·과장·부정어 추천 칩 0건 · 자동 덮어쓰기 없음(칩은 삽입만) · <code>Code.gs</code> 무변경</div>';
+  h += '<div class="aw-foot">기준: 2026학년도 기재요령 · 12-23~24 최신 손맛 기준 · 12-25 AI 상투어 전면 금지(<code>saenggibu_guard.py</code> 55종 미러) · 12-26 행발 예외(<code>보여 줌</code>만 행발 허용 · 나머지 54종·자율·진로·동아리·교과세특은 전면 금지) · 관찰·이해류·AI 상투어·과장·부정어 추천 칩 0건 · 자동 덮어쓰기 없음(칩은 삽입만) · <code>Code.gs</code> 무변경</div>';
   h += '</div>'; // wrap
   return h;
 }
@@ -2564,11 +2593,33 @@ function chipBtn(c, extraClass) {
     (c.count >= 2 ? '<span class="aw-cnt">이 반 ' + c.count + '회</span>' : '') + '</button>';
 }
 
+function renderForbiddenNote() {
+  var el = q('#awForbiddenNote'); if (!el || !RT.rules) return;
+  var R = RT.rules, cfg = modeCfg(state.mode);
+  var total = (R.hardForbidden || []).length;
+  var allowed = (R.haengbalAllowedForbidden || ['보여 줌']).slice();
+  var rest = Math.max(0, total - allowed.length);
+  var isHb = (state.mode === 'haengbal' || cfg.kind === 'haengbal' || cfg.area === '행발');
+  var allowedHtml = allowed.map(function (w) { return '<code>' + escHtml(w) + '</code>'; }).join(', ');
+  var h = '';
+  h += '<span class="rn-line">🚫 금지·상투어 <b>' + total + '종</b> — <code>saenggibu_guard.py</code> 1:1 미러 (현재 영역: <b>' + escHtml(cfg.area) + '</b>)</span>';
+  h += '<span class="rn-line">' + (isHb ? '✓ ' : '⛔ ') + '행발 예외: ' + allowedHtml + ' 허용 (자율·진로·동아리·교과세특은 금지)</span>';
+  h += '<span class="rn-line">⛔ 나머지 ' + rest + '종(<code>원만한·성숙한·학생임</code> 등)은 전 영역 금지</span>';
+  if (isHb) {
+    h += '<span class="rn-now on-exempt" id="awForbiddenNow">현재 행발: ' + allowedHtml + ' 허용(빨간 차단 해제 · 통과 안내) · 나머지 ' + rest + '종은 빨간 차단 유지</span>';
+  } else {
+    h += '<span class="rn-now on-block" id="awForbiddenNow">현재 ' + escHtml(cfg.area) + ': ' + total + '종 전부 빨간 차단 (' + allowedHtml + ' 포함) — 행발에서만 예외 허용</span>';
+  }
+  el.innerHTML = h;
+  el.setAttribute('data-haengbal-exempt', isHb ? 'on' : 'off');
+  el.setAttribute('data-area', cfg.area);
+}
 function renderModes() {
   qa('#awModes .aw-mode').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === state.mode); });
   var cfg = modeCfg(state.mode);
   var an = q('#awAreaNow'); if (an) an.textContent = cfg.area;
   var cap = q('#awCapLabel');
+  renderForbiddenNote();
 }
 
 function rosterClassKeyOf(st) {
@@ -2832,8 +2883,9 @@ function hitHtml(h) {
     if (a.tone) return '<button type="button" class="aw-alt t-' + a.tone + '" data-act="aw-chip" data-text="' + escHtml(a.text) + '" title="커서 위치에 삽입">' + toneTag(a.tone) + ' ' + escHtml(a.text) + '</button>';
     return '<span class="aw-alt-plain">' + escHtml(a.text) + '</span>';
   }).join('');
-  return '<div class="aw-hit ' + (h.level === 'red' ? 'red' : 'yel') + '">' +
-    '<span class="aw-hit-bullet">' + (h.level === 'red' ? '⛔' : '⚠️') + '</span>' +
+  var lv = h.level === 'red' ? 'red' : (h.level === 'ok' ? 'ok' : 'yel');
+  return '<div class="aw-hit ' + lv + '">' +
+    '<span class="aw-hit-bullet">' + (h.level === 'red' ? '⛔' : (h.level === 'ok' ? '✓' : '⚠️')) + '</span>' +
     '<span class="aw-hit-body"><span class="aw-hit-label">' + escHtml(h.label) + '</span>' +
     (h.match ? ' <span class="aw-hit-match">“' + escHtml(h.match) + '”</span>' : '') +
     (alts ? '<span class="aw-hit-alts">→ ' + alts + '</span>' : '') +
@@ -2843,17 +2895,21 @@ function refreshGuardLive(g) {
   var box = q('#awGuardList'); if (!box) return;
   var html = '';
   var hasIssues = false;
-  if (!g) { html = '<div class="aw-okbox">문장을 쓰면 여기에 실시간 점검이 나타납니다.</div>'; }
+  var safeG = g ? { red: g.red || [], yellow: g.yellow || [], exempt: g.exempt || [], comma: g.comma || [] } : null;
+  if (!safeG) { html = '<div class="aw-okbox">문장을 쓰면 여기에 실시간 점검이 나타납니다.</div>'; }
   else {
-    hasIssues = (g.red.length + g.yellow.length + g.comma.length) > 0;
+    hasIssues = (safeG.red.length + safeG.yellow.length + safeG.comma.length) > 0;
     if (!hasIssues) html += '<div class="aw-okbox">✓ 빨간 차단 · 노란 주의 항목이 없습니다.</div>';
-    else {
-      g.red.forEach(function (h) { html += hitHtml(h); });
-      g.yellow.forEach(function (h) { html += hitHtml(h); });
-      if (g.comma.length) {
-        html += '<div class="aw-hit yel aw-comma-box"><span class="aw-hit-bullet">⚠️</span><span class="aw-hit-body"><span class="aw-hit-label">쉼표 뒤 공백 — 수동 확인 ' + g.comma.length + '곳 (일괄 자동 치환 안 함)</span>';
-        g.comma.slice(0, 6).forEach(function (c) { html += '<div class="aw-comma-row">· ' + escHtml(c.label) + ' — <code>' + escHtml(c.sample) + '</code></div>'; });
-        if (g.comma.length > 6) html += '<div class="aw-mini">… ' + (g.comma.length - 6) + '곳 더</div>';
+    if (safeG.exempt.length) {
+      safeG.exempt.forEach(function (h) { html += hitHtml(h); });
+    }
+    if (hasIssues) {
+      safeG.red.forEach(function (h) { html += hitHtml(h); });
+      safeG.yellow.forEach(function (h) { html += hitHtml(h); });
+      if (safeG.comma.length) {
+        html += '<div class="aw-hit yel aw-comma-box"><span class="aw-hit-bullet">⚠️</span><span class="aw-hit-body"><span class="aw-hit-label">쉼표 뒤 공백 — 수동 확인 ' + safeG.comma.length + '곳 (일괄 자동 치환 안 함)</span>';
+        safeG.comma.slice(0, 6).forEach(function (c) { html += '<div class="aw-comma-row">· ' + escHtml(c.label) + ' — <code>' + escHtml(c.sample) + '</code></div>'; });
+        if (safeG.comma.length > 6) html += '<div class="aw-mini">… ' + (safeG.comma.length - 6) + '곳 더</div>';
         html += '</span></div>';
       }
     }
@@ -2864,7 +2920,7 @@ function refreshGuardLive(g) {
   box.style.display = open ? '' : 'none';
   var guardEl = q('#awGuard'); if (guardEl) guardEl.classList.toggle('collapsed', hasIssues && !open);
   var gc = q('#awGuardCounts');
-  if (gc) gc.innerHTML = (g ? '<span class="aw-cntpill red">빨강 ' + g.red.length + '</span><span class="aw-cntpill yel">노랑 ' + g.yellow.length + '</span><span class="aw-cntpill gray">쉼표 ' + g.comma.length + '</span>' : '') +
+  if (gc) gc.innerHTML = (safeG ? '<span class="aw-cntpill red">빨강 ' + safeG.red.length + '</span><span class="aw-cntpill yel">노랑 ' + safeG.yellow.length + '</span><span class="aw-cntpill gray">쉼표 ' + safeG.comma.length + '</span>' + (safeG.exempt.length ? '<span class="aw-cntpill ok">행발 예외 ' + safeG.exempt.length + '</span>' : '') : '') +
     (hasIssues ? '<button type="button" class="aw-guard-toggle" data-act="aw-guard-toggle">' + (open ? '접기 ▴' : '상세 보기 ▾') + '</button>' : '');
   var st = q('#awStats');
   if (st) st.textContent = g ? ('문장 ' + g.sentences + '개 · 마지막 문장 ' + (g.stats.lastLen || 0) + '자 · 사실 근거 ' + (g.stats.fact || 0) + ' · 평가·맺음 ' + (g.stats.eval || 0) + (g.zone === 'over' ? ' · 한도 초과' : '')) : '';
